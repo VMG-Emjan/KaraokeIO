@@ -41,11 +41,11 @@ guncelleme: 2026-12-07
 
 | Kim | Rol | Bilgisayar |
 |---|---|---|
-| Güven | Depo sahibi (GitHub `MyNameStartsWithG`); sunucu ve şarkı hazırlama | RTX 4060, CUDA, şarkı hazırlama kurulu; hazır şarkılar onda |
-| Emircan | GitHub `VMG-Emjan` | RTX 4050 Laptop; yalnız oyun paketleri kurulu (`C:\venvs\karaokeio`), `prepare.py` çalışmaz, hazır şarkı yok |
+| Güven | GitHub `MyNameStartsWithG` (eski gizli deponun sahibi; açık depoda yazma yetkili ortak, davet 2026-12-07, kabul bekliyor); sunucu ve şarkı hazırlama | RTX 4060, CUDA, şarkı hazırlama kurulu; hazır şarkılar onda |
+| Emircan | GitHub `VMG-Emjan` (açık deponun sahibi, 2026-12-07) | RTX 4050 Laptop; yalnız oyun paketleri kurulu (`C:\venvs\karaokeio`), `prepare.py` çalışmaz, hazır şarkı yok |
 
 - **2026-11-23'ten beri işi yalnız Güven ilerletiyor.** Emircan projede kalıyor; ona sorulacaklar Güven'e sorulur, ortak sayfalar Güven'in onayıyla değişir.
-- Depo: `github.com/MyNameStartsWithG/KaraokeIO` (gizli). **2026-12-07:** herkese açık yeni depo `VMG-Emjan/KaraokeIO` (GPL-3.0-or-later, tek başlangıç commit'i; Emircan açar), eski gizli depo arşivlenir. Depoda sunucu adresi ve anahtar yolu yok (`~\.kio_sunucu`). **Kod ve notlar aynı depoda**; notlar Obsidian notudur ve kodun tek doğru kaynağıdır.
+- Depo: `github.com/VMG-Emjan/KaraokeIO` (**herkese açık**, GPL-3.0-or-later; 2026-12-07'de açıldı, ilk commit `3f36809`, uzak adı `origin`). Eski gizli depo `MyNameStartsWithG/KaraokeIO` yalnız arşiv: yerelde `eski` uzak adı, ona push yok (Güven arşive alacak). Geçmiş farklı: eski klonlar yeniden klonlanır. Depoda sunucu adresi ve anahtar yolu yok (`~\.kio_sunucu`). **Kod ve notlar aynı depoda**; notlar Obsidian notudur ve kodun tek doğru kaynağıdır.
 - Güven'de çalışma kopyası `Desktop\Projeler\KaraokeIO` (2026-11-23'te temiz bir klon; eski kopya `Projeler\KareokeIO-V0`, orada çalışılmaz).
 - Emircan'da depo, Obsidian kasasının içinde: `claudesidian\01_Projects\KaraokeIO`.
 - Not adları `KIO …` önekli, dil Türkçe, tek günlük `Günlük İlerleme/LogKareoke.md` (en yeni en üstte).
@@ -105,7 +105,7 @@ Ayrıntı: `01 Genel Bakış/KIO Mimari.md`.
 
 ## 8. Şu anki durum (2026-10-16; ses işçisi 2026-10-27; yalnız Dublaj 2026-11-02; revizeler 2026-11-04; herkese açılış 2026-11-23; yalnız uygulama 2026-12-07; açık depo 2026-12-07)
 
-- **Açık depo (7 Aralık, Emircan):** GPL-3.0-or-later, yeni temiz depo `VMG-Emjan/KaraokeIO`; kurulum dosyası GitHub Actions'ta derlenir (`.github/workflows/derle.yml`, `v*` etiketi), imzalama (SignPath) sonra → [[KIO Karar Günlüğü]].
+- **Açık depo (7 Aralık, Emircan):** GPL-3.0-or-later, yeni temiz depo `VMG-Emjan/KaraokeIO`; kurulum dosyası GitHub Actions'ta derlenir (`.github/workflows/derle.yml`, `v*` etiketi); ilk geçen koşu 7 Aralık (imzasız 0.2.0, 434 MB, Release yok). İmzalama SignPath Foundation (Emircan başvuracak); `v0.2.0` etiketi SignPath onayından sonra (öneri, cevap bekleniyor) → [[KIO Karar Günlüğü]].
 
 - **Yalnız masaüstü uygulaması (7 Aralık, Emircan; Güven'le ortak):** ayırma oyuncunun bilgisayarında, sunucu yalnız oda / sinyal / TURN; tarayıcı odası uygulama gelince kapanır; telefon ileride ayrı uygulama. P2P sınırları aynı (parça 20 MB, şarkı 10 dk, bütçe 64 MB). Odadan atma ve davet `186b0fe`. Ayrıntı: `06 Kararlar/KIO Karar Günlüğü.md` "Yön: yalnız masaüstü uygulaması".
 

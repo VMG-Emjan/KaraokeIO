@@ -325,7 +325,7 @@ Güven'in PC'sinde ölçüldü: RTX 4060 Laptop, Intel Iris Xe, 16 mantıksal ç
 - Başka bir Windows kullanıcısında ya da temiz bir makinede kurulum.
 - Gerçek bir şarkıyla dinleyerek kalite (sayısal SDR ölçüldü).
 - Sürükle-bırak elle denenmedi; sınama aynı köprü işlevini çağırıyor.
-- İmzasız kurulum dosyası SmartScreen uyarısı verir (Aşama 6'da imzalama sorusu).
+- İmzasız kurulum dosyası SmartScreen uyarısı verir (Aşama 6'da imzalama sorusu). **2026-12-07:** SignPath Foundation seçildi (ücretsiz, açık kaynak; Emircan başvuracak) → [[KIO Karar Günlüğü]] "Depo herkese açık".
 
 ---
 

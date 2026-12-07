@@ -28,6 +28,19 @@ ve şu anki durum [[KIO Plan]]'da. Proje: [[KaraokeIO]].
   - Güven'in PC'sinde `~\.kio_sunucu` yok: göndermeden önce kurulmalı (Güven'e haber verilecek).
   - Sunucudaki compose artık `KIO_WEB_AG` istiyor: sunucuda elle `docker compose up` yapılırsa önce `export KIO_WEB_AG=<ağ>` (yoksa `kio_web` ağı bulunamaz, iş durur; kap etkilenmez).
   - Eski depo geçmişinde (commit'lerde) eski IP ve adlar duruyor: yeni temiz depo bu yüzden tek commit'le açılmalı.
+- **Yayın (aynı gün, devam): açık depo açıldı, otomatik derleme ilk kez geçti.**
+  - Yeni depo: https://github.com/VMG-Emjan/KaraokeIO (herkese açık, GPL-3.0), yerelde `origin`.
+  - İlk commit `3f36809`: eski depodaki `690c1f0`'ın `git archive` kopyası. Yayından önce Claude kopyayı taradı: IP, eski adresler, gmail ve sır deseni 0; iki eşleşme yalnız `kullanıcı:parola` yer tutucusu.
+  - Windows `tar` Türkçe dosya adlarını bozdu; `012fec5` ile düzeltildi. Yeni depo ile eski `main` içerik olarak birebir aynı.
+  - Commit e-postası artık GitHub gizli adresi (`<id>+VMG-Emjan@users.noreply.github.com`, yerel git config). Gmail adresleri yeni depoda yok.
+  - Eski depo `MyNameStartsWithG/KaraokeIO` yerelde `eski` uzak adıyla duruyor; ona push yapılmaz. Güven arşive alacak, henüz almadı.
+  - Güven yazma yetkisiyle davet edildi, henüz kabul etmedi. Yapacakları: daveti kabul etmek, eski depoyu arşive almak, yeni depoyu yeniden klonlamak (geçmiş farklı), kendi PC'sinde `~\.kio_sunucu` kurmak, GitHub'da iki adımlı doğrulamayı açmak.
+  - **Otomatik derleme:** ilk koşu sürüm denetimi adımında PowerShell ayrıştırma hatasıyla KALDI (`"$surum:"` → `"${surum}:"`); `e5ad090` ile düzeltildi. İkinci koşu GEÇTİ (https://github.com/VMG-Emjan/KaraokeIO/actions/runs/47793362931, ~9 dk): derleme, paketli uygulama sınaması, Electron arayüz ve oda sınaması. İmzasız artifact `KaraokeIO-Kurulum-0.2.0-imzasiz` 434 MB. Release adımı etiket olmadığı için atlandı.
+  - **İmzalama:** SignPath Foundation (ücretsiz, açık kaynak); Emircan başvuracak. Öteki yollar ve öneri → [[KIO Karar Günlüğü]] "Depo herkese açık". Önerilen sıra: `v0.2.0` etiketi SignPath onayından sonra itilsin (imzasız sürüm SmartScreen uyarısı verir); Emircan'a soruldu, **cevap bekleniyor**.
+  - Kasa `CLAUDE.md`'deki depo satırı yeni depoya göre güncellendi (kişisel dosya, depoda değil).
+  - Düzeltme notu: yukarıdaki "İş akışı hiç koşmadı" ve "Commit / push: eski gizli depo `main`" maddeleri yayından önceki durumu anlatır. Bu kayıttan sonraki not commit'leri yeni depoya (`origin main`) gider.
+  - **Sunucu:** gönderilmedi.
+  - **Kalan:** Güven'in beş işi (yukarıda); SignPath başvurusu; `v0.2.0` etiket sırası kararı; imzalı kurulum dosyası ve Release henüz yok.
 ### 2026-12-07 · Emircan (masaüstü uygulaması: paketleme 0.2.0)
 - Emircan (aynen): "evet paketlemeye başla". Bağlam: aynı günün yön kararı (yalnız masaüstü uygulaması). Ayrıntı ve ölçüm tablosu → [[KIO Masaüstü Uygulama Planı]] §12 "Aşama 1b".
 - `app/derle.py`:

@@ -9,7 +9,7 @@ Proje: [[KaraokeIO]]. Hangi değişiklikte hangisi: [[KIO Değişmezler]] → "D
 ## Araçlar
 
 - `python tools/test_sunucu_ayar.py` (2026-12-07): gönderme betiklerinin sunucu ayarı (`deploy/sunucu.py`, `~\.kio_sunucu`), ortam değişkeni önceliği, eksik ayarda durma, `gonder.py --kuru`. Bağlanmaz. GEÇTİ (6 madde).
-- GitHub Actions `.github/workflows/derle.yml` (2026-12-07): `app/derle.py` + `test_uygulama.py --exe` (zorunlu) + `--arayuz --oda` (başarısızlık işi durdurmaz). Henüz hiç koşmadı (yeni depo açılınca).
+- GitHub Actions `.github/workflows/derle.yml` (2026-12-07): `app/derle.py` + `test_uygulama.py --exe` (zorunlu) + `--arayuz --oda` (başarısızlık işi durdurmaz). İlk koşu KALDI (sürüm denetiminde PowerShell `"$surum:"` ayrıştırma hatası; `e5ad090` `"${surum}:"`). İkinci koşu GEÇTİ (2026-12-07, https://github.com/VMG-Emjan/KaraokeIO/actions/runs/47793362931, ~9 dk): derleme, `--exe`, Electron arayüz + oda; imzasız artifact `KaraokeIO-Kurulum-0.2.0-imzasiz` 434 MB; Release adımı etiket olmadığı için atlandı.
 
 > [!note] 2026-11-02: site yalnız Dublaj
 > Hep birlikte kalktı; `test_party.py`, `sahte_sarki.py`, `sim_takes.py` silindi (sonuçları git geçmişinde). Sınamalar şarkı klasörü istemez: `test_dublaj.py`, `test_oylama.py --ws`, `test_dinleme.py --ws` sunucuyu `tools/party.py` ile şarkısız açar.

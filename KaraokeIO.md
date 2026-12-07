@@ -4,10 +4,11 @@ durum: aktif
 asama: Faz 0–4 bitti (2026-09-29); Faz 5 (parti modu) sürüyor — ilk gerçek telefon turu başarılı (2026-10-05)
 baslangic: 2026-09-28
 proje_klasoru: depo kökü (bu notun klasörü) — Emircan'da %USERPROFILE%\…\claudesidian\01_Projects\KaraokeIO
-github: https://github.com/MyNameStartsWithG/KaraokeIO
-ekip: Güven (depo sahibi), Emircan (VMG-Emjan)
+github: https://github.com/VMG-Emjan/KaraokeIO
+github_eski: https://github.com/MyNameStartsWithG/KaraokeIO (gizli, arşiv; push yok)
+ekip: Güven (MyNameStartsWithG, ortak), Emircan (VMG-Emjan, açık deponun sahibi)
 alan: yok — bağımsız kişisel proje
-guncelleme: 2026-11-23
+guncelleme: 2026-12-07
 ---
 # KaraokeIO — Başlangıç
 
