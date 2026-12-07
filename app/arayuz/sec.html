@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'">
+<title>Odaya şarkı ekle</title>
+<link rel="stylesheet" href="../font/font.css">
+<link rel="stylesheet" href="../ortak/kio.css">
+<link rel="stylesheet" href="ayirici.css">
+<link rel="stylesheet" href="sec.css">
+</head>
+<body>
+<header class="card topbar ust">
+  <span class="brand">Karaoke<b>IO</b></span>
+  <span class="small">Odaya şarkı ekle</span>
+</header>
+
+<main class="card pad kutuphane">
+  <p class="small">Kütüphanenden bir şarkı seç. Şarkı odadakilere bu bilgisayardan gider; sunucuya ses yüklenmez.</p>
+  <p class="small" id="bos" hidden>Kütüphanen boş. Bir şarkı dosyası seç: vokal ve müzik bu bilgisayarda ayrılır, sonra odaya eklenir.</p>
+  <ul class="liste" id="liste"></ul>
+  <div class="dugmeler">
+    <button class="btn sun" id="dosya">Yeni dosya seç</button>
+    <span class="bosluk"></span>
+    <button class="btn" id="vazgec">Vazgeç</button>
+  </div>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+<script src="sec.js"></script>
+</body>
+</html>

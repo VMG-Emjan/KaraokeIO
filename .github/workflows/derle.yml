@@ -1,0 +1,137 @@
+# KaraokeIO masaüstü uygulaması: Windows kurulum dosyasını derler, paketli uygulamayı sınar, etiketli koşuda
+# GitHub Release'e yükler. Yerelde aynı iş: python app/derle.py (KIO Masaüstü Uygulama Planı, Aşama 1b).
+#
+# Tetikleme: "v*" etiketi itilince (ör. git tag v0.2.0 && git push origin v0.2.0) ya da Actions'tan elle.
+# Etiket, app/package.json'daki sürümle aynı olmalı (v + sürüm); değilse iş durur.
+#
+# Bütün adımlar PowerShell'de (pwsh): Git Bash, "/S" gibi Windows seçeneklerini "S:/" yoluna çeviriyor.
+name: derle
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write          # gh release create
+
+concurrency:
+  group: derle-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+      UV_LINK_MODE: copy                    # önbellek C:'de, derleme D:'de: bağlantı yerine kopya
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"  # electron-builder sertifika aramasın (imza ayrı adım, aşağıda)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # derle.py'nin indirdikleri (uv, Python 3.11, FFmpeg zip'i, htdemucs ağırlıkları), uv'nin paket önbelleği
+      # (torch CPU tekerleği dahil) ve Electron / electron-builder indirmeleri. Anahtar derleme girdilerine bağlı:
+      # derle.py ya da requirements değişince yeniden iner (FFmpeg "latest" zip'i de o zaman tazelenir).
+      - name: Derleme önbelleği
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~\AppData\Local\KaraokeIO-derleme
+            ~\AppData\Local\uv\cache
+            ~\AppData\Local\electron\Cache
+            ~\AppData\Local\electron-builder\Cache
+          key: derle-${{ runner.os }}-${{ hashFiles('app/derle.py', 'app/py/requirements.txt', 'app/package-lock.json') }}
+          restore-keys: |
+            derle-${{ runner.os }}-
+
+      - name: Sürüm denetimi (etiket = package.json)
+        id: surum
+        run: |
+          $surum = (Get-Content app/package.json -Raw | ConvertFrom-Json).version
+          "surum=$surum" >> $env:GITHUB_OUTPUT
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "v$surum") {
+            Write-Error "Etiket $env:GITHUB_REF_NAME, app/package.json sürümü $surum: aynı olmalı (v$surum)"
+            exit 1
+          }
+
+      - name: npm paketleri
+        working-directory: app
+        run: npm ci
+
+      # Sınamadaki örnek sesler mp3 (libmp3lame) ve h264 video üretir: paketteki LGPL FFmpeg'de ikisi de yok.
+      # Bu FFmpeg yalnız sınama örneği içindir, pakete girmez.
+      - name: Sınama için FFmpeg (tam derleme)
+        run: |
+          choco install ffmpeg -y --no-progress
+          ffmpeg -hide_banner -version | Select-Object -First 1
+
+      - name: Derle (app/derle.py)
+        run: python app/derle.py
+
+      - name: Paket içeriği
+        run: |
+          Get-ChildItem app/dist -File | Format-Table Name, @{n="MB"; e={[math]::Round($_.Length / 1MB, 1)}}
+          foreach ($f in "LICENSE.txt", "THIRD_PARTY_NOTICES.md", "LICENSE.electron.txt", "LICENSES.chromium.html") {
+            if (-not (Test-Path "app/dist/win-unpacked/$f")) { Write-Error "kurulum klasöründe yok: $f"; exit 1 }
+          }
+
+      # Paketli uygulamaya karşı: uç (HTTP), ayırma (paketteki Python, FFmpeg, model), sözler, Latin harfleri.
+      - name: Sınama (paketli uygulama)
+        run: python tools/test_uygulama.py --exe app/dist/win-unpacked/KaraokeIO.exe
+
+      # Electron ekranı ve oda köprüsü. Runner'ın masaüstünde pencere / GPU sorunu çıkabilir: iş durdurulmaz,
+      # sonucu günlükte. Oda sınaması yerel oyun sunucusunu (tools/party.py) runner Python'uyla açar ve alıcı
+      # olarak Playwright Chromium'u kullanır.
+      - name: Sınama (arayüz ve oda, Electron)
+        continue-on-error: true
+        run: |
+          python -m pip install --disable-pip-version-check -q aiohttp numpy psutil cryptography argon2-cffi
+          Push-Location app; npx playwright install chromium; Pop-Location
+          python tools/test_uygulama.py --exe app/dist/win-unpacked/KaraokeIO.exe --arayuz --oda
+
+      - name: İmzasız kurulum dosyası (artifact)
+        id: yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: KaraokeIO-Kurulum-${{ steps.surum.outputs.surum }}-imzasiz
+          path: app/dist/KaraokeIO-Kurulum-*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      # --- İmzalama (ileride: SignPath Foundation, başvuru sonra) ---
+      # SignPath imzasız dosyayı yukarıdaki artifact'tan alır (steps.yukle.outputs.artifact-id) ve imzalı
+      # kopyayı geri verir. Onaydan sonra buraya eklenecek, kabaca:
+      #   - uses: signpath/github-action-submit-signing-request@v1
+      #     with:
+      #       api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #       organization-id: <...>
+      #       project-slug: KaraokeIO
+      #       signing-policy-slug: release-signing
+      #       github-artifact-id: ${{ steps.yukle.outputs.artifact-id }}
+      #       wait-for-completion: true
+      #       output-artifact-directory: app/dist/imzali
+      # ve aşağıdaki Release adımı app/dist/imzali içindeki dosyayı yükler.
+
+      - name: GitHub Release (yalnız etiketli koşu)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $exe = Get-ChildItem app/dist/KaraokeIO-Kurulum-*.exe | Select-Object -First 1
+          gh release create $env:GITHUB_REF_NAME $exe.FullName --repo $env:GITHUB_REPOSITORY `
+            --title "KaraokeIO $env:GITHUB_REF_NAME" --generate-notes

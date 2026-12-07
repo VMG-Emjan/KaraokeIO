@@ -1,0 +1,19 @@
+# KaraokeIO önizleme sitesi: Fikir İstasyonu prototiplerini sunucuda yayınlar.
+# Sunucuda /opt/karaokeio/ altında durur; dosyalar ./site/ içinde.
+# Port dışarı açılmaz (expose): istek sunucunun ortak Caddy'sinden gelir,
+# HTTPS orada. Caddy'nin ağı KIO_WEB_AG ile verilir. Ayrıntı: deploy/onizleme/README.md
+services:
+  karaokeio-web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy file-server --root /srv --listen :80
+    volumes:
+      - ./site:/srv:ro
+    expose:
+      - "80"
+    networks: [web]
+
+networks:
+  web:
+    external: true
+    name: ${KIO_WEB_AG:-kio_web}

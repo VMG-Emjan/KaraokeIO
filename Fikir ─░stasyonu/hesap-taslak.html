@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hesap Sistemi Taslağı</title>
+<!-- İşlevsiz arayüz taslağı (2026-11-05): üyelik sistemi gelince neyin nerede duracağı. Uygulamaya girmez, yamada yok.
+     Görünüm taslaktaki ortak kio.css ve moddaki yazı tiplerinden (göreli yol; dosyadan açılır).
+     Sarı H kutuları: KIO Ticari Hazırlık Devri §7'deki maddeler. -->
+<link rel="stylesheet" href="../kio/modes/dublaj/static/font/font.css">
+<link rel="stylesheet" href="../kio/party/static/kio.css">
+<style>
+.sayfa { width: min(100%, 1120px); margin: 0 auto 40px; display: grid; gap: 18px; }
+.baslik { color: var(--on-ground); text-align: center; display: grid; gap: 4px; }
+.baslik h1 { margin: 0; font: 400 34px/1.1 var(--f-display); -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
+.baslik p { margin: 0; text-shadow: 0 2px 0 var(--ink); }
+.izgara { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; align-items: start; }
+.ekran { display: grid; gap: 10px; }
+.ekran > .ad { color: var(--on-ground); font: 400 18px var(--f-display); text-shadow: 0 2px 0 var(--ink); }
+.card { padding: 18px; display: grid; gap: 12px; }
+.card h2 { margin: 0; font: 400 22px var(--f-display); text-align: center; }
+label.ptitle { display: block; margin-bottom: 4px; }
+.kutu { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
+.kutu input { width: 20px; height: 20px; flex: none; margin: 2px 0 0; accent-color: var(--go-deep); }
+.kutu a, .card a { color: var(--ink); font-weight: 800; }
+.ayrac { display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.ayrac::before, .ayrac::after { content: ""; flex: 1; border-top: 2px dashed #C3CCE3; }
+.satir { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 2px dashed #C3CCE3; font-size: 15px; }
+.satir:last-child { border-bottom: 0; }
+.satir .sag { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.grup h3 { margin: 6px 0 2px; font: 400 14px var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.not { background: #FFF1C4; border: 2px solid #E0B43A; border-radius: 10px; padding: 7px 10px; font-size: 13px; line-height: 1.4; }
+.not b { font-family: var(--f-mono); }
+.kucuk { font-size: 13px; color: var(--ink-2); text-align: center; margin: 0; }
+.kapali { opacity: .55; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="sayfa">
+  <div class="baslik">
+    <h1>Hesap sistemi taslağı</h1>
+    <p>İşlevsiz görünüm: üyelik gelince neyin nerede duracağı. Sarı kutular → Devir notu §7.</p>
+  </div>
+
+  <div class="izgara">
+    <!-- 1. giriş ekranında üç yol -->
+    <div class="ekran">
+      <div class="ad">1 · Giriş ekranı</div>
+      <div class="card">
+        <h2>Nasıl oynamak istersin?</h2>
+        <button class="btn sun big wide" type="button">Misafir olarak oyna</button>
+        <p class="kucuk">Bugünkü gibi: hesap yok, oda kapanınca her şey silinir.</p>
+        <div class="ayrac">ya da</div>
+        <button class="btn wide" type="button">Giriş yap</button>
+        <button class="btn go wide" type="button">Hesap oluştur</button>
+        <p class="kucuk"><a href="#">Gizlilik ve Aydınlatma</a> · <a href="#">Kullanım Koşulları</a></p>
+      </div>
+      <div class="not"><b>H1</b> Misafir yolu kalır (karar 2026-11-05): bugünkü "oda kapanınca silinir" sözü misafir için aynen geçerli; hesap verisi ayrı bir saklama kuralına girer.</div>
+    </div>
+
+    <!-- 2. kayıt formu -->
+    <div class="ekran">
+      <div class="ad">2 · Hesap oluştur</div>
+      <form class="card" onsubmit="return false">
+        <h2>Hesap oluştur</h2>
+        <div><label class="ptitle" for="e">E-posta</label><input class="field" id="e" type="email" placeholder="ornek@eposta.com" autocomplete="email"></div>
+        <div><label class="ptitle" for="s">Parola</label><input class="field" id="s" type="password" placeholder="en az 10 karakter" autocomplete="new-password"></div>
+        <div><label class="ptitle" for="n">Takma ad</label><input class="field" id="n" maxlength="10" placeholder="odada görünen ad"></div>
+        <div class="not"><b>H4</b> Yaş sorulmaz (karar 2026-11-05): içerik yaş sınırı gerektirmiyor. Koşullarda "18 yaşından küçükler velisinin bilgisiyle kullanır", ücretli hizmeti yalnız 18 yaş üstü satın alır; yaş kontrolünü ödeme kuruluşu yapar. Yalnız oyun için gereken alanlar.</div>
+        <p class="small" style="margin:0">Kayıt olmadan önce <a href="#">Aydınlatma Metni</a>'ni oku: hesabında ne tutulur, ne kadar, kimler görür.</p>
+        <div class="not"><b>H2</b> Aydınlatma bir onay kutusu değil, bilgi: bağlantı formun içinde, düğmeden önce.</div>
+        <label class="kutu"><input type="checkbox" required> <span><a href="#">Kullanım Koşulları</a>'nı okudum ve kabul ediyorum. <b>(zorunlu)</b></span></label>
+        <div class="not"><b>H3</b> Sözleşme onayı: zorunlu; kabul edilen koşulların sürümü ve zamanı hesaba yazılır.</div>
+        <label class="kutu"><input type="checkbox"> <span>Yenilikler ve kampanyalar için bana e-posta gönderilsin. <b>(isteğe bağlı)</b></span></label>
+        <div class="not"><b>H5</b> Ticari ileti onayı ayrı kutu, <u>varsayılan boş</u>; vermeyen de kayıt olur. Onay İYS'ye işlenir, hesap sayfasından geri alınır. Doğrulama ve parola e-postaları ticari ileti değildir.</div>
+        <button class="btn go big wide" type="button">Hesap oluştur</button>
+        <p class="kucuk">E-postana doğrulama bağlantısı gelir. Doğrulamadan hesap açılmaz.</p>
+      </form>
+    </div>
+
+    <!-- 3. giriş ve doğrulama -->
+    <div class="ekran">
+      <div class="ad">3 · Giriş yap</div>
+      <form class="card" onsubmit="return false">
+        <h2>Giriş yap</h2>
+        <div><label class="ptitle" for="e2">E-posta</label><input class="field" id="e2" type="email" autocomplete="email"></div>
+        <div><label class="ptitle" for="s2">Parola</label><input class="field" id="s2" type="password" autocomplete="current-password"></div>
+        <button class="btn sun big wide" type="button">Giriş</button>
+        <p class="kucuk"><a href="#">Parolamı unuttum</a></p>
+        <div class="not"><b>H7</b> Hatalı denemede sınır ve bekleme; sıfırlama bağlantısı tek kullanımlık ve kısa süreli. "Bu e-posta kayıtlı değil" denmez (hesap var mı bilgisi sızmasın).</div>
+      </form>
+      <div class="card">
+        <h2>📬 E-postanı doğrula</h2>
+        <p class="small" style="margin:0; text-align:center">ornek@eposta.com adresine bir bağlantı gönderdik. Bağlantı 24 saat geçerli.</p>
+        <button class="btn sm" type="button" style="justify-self:center">Yeniden gönder</button>
+      </div>
+    </div>
+
+    <!-- 4. hesap sayfası -->
+    <div class="ekran">
+      <div class="ad">4 · Hesabım</div>
+      <div class="card">
+        <h2>Hesabım</h2>
+        <div class="grup">
+          <h3>Profil</h3>
+          <div class="satir"><span>Takma ad: <b>Güven</b></span><span class="sag"><button class="btn sm" type="button">Değiştir</button></span></div>
+          <div class="satir"><span>E-posta: ornek@eposta.com</span><span class="sag"><button class="btn sm" type="button">Değiştir</button></span></div>
+          <div class="satir"><span>Parola</span><span class="sag"><button class="btn sm" type="button">Değiştir</button></span></div>
+        </div>
+        <div class="grup">
+          <h3>İzinlerim</h3>
+          <div class="satir"><span>Kampanya e-postaları</span><span class="sag"><span class="seg"><button class="sel" type="button">Kapalı</button><button type="button">Açık</button></span></span></div>
+          <div class="satir"><span>Kabul edilen koşullar: sürüm 2026-11-05</span><span class="sag"><a href="#">Oku</a></span></div>
+        </div>
+        <div class="not"><b>H5</b> Ticari ileti onayı verildiği kolaylıkla geri alınır.</div>
+        <div class="grup">
+          <h3>Oturumlar</h3>
+          <div class="satir"><span>Bu cihaz · 3 cihazda açık</span><span class="sag"><button class="btn sm" type="button">Ötekilerden çık</button></span></div>
+        </div>
+        <div class="grup">
+          <h3>Verilerim</h3>
+          <div class="satir"><span>Hesabında tutulanların kopyası (JSON)</span><span class="sag"><button class="btn sm" type="button">İndir</button></span></div>
+          <div class="satir"><span>Hesabı ve verilerini sil</span><span class="sag"><button class="btn sm red" type="button">Hesabı sil</button></span></div>
+        </div>
+        <div class="not"><b>H6</b> KVKK m.11 hakları ekrandan: verini gör / indir, düzelt, sil. Başvuru e-postası da aydınlatmada kalır.</div>
+      </div>
+    </div>
+
+    <!-- 5. hesap silme -->
+    <div class="ekran">
+      <div class="ad">5 · Hesabı sil</div>
+      <div class="card">
+        <h2>Hesabın silinsin mi?</h2>
+        <p class="small" style="margin:0">Hesabın hemen kapanır. Profilin, fotoğrafın ve ayarların <b>30 gün</b> içinde sunucudan silinir. Yasal olarak saklamamız gerekenler (ör. fatura) süresi dolunca silinir.</p>
+        <div><label class="ptitle" for="s3">Onay için parolan</label><input class="field" id="s3" type="password" autocomplete="current-password"></div>
+        <button class="btn red big wide" type="button">Hesabımı sil</button>
+        <button class="btn wide" type="button">Vazgeç</button>
+        <div class="not"><b>H6</b> Süreler (30 gün, fatura) karar bekliyor ve aydınlatmadaki saklama tablosuna yazılır.</div>
+      </div>
+    </div>
+
+    <!-- 6. odada hesaplı oyuncu -->
+    <div class="ekran">
+      <div class="ad">6 · Odada</div>
+      <div class="card">
+        <h2>Oda giriş kartı</h2>
+        <div class="satir"><span>✔ <b>Güven</b> olarak giriş yaptın</span><span class="sag"><a href="#">Hesabım</a></span></div>
+        <button class="btn sun big wide" type="button">OYNA!</button>
+        <p class="kucuk">Odadaki kayıtların yine oda kapanınca silinir; hesabına yalnız profilin bağlıdır.</p>
+        <div class="not"><b>H8</b> Hesap oda içeriğini kalıcı yapmaz (öneri). "Kayıtlarımı sakla" gibi bir özellik gelirse ayrı karar ve aydınlatmada yeni satır.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

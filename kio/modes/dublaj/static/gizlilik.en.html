@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Privacy Notice · KaraokeIO</title>
+<link rel="stylesheet" href="/dublaj/font/font.css">
+<link rel="stylesheet" href="/kio.css">
+<style>
+/* gizlilik.html'in İngilizce çevirisi (karar 3.2 a, 2026-11-23): kolaylık için; bağlayıcı metin Türkçedir.
+   Türkçe sayfada değişen her şey burada da değişir; sürüm (#surum) ve sarı boşluklar iki dilde aynı yerde durur
+   (Değişmez #34). Adres: /dublaj/gizlilik.en; Türkçe sayfa, cihazda İngilizce seçiliyse buraya yönlendirir. */
+body { padding: 16px; }
+.sayfa { width: min(100%, 760px); margin: 0 auto 40px; display: grid; gap: 16px; }
+.ust { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ust .logo { font-size: 34px; justify-content: flex-start; }
+.ustsag { display: flex; gap: 8px; flex-wrap: wrap; }
+.card { padding: 18px 20px; }
+h1 { margin: 0; font: 400 28px/1.15 var(--f-display); }
+h2 { margin: 0 0 10px; font: 400 21px/1.2 var(--f-display); }
+h3 { margin: 16px 0 6px; font: 800 16px var(--f-body); }
+p, li { line-height: 1.5; }
+p { margin: 0 0 8px; }
+ul, ol { margin: 0 0 8px; padding-left: 22px; }
+.icindekiler { display: flex; gap: 8px; flex-wrap: wrap; }
+.tablo { overflow-x: auto; margin: 0 -4px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 2px dashed #C3CCE3; }
+th { font-weight: 800; }
+.sayfa > * { min-width: 0; }
+@media (max-width: 640px) {
+  body { padding: 12px; }
+  .card { padding: 16px; }
+  table, tbody, tr, td { display: block; min-width: 0; width: 100%; }
+  thead { display: none; }
+  tr { padding: 8px 0; border-bottom: 2px dashed #C3CCE3; }
+  td { border: 0; padding: 2px 0; }
+  td:first-child { font-weight: 800; font-size: 15px; }
+  td:not(:first-child)::before { font-weight: 800; color: var(--ink-2); }
+  td:nth-child(2)::before { content: "Source: "; }
+  td:nth-child(3)::before { content: "Purpose: "; }
+  td:nth-child(4)::before { content: "Kept for: "; }
+  td:nth-child(5)::before { content: "Who sees it: "; }
+}
+.bos { background: #FFE58A; border-radius: 4px; padding: 0 4px; font-weight: 800; }
+.kucuk { font-size: 13px; color: var(--ink-2); }
+.ceviri { border: 2px dashed #C3CCE3; border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+a { color: var(--ink); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="sayfa">
+  <div class="ust">
+    <a class="logo" href="./" style="text-decoration:none"><span>Karaoke<b>IO</b></span></a>
+    <span class="ustsag"><a class="btn sm" href="gizlilik?dil=tr" lang="tr">Türkçe</a><a class="btn sm" href="./">← Home</a></span>
+  </div>
+
+  <div class="card">
+    <h1>Privacy Notice</h1>
+    <p class="kucuk">Text version <span id="surum">2026-11-23</span>. When the text changes, it is shown again on the entry screen.</p>
+    <p class="ceviri">This is an English translation provided for convenience. The binding text is the <a href="gizlilik?dil=tr" lang="tr">Turkish version</a>; if the two differ, the Turkish text applies.</p>
+    <div class="icindekiler">
+      <a class="btn sm" href="#aydinlatma">Privacy notice</a>
+      <a class="btn sm" href="#kunye">Provider details and contact</a>
+      <a class="btn sm" href="#bildirim">Complaints and copyright notices</a>
+      <a class="btn sm" href="kosullar.en">Terms of Use</a>
+    </div>
+  </div>
+
+  <section class="card" id="aydinlatma">
+    <h2>A. Privacy notice (Turkish Personal Data Protection Law, KVKK, art. 10)</h2>
+
+    <h3>1. Data controller</h3>
+    <p><span class="bos">[full name or company title]</span>, contact: <span class="bos">[e-mail]</span>.</p>
+
+    <h3>2. What data we process, why, for how long, and who sees it</h3>
+    <div class="tablo"><table>
+      <thead><tr><th>Data</th><th>Source</th><th>Purpose</th><th>How long it is kept</th><th>Who sees it</th></tr></thead>
+      <tbody>
+        <tr><td>Nickname</td><td>Profile card</td><td>To be recognised in the room</td><td>Deleted from the server when the room closes (5 minutes after nobody is left in the room). It stays in your browser until you delete it.</td><td>People in the room</td></tr>
+        <tr><td>Profile photo (optional)</td><td>Profile card</td><td>Profile</td><td>Deleted when the room closes. If it is reported, a copy is kept for 30 days for review.</td><td>People in the room; administrators if reported</td></tr>
+        <tr><td>Your voice recordings</td><td>Microphone (when you press record)</td><td>Dubbing, final mp3</td><td>Deleted when the room closes. An mp3 downloaded by people in the room stays on their device. If a recording is reported, a copy is kept for 30 days for review.</td><td>People in the room (they listen and download); administrators if reported</td></tr>
+        <tr><td>Chat messages</td><td>Chat box</td><td>Conversation in the room</td><td>Only in the server's memory, the last 60 messages; they are gone when the room closes or the server restarts. A copy of a reported message is kept for 30 days.</td><td>People in the room; administrators if reported</td></tr>
+        <tr><td>Custom emoji, subtitle file you upload</td><td>Upload</td><td>Reactions, subtitles</td><td>Deleted when the room closes. A subtitle file you upload is shown only in that room. If it is reported, a copy is kept for 30 days for review.</td><td>People in the room; administrators if reported</td></tr>
+        <tr><td>Reports: nickname and player ID of the reporter and of the reported player, room code, time, and a copy of the reported content (photo, message, voice recording, emoji, subtitles)</td><td>🚩 report buttons</td><td>To review inappropriate content and remove it if necessary</td><td>30 days, then deleted automatically</td><td>Administrators</td></tr>
+        <tr><td>IP address (limits)</td><td>Connection</td><td>Abuse limits (creating rooms, wrong codes, report frequency)</td><td>Only in the server's memory; gone when the server restarts.</td><td>The server only</td></tr>
+        <tr><td>Access log: IP address, time, address of the page opened, result</td><td>Every request</td><td>Legal obligation (Turkish Law No. 5651, traffic data), security</td><td><span class="bos">[period to be set by the lawyer; 365 days for now]</span>, then deleted automatically. Content such as names, recordings or messages is not written to the log.</td><td>Administrators; competent authorities upon a lawful request</td></tr>
+        <tr><td>Browser storage (<code>localStorage</code>)</td><td>This device</td><td>To recognise you on the same device: player ID, name, avatar, room keys, settings</td><td>Until you delete it</td><td>Your device only</td></tr>
+        <tr><td>YouTube player</td><td>Your browser connects directly to YouTube</td><td>To play the video</td><td>According to Google's policy</td><td>Google (outside Türkiye)</td></tr>
+      </tbody>
+    </table></div>
+    <p class="kucuk">Your voice recording is not processed to identify you (it is not used as biometric data). We do not ask for an account, an e-mail address or payment details.</p>
+
+    <h3>3. Legal grounds</h3>
+    <ul>
+      <li>Processing is necessary to provide the service (KVKK art. 5/2-c).</li>
+      <li>Legitimate interest in limiting abuse and reviewing reports (art. 5/2-f).</li>
+      <li>Legal obligation for the access log (art. 5/2-ç; Law No. 5651).</li>
+    </ul>
+
+    <h3>4. Transfer abroad</h3>
+    <p>Our server is located outside Türkiye: <span class="bos">[OVH, country]</span>. The data above is processed on this server. Basis: <span class="bos">[KVKK art. 9: standard contract and the date of notification to the Board]</span>.</p>
+    <p>The video player comes from YouTube's privacy-enhanced mode (<code>youtube-nocookie.com</code>); when a video is played, your browser connects to Google. Video thumbnails come from <code>i.ytimg.com</code>. Fonts are served from our own server; Google Fonts is not used.</p>
+
+    <h3>5. Your rights (KVKK art. 11)</h3>
+    <p>You have the right to learn whether your data is processed, to request information, correction and deletion, to learn where it has been transferred, and to object. Requests: <span class="bos">[e-mail]</span>. We reply within 30 days at the latest (art. 13). Your right to complain to the Turkish Personal Data Protection Board is reserved.</p>
+    <p class="kucuk">Because most data is deleted automatically when the room closes, including the room code and the date in your request makes it easier for us.</p>
+  </section>
+
+  <section class="card" id="kunye">
+    <h2>B. Provider details and contact (Law No. 5651, art. 3)</h2>
+    <ul>
+      <li>Content and hosting provider: <span class="bos">[full name or company title]</span></li>
+      <li>E-mail: <span class="bos">[e-mail]</span></li>
+      <li>Address: <span class="bos">[address, if required by the regulation]</span></li>
+    </ul>
+  </section>
+
+  <section class="card" id="bildirim">
+    <h2>C. Complaints and copyright notices</h2>
+    <p>If you see an inappropriate photo, name, voice recording, message, emoji or subtitle file in a room, report it with 🚩. To notify us from outside a room: <span class="bos">[e-mail]</span>.</p>
+    <ul>
+      <li>Photo, name and emoji: tap the player's name.</li>
+      <li>Message: press the 🚩 next to the message.</li>
+      <li>Voice recording: select the part on the timeline and press "Report take" in the panel below.</li>
+      <li>Uploaded subtitles: the subtitle file row in Settings (gear).</li>
+    </ul>
+    <p>Content you report is hidden on your screen right away, and a copy goes to the administrators for review.</p>
+    <h3>What a notice should contain</h3>
+    <ul>
+      <li>Your name and contact details</li>
+      <li>Which content: the room code or the YouTube video link, and a screenshot if you have one</li>
+      <li>Why it is unlawful; for a copyright notice, a statement that you are the rights holder</li>
+    </ul>
+    <h3>What we do</h3>
+    <p>When a notice arrives, we block access to the content within 24 hours at the latest, review it and delete it if necessary. The notice and the action taken are recorded.</p>
+  </section>
+</div>
+</body>
+</html>

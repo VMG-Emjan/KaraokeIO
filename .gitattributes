@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+# Günlük: iki kişi aynı anda en üste kayıt eklerse çakışmasın, iki taraf da kalsın
+LogKareoke.md merge=union

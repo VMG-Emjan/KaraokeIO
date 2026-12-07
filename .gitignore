@@ -1,0 +1,41 @@
+# API anahtarı: asla depoya girmez
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Şarkılar ve üretilen medya (büyük, depoya girmez)
+songs/
+_party/
+_corpus/
+*.wav
+*.mp3
+*.mp4
+*.m4a
+*.webm
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Obsidian: kişisel pencere/önbellek dosyaları paylaşılmaz (her tıklamada değişir)
+.obsidian/workspace*.json
+.obsidian/cache/
+.obsidian/graph.json
+.trash/
+
+# Claude Code kişisel izinleri (Güven: gönderim kuralı)
+.claude/settings.local.json
+
+# Masaüstü uygulaması (app/): ortam, npm paketleri ve paket çıktısı depoya girmez
+app/.venv-app/
+app/node_modules/
+app/dist/
+app/derleme/
+
+# Claude thread dökümleri (kişisel; depo herkese açık)
+.claude-threads/

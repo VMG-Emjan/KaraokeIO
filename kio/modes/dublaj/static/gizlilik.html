@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gizlilik ve Aydınlatma · KaraokeIO</title>
+<link rel="stylesheet" href="/dublaj/font/font.css">
+<link rel="stylesheet" href="/kio.css">
+<style>
+/* Hukuki Uyum K4 (2026-11-05): KVKK m.10 aydınlatma, 5651 m.3 künye, telif / şikayet bildirimi.
+   Metin sürümü (#surum) altı yerde aynı tutulur: giris.html ve index.html (AYDIN_SURUM), gizlilik.html, kosullar.html
+   ve ikisinin İngilizcesi (gizlilik.en.html, kosullar.en.html). Metin değişince hepsi birden artar (Değişmez #34).
+   İngilizce sayfa bu sayfanın çevirisidir: burada değişen her şey orada da değişir.
+   Sarı [köşeli] yerler karar bekliyor (KIO Ticari Hazırlık Devri §2); doldurulmadan yayına alınmaz. */
+body { padding: 16px; }
+.sayfa { width: min(100%, 760px); margin: 0 auto 40px; display: grid; gap: 16px; }
+.ust { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ust .logo { font-size: 34px; justify-content: flex-start; }
+.ustsag { display: flex; gap: 8px; flex-wrap: wrap; }
+.card { padding: 18px 20px; }
+h1 { margin: 0; font: 400 28px/1.15 var(--f-display); }
+h2 { margin: 0 0 10px; font: 400 21px/1.2 var(--f-display); }
+h3 { margin: 16px 0 6px; font: 800 16px var(--f-body); }
+p, li { line-height: 1.5; }
+p { margin: 0 0 8px; }
+ul, ol { margin: 0 0 8px; padding-left: 22px; }
+.icindekiler { display: flex; gap: 8px; flex-wrap: wrap; }
+.tablo { overflow-x: auto; margin: 0 -4px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 2px dashed #C3CCE3; }
+th { font-weight: 800; }
+.sayfa > * { min-width: 0; }
+/* telefonda tablo satırları alt alta kart olur (yatay kaydırma yok) */
+@media (max-width: 640px) {
+  body { padding: 12px; }
+  .card { padding: 16px; }
+  table, tbody, tr, td { display: block; min-width: 0; width: 100%; }
+  thead { display: none; }
+  tr { padding: 8px 0; border-bottom: 2px dashed #C3CCE3; }
+  td { border: 0; padding: 2px 0; }
+  td:first-child { font-weight: 800; font-size: 15px; }
+  td:not(:first-child)::before { font-weight: 800; color: var(--ink-2); }
+  td:nth-child(2)::before { content: "Nereden: "; }
+  td:nth-child(3)::before { content: "Amaç: "; }
+  td:nth-child(4)::before { content: "Saklama: "; }
+  td:nth-child(5)::before { content: "Kimler görür: "; }
+}
+.bos { background: #FFE58A; border-radius: 4px; padding: 0 4px; font-weight: 800; }
+.kucuk { font-size: 13px; color: var(--ink-2); }
+a { color: var(--ink); font-weight: 700; }
+</style>
+<script>
+/* 3.2 (a), 2026-11-23: bu cihazda İngilizce seçiliyse (kio-dil) İngilizce çeviriye geçilir.
+   "?dil=tr" ile Türkçe metin açık kalır (bağlayıcı olan Türkçesidir; İngilizce sayfadaki "Türkçe" bağlantısı böyle gelir). */
+try { if (localStorage.getItem("kio-dil") === "en" && !/[?&]dil=tr\b/.test(location.search)) location.replace("gizlilik.en" + location.hash); } catch (e) {}
+</script>
+</head>
+<body>
+<div class="sayfa">
+  <div class="ust">
+    <a class="logo" href="./" style="text-decoration:none"><span>Karaoke<b>IO</b></span></a>
+    <span class="ustsag"><a class="btn sm" href="gizlilik.en" lang="en">English</a><a class="btn sm" href="./">← Giriş</a></span>
+  </div>
+
+  <div class="card">
+    <h1>Gizlilik ve Aydınlatma</h1>
+    <p class="kucuk">Metin sürümü <span id="surum">2026-11-23</span>. Metin değişince giriş ekranında yeniden gösterilir.</p>
+    <div class="icindekiler">
+      <a class="btn sm" href="#aydinlatma">Aydınlatma metni</a>
+      <a class="btn sm" href="#kunye">Künye ve iletişim</a>
+      <a class="btn sm" href="#bildirim">Şikayet ve telif bildirimi</a>
+      <a class="btn sm" href="kosullar">Kullanım Koşulları</a>
+    </div>
+  </div>
+
+  <section class="card" id="aydinlatma">
+    <h2>A. Aydınlatma metni (KVKK m.10)</h2>
+
+    <h3>1. Veri sorumlusu</h3>
+    <p><span class="bos">[ad soyad ya da şirket unvanı]</span>, iletişim: <span class="bos">[e-posta]</span>.</p>
+
+    <h3>2. Hangi veriyi, ne için, ne kadar süre işliyoruz, kimler görüyor</h3>
+    <div class="tablo"><table>
+      <thead><tr><th>Veri</th><th>Nereden</th><th>Amaç</th><th>Ne kadar saklanır</th><th>Kimler görür</th></tr></thead>
+      <tbody>
+        <tr><td>Takma ad</td><td>Profil kartı</td><td>Odada tanınmak</td><td>Oda kapanınca (odada kimse kalmayınca 5 dk sonra) sunucudan silinir. Tarayıcında sen silene dek kalır.</td><td>Odadakiler</td></tr>
+        <tr><td>Profil fotoğrafı (isteğe bağlı)</td><td>Profil kartı</td><td>Profil</td><td>Oda kapanınca silinir. Raporlanırsa incelenmek üzere kopyası 30 gün saklanır.</td><td>Odadakiler; raporda yöneticiler</td></tr>
+        <tr><td>Ses kayıtların</td><td>Mikrofon (kayda bastığında)</td><td>Dublaj, final mp3</td><td>Oda kapanınca silinir. Odadakilerin indirdiği mp3 onların cihazında kalır. Raporlanırsa incelenmek üzere kopyası 30 gün saklanır.</td><td>Odadakiler (dinler, indirir); raporda yöneticiler</td></tr>
+        <tr><td>Sohbet mesajları</td><td>Sohbet kutusu</td><td>Oda içi yazışma</td><td>Yalnız sunucu belleğinde, son 60 mesaj; oda kapanınca ya da sunucu yeniden başlayınca gider. Raporlanan mesajın kopyası 30 gün saklanır.</td><td>Odadakiler; raporda yöneticiler</td></tr>
+        <tr><td>Özel emoji, yüklediğin altyazı dosyası</td><td>Yükleme</td><td>Tepki, altyazı</td><td>Oda kapanınca silinir. Yüklediğin altyazı yalnız o odada görünür. Raporlanırsa incelenmek üzere kopyası 30 gün saklanır.</td><td>Odadakiler; raporda yöneticiler</td></tr>
+        <tr><td>Raporlar: raporlayanın ve raporlananın takma adı ile oyuncu kimliği, oda kodu, zaman ve raporlanan içeriğin kopyası (fotoğraf, mesaj, ses kaydı, emoji, altyazı)</td><td>🚩 rapor düğmeleri</td><td>Uygunsuz içeriği incelemek, gerekirse kaldırmak</td><td>30 gün, sonra kendiliğinden silinir</td><td>Yöneticiler</td></tr>
+        <tr><td>IP adresi (sınırlar)</td><td>Bağlantı</td><td>Kötüye kullanım sınırları (oda kurma, yanlış kod, rapor sıklığı)</td><td>Yalnız sunucu belleğinde; sunucu yeniden başlayınca gider.</td><td>Yalnız sunucu</td></tr>
+        <tr><td>Erişim günlüğü: IP adresi, zaman, açılan sayfa adresi, sonuç</td><td>Her istek</td><td>Yasal yükümlülük (5651 sayılı Kanun, trafik bilgisi), güvenlik</td><td><span class="bos">[hukukçunun belirleyeceği süre; şimdilik 365 gün]</span>, sonra kendiliğinden silinir. Ad, kayıt, mesaj gibi içerik yazılmaz.</td><td>Yöneticiler; yasal istek olursa yetkili merciler</td></tr>
+        <tr><td>Tarayıcı depolaması (<code>localStorage</code>)</td><td>Bu cihaz</td><td>Seni aynı cihazda tanımak: oyuncu kimliği, ad, avatar, oda anahtarları, ayarlar</td><td>Sen silene dek</td><td>Yalnız senin cihazın</td></tr>
+        <tr><td>YouTube oynatıcısı</td><td>Tarayıcın doğrudan YouTube'a bağlanır</td><td>Videoyu oynatmak</td><td>Google'ın politikasına göre</td><td>Google (yurt dışı)</td></tr>
+      </tbody>
+    </table></div>
+    <p class="kucuk">Ses kaydın kimliğini tanımak için işlenmez (biyometrik veri olarak kullanılmaz). Hesap, e-posta ya da ödeme bilgisi istemiyoruz.</p>
+
+    <h3>3. Hukuki sebepler</h3>
+    <ul>
+      <li>Hizmetin sunulması için gerekli olması (KVKK m.5/2-c).</li>
+      <li>Kötüye kullanımı sınırlamak ve raporları incelemek için meşru menfaat (m.5/2-f).</li>
+      <li>Erişim günlüğü için kanuni yükümlülük (m.5/2-ç; 5651 sayılı Kanun).</li>
+    </ul>
+
+    <h3>4. Yurt dışına aktarım</h3>
+    <p>Sunucumuz Türkiye dışında: <span class="bos">[OVH, ülke]</span>. Yukarıdaki veriler bu sunucuda işlenir. Dayanak: <span class="bos">[KVKK m.9: standart sözleşme ve Kurul'a bildirim tarihi]</span>.</p>
+    <p>Video oynatıcı YouTube'un gelişmiş gizlilik modundan (<code>youtube-nocookie.com</code>) gelir; video oynatılınca tarayıcın Google'a bağlanır. Video küçük resimleri <code>i.ytimg.com</code>'dan gelir. Yazı tipleri kendi sunucumuzdan gelir; Google Fonts kullanılmaz.</p>
+
+    <h3>5. Hakların (KVKK m.11)</h3>
+    <p>Verinin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltme, silme, aktarıldığı yerleri öğrenme ve itiraz haklarına sahipsin. Başvuru: <span class="bos">[e-posta]</span>. En geç 30 gün içinde yanıtlarız (m.13). Kişisel Verileri Koruma Kurulu'na şikayet hakkın saklıdır.</p>
+    <p class="kucuk">Verilerin çoğu oda kapanınca kendiliğinden silindiği için başvurunda oda kodunu ve tarihi yazman işimizi kolaylaştırır.</p>
+  </section>
+
+  <section class="card" id="kunye">
+    <h2>B. Künye ve iletişim (5651 m.3)</h2>
+    <ul>
+      <li>İçerik ve yer sağlayıcı: <span class="bos">[ad soyad ya da şirket unvanı]</span></li>
+      <li>E-posta: <span class="bos">[e-posta]</span></li>
+      <li>Adres: <span class="bos">[yönetmelikte gerekiyorsa adres]</span></li>
+    </ul>
+  </section>
+
+  <section class="card" id="bildirim">
+    <h2>C. Şikayet ve telif bildirimi</h2>
+    <p>Odada uygunsuz bir fotoğraf, ad, ses kaydı, mesaj, emoji ya da altyazı görürsen 🚩 ile raporla. Oda dışından bildirim için: <span class="bos">[e-posta]</span>.</p>
+    <ul>
+      <li>Fotoğraf, ad ve emoji: oyuncunun adına dokun.</li>
+      <li>Mesaj: mesajın yanındaki 🚩 işaretine bas.</li>
+      <li>Ses kaydı: çizelgede bölümü seç, alttaki panelde "Kaydı raporla"ya bas.</li>
+      <li>Yüklenen altyazı: Ayarlar'da (çark) altyazı dosyası satırı.</li>
+    </ul>
+    <p>Raporladığın içerik senin ekranında hemen gizlenir ve kopyası incelenmek üzere yöneticilere gider.</p>
+    <h3>Bildirimde ne olmalı</h3>
+    <ul>
+      <li>Adın ve iletişim bilgin</li>
+      <li>Hangi içerik: oda kodu ya da YouTube video bağlantısı, varsa ekran görüntüsü</li>
+      <li>Neden hukuka aykırı olduğu; telif bildirimiyse hak sahibi olduğuna dair beyan</li>
+    </ul>
+    <h3>Ne yapıyoruz</h3>
+    <p>Bildirim gelince en geç 24 saat içinde içeriğe erişimi kapatır, inceler, gerekirse sileriz. Bildirim ve yapılan işlem kayda geçer.</p>
+  </section>
+</div>
+</body>
+</html>

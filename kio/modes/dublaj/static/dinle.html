@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>KaraokeIO · Birlikte dinle</title>
+<link rel="stylesheet" href="/dublaj/font/font.css">
+<link rel="stylesheet" href="/kio.css">
+<style>
+/* Dublaj'ın final dinleme ve Hype sayfası: /dublaj/o/<KOD>/dinle/. Görünüm ve davranış ortak (kio.css .dn-*, kio-dinle.js). */
+@font-face { font-family: "KIO TR"; font-weight: 400; font-display: swap; unicode-range: U+011E-011F, U+0130, U+015E-015F;
+  src: url(data:font/woff;base64,d09GRgABAAAAAAaAAA8AAAAABxwAAbMzAAAAAAAAAAAAAAAAAAAAAAAAAABHUE9TAAAGBAAAACAAAAAgRHZMdUdTVUIAAAYkAAAANAAAADaTzpP4T1MvMgAAAdAAAABIAAAAYGi3U1lTVEFUAAAGWAAAACcAAAAqeZRrrWNtYXAAAAJQAAAAOgAAAEQBUQLvZ2FzcAAABfwAAAAIAAAACAAAABBnbHlmAAACtAAAAugAAAOaOOq7oWhlYWQAAAFYAAAANgAAADYlBzyUaGhlYQAAAZAAAAAgAAAAJAaLAKdobXR4AAACGAAAADgAAAA4GbMB42xvY2EAAAKUAAAAHgAAAB4IYgdebWF4cAAAAbAAAAAdAAAAIAAWAIZuYW1lAAAFnAAAAEwAAABWBqwQwnBvc3QAAAXoAAAAEwAAACD/nwAycHJlcAAAAowAAAAHAAAAB2gGjIUAAQAAAAGzM4oRK3dfDzz1AAMD6AAAAADcoZjgAAAAAOb7rRf/7P82AmYDUQAAAAYAAgAAAAAAAHicY2BkYGAx+/uFgYFpzf83/38wpTEARVAAHwCw0gc0eJxjYGRgYOBjMGNgYvBjYGYA8RCAiYERAA3kAJ0AAAB4nGNgYdrHrMDAysDA1MUUwcDA4A2hGeMYjBhFGFABCzLH1TvEjeEAoxxjPIvZ3y9ASSkmHqAwI0iO8QxTFJBSYOABAMKOCcQCrABQApgAIwExAEECJwAoAjUAHgHsACgAw//sApgAIwI3ACABMQA5AicAKAHsACgBUP/8AM4ADXicY2BgYGJgYGAGYhEgyQimWRgMgDQHEALlGOUZDRjj//8HsuSArLj///+9/Hfz3xqwWjAAANzQCz0AALgB/4WwBI0AAAAAAABFAGUAqQD3ATgBVwFjAW4BegGGAZIBtwHNAAB4nE2S3WvTUBjG35wt6dq0XWPTk7Tr0qYfabq1mUmalHUbdk6cblNX54puzn0ggzEmjuEQ8UIR0RtFb4WBIAiKsAvvvJvg7fwD9i+IeqMI6uJJtjIvDofzvIdznuf3vkBB1vmKltE69AFQMZ7xMUw2oyhWxbZNA2NXUZRshmFiPMamYVetrFc1SRUtYzG5ai1sXZ3bWjwxZyS4+IRuXSz3TuhY9q8yrJx4I8lU325KCkfEk09vrjwb69LleIHtTJYb1cGG6m9fYHN8Li0DIBh2fsF3tAIdwAFETc5zYlWznGclNrzNamKlZ3s72IeNEvVhf7SNyWuPqSfIl9GJeVBJEj9JogFUDduqKIWChlyr/+cgMQTBOx/GrGL8W1fT3T21K8aDzdpMReTwWKnc0xW35q8/uj+0VMvwycbdNM8LgTBfPlObXsblbFwJhWPxaGe0g5PmJ6dXE5V8d5HFaTeH5NQQUD8gDRZxcgTT/ZbLci0bLkyBYQTLJGZcN4VDO6Twd3B5qH7rfP9ighdeBcRor63nJTVCCwO1l6c2Rq0pMRcNdp9VrTqvrTQn16oSF8p17X+i8rTPGjihxUIPgxH/zLXTsyUuIpYExR/BuQNG36hd6ieUAPIegtaXHq6Dzh7i0tARLmp348b0Gh/uHtfrYlJqNu8s6Y3jXIjts2Nyjk+mFhrPJ5p6RcwEInE5HKEZbmxk/FK0mMYZ1hcOdEbYMOPD54Byvjg2fAQFjhE21VYjrErV9FqWnVWken+P2R5IdXXQcqyeN0eKCheScCABjnMwrW0NpJAsAD4IwnvYJHqaMEdoj+jtCICB4Lp7u9+dqLYLREXe7RDJfY/oqmO7k0L0Nk9n4B3Age7SITp9qL8gO+X8QUXqMtoDgcwl6ZptuPPYwmcaBiH0NlVgaH97sTA7NTWrqnQHTavotYQpLVEeGionNApLxHMIybCDPgNLXjp6AO/oRdUw1KKObucNI0/WP0gprPt4nGNgYGBm0AJiRhZOBiYGPgYGCJuRgYEHyIOwWRmEGKQYghhSGdIZShlyGBIZihjCgbxMID+DoYTBlaECSBYBxZ0Y8oHyKQDvMAl9eJxjYGYAg/9zGIwYsAAAKoMB0QAAAQAB//8ADwABAAAACgAcAB4AAURGTFQACAAEAAAAAP//AAAAAAAAeJxjYGRgYOBiMGIwYWBxcfMJYZBKSS0zYlABkokMKjmJJXkMKgwsQDUM//8zwAEA7/YI6HicY2BkYGTgAGIGBhEwKcPAVJ6eUQJiMjCBRRgYWZkVGBgAK2MCJgA=) format("woff"); }
+:root { --f-display: "Lilita One", "KIO TR", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif; }
+.sayfa { max-width: 1240px; margin: 0 auto; display: grid; gap: 12px; }
+.topbar .btn { margin-left: auto; }
+.toast { top: max(12px, env(safe-area-inset-top)); bottom: auto; }   /* telefonda alttaki HYPE panelini kapatmasın */
+</style>
+</head>
+<body>
+<div class="sayfa">
+  <header class="card topbar">
+    <span class="brand">Karaoke<b>IO</b> · Dinle</span>
+    <span class="songname" id="video"></span>
+    <span class="pill" id="oda"></span>
+    <span class="pill" id="conn">bağlanıyor…</span>
+    <a class="btn sm" href="../">← Odaya dön</a>
+  </header>
+  <main id="dn"></main>
+  <!-- Hukuki Uyum K4: gizlilik bağlantısı -->
+  <p style="margin:18px 0 8px; text-align:center; font-size:13px"><a href="../../../gizlilik" target="_blank" rel="noopener" style="color:inherit; font-weight:800">Gizlilik ve Aydınlatma</a> · <a href="../../../kosullar" target="_blank" rel="noopener" style="color:inherit; font-weight:800">Kullanım Koşulları</a></p>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="/kio.js"></script>
+<script src="/kio-dinle.js"></script>
+<script>
+// Kimlik odanın sayfasıyla aynı (kio-dub-*); yoksa önce odaya katılınır. Bağlantı odanın WS'i (../ws).
+const $ = (id) => document.getElementById(id), esc = KIO.esc;
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } } };
+const me = { pid: store.get("kio-dub-pid"), name: store.get("kio-dub-name") || KIO.me.name || "Oyuncu", av: +(store.get("kio-dub-av") || 0) };
+if (!/^[0-9a-f]{32}$/.test(me.pid || "")) location.replace("../");
+let st = null, ws = null, toastT = 0;
+const oyuncu = (pid) => (st && st.players.find(p => p.pid === pid)) || { name: "?", c: "", av: 0 };
+const kisi = (pid) => { const p = oyuncu(pid); return { name: p.name, c: p.c }; };
+const avHtml = (pid, boy) => { const p = oyuncu(pid);
+  return `<span class="av ${boy}" style="--c:${p.c || "var(--paper-2)"}">${p.foto
+    ? `<img src="../foto/${esc(pid)}.jpg?v=${esc(p.foto)}" alt="" draggable="false">` : KIO.avatar(p.av)}</span>`; };
+const send = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+const dn = KIO.dinle($("dn"), { send, me, kisi, avHtml, taban: "../", finaller: () => (st && st.finaller) || [] });
+window.dnDebug = dn;
+function toast(t) {
+  const el = $("toast"); el.textContent = t; el.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3500);
+}
+function connect() {
+  ws = new WebSocket(new URL("../ws", location.href).href.replace(/^http/, "ws"));
+  ws.onopen = () => { $("conn").textContent = "bağlı"; $("conn").className = "pill ok";
+                      send({ t: "hello", pid: me.pid, name: me.name, av: me.av }); };
+  ws.onclose = () => { $("conn").textContent = "bağlantı koptu…"; $("conn").className = "pill err"; setTimeout(connect, 1500); };
+  ws.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.t === "state") {
+      st = m;
+      $("oda").textContent = m.oda ? `Oda ${m.oda}` : "";
+      $("video").textContent = m.video ? m.video.title : "";
+      dn.yenile();
+    } else if (m.t === "welcome") send({ t: "dinle_iste" });
+    else if (m.t === "error") toast(m.text);
+    else if (m.t === "chat" && m.sys && m.text.startsWith("🎧")) toast(m.text);
+    dn.mesaj(m);
+  };
+}
+connect();
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+# Sunucuda /opt/karaokeio/oyun/. Kod ./app'te (gonder.py koyar). Site yalnız Dublaj (Hep birlikte
+# 2026-11-02'de kalktı); Dublaj'ın kalıcı verisi ../songs/_dublaj'da (odalar, ayrı ses, raporlar,
+# işçi belirteci). Klasör adı eskiden kaldı: şarkılar artık okunmaz.
+# Port dışarı açılmaz: istek sunucunun ortak Caddy'sinden gelir. Caddy'nin ağı depoda yok: KIO_WEB_AG
+# (gonder.py ~/.kio_sunucu'daki ag= değerini verir; deploy/sunucu.py).
+services:
+  karaokeio-oyun:
+    build: .
+    image: karaokeio-oyun
+    restart: unless-stopped
+    command: ["python", "tools/party.py", "--veri", "/songs/_dublaj", "--public", "https://karaoke.vmnotebook.cloud/", "--port", "8080"]
+    volumes:
+      - ./app:/app:ro
+      - ../songs:/songs
+    expose:
+      - "8080"
+    mem_limit: 1g
+    networks: [web, ic]
+
+  # Ayrı ses işçisi (yedek: ev PC'sindeki işçi açıkken iş ona gider). Gizli dosyalar
+  # ../isci/'de (.env'de değil: gonder.py --cal .env'i baştan yazar); gonder.py --isci-gizli koyar.
+  # Açılışta yt-dlp güncellenir: YouTube sık değişiyor.
+  # 2026-11-30: DURDURULDU (Güven, Bekleyen Kararlar 8.4 (a); KIO Masaüstü Uygulama Planı). "isci" profili
+  # yüzünden `docker compose up -d` ve `restart` (gonder.py) bu kabı başlatmaz. Kalıcı olarak plan Aşama 5'te kalkar.
+  karaokeio-isci:
+    profiles: ["isci"]
+    build:
+      context: .
+      dockerfile: Dockerfile.isci
+    image: karaokeio-isci
+    restart: unless-stopped
+    command: ["sh", "-c", "pip install -q --no-cache-dir -U yt-dlp yt-dlp-ejs; exec python tools/ses_iscisi.py --sunucu http://karaokeio-oyun:8080 --ad Bulut --yedek --ayirici replicate --proxy --proxy-portlar 10000-20000"]
+    volumes:
+      - ./app:/app:ro
+      - ../isci:/gizli:ro
+    depends_on: [karaokeio-oyun]
+    mem_limit: 512m
+    networks: [ic]
+
+networks:
+  web:
+    external: true
+    name: ${KIO_WEB_AG:-kio_web}
+  ic: {}

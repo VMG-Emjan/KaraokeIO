@@ -1,0 +1,16 @@
+# Ayrı ses işçisi (tools/ses_iscisi.py), oyunun yanında: ev PC'si kapalıyken iş bunda.
+# İndirme ev tipi proxy'den (sunucunun adresi YouTube'da engelli), ayırma Replicate'te:
+# torch / demucs burada YOK. yt-dlp YouTube için JS motoru ister: deno (yt-dlp 2026.10 en az 2.3;
+# 2.1.4 "unsupported" sayıldı, ses yine indi ama JS'siz).
+FROM denoland/deno:bin-2.9.1 AS deno
+
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=deno /deno /usr/local/bin/deno
+RUN pip install --no-cache-dir yt-dlp yt-dlp-ejs
+# Altyazıda Latin harfleri (kio/romanize.py): Çince, Japonca (+ ~250 MB sözlük), Korece
+RUN pip install --no-cache-dir pypinyin cutlet unidic-lite korean-romanizer
+# Gizli dosyalar /gizli'de (salt okunur): .kio_isci_token, .kio_proxy, .kio_replicate
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HOME=/gizli XDG_CACHE_HOME=/tmp/cache
+WORKDIR /app

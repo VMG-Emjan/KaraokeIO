@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>KaraokeIO · Dublaj</title>
+<link rel="stylesheet" href="/dublaj/font/font.css">
+<link rel="stylesheet" href="/kio.css">
+<style>
+/* Dublaj giriş ekranı (2026-10-29, Güven; taslak Desktop\KareokeIOresimler\landing\landing-taslak-v2.html):
+   mikrofonlar sağdan ve soldan gelip X olur, hoparlörler kenarlardan kayar ve ortaya dönük ses dalgası atar,
+   sahne orta alta küçülür; ortada bugünkü profil kartı (odadakiyle aynı). OYNA! → oda kur / koda katıl. */
+html, body { min-height: 100%; }
+body { overflow-x: hidden; }
+.sahne { position: fixed; inset: 0; perspective: 1100px; perspective-origin: 50% 45%; pointer-events: none; overflow: hidden; }
+
+/* hoparlörler: 45° ortaya dönük ön yüz (yan yüz yok: dar açıda kalın çizgi gibi görünüyordu, 2026-11-02);
+   her yanda iki tane üst üste (üstteki %79, aynı dikey eksende, çerçeveleri birleşik), alt köşeye yaslı */
+.hop { position: absolute; width: 19vmin; aspect-ratio: 200 / 300; transform-style: preserve-3d;
+  transform: rotateY(var(--r)); animation: hopGel .75s cubic-bezier(.2, 1.2, .4, 1) var(--gec) both; }
+.hop.sol { --r: 45deg; --dx: -40vw; } .hop.sag { --r: -45deg; --dx: 40vw; }
+.hop.alt { bottom: -4vmin; --gec: .85s; } .hop.ust { bottom: 23.7vmin; width: 15vmin; --gec: 1s; }
+.hop.alt.sol { left: -1vmin; } .hop.ust.sol { left: 1vmin; } .hop.alt.sag { right: -1vmin; } .hop.ust.sag { right: 1vmin; }
+@keyframes hopGel { from { transform: translateX(var(--dx)) rotateY(var(--r)); } to { transform: rotateY(var(--r)); } }
+.hop .on { position: absolute; inset: 0; }
+.hop .on { animation: gorun .01s linear var(--gec) both; }   /* opaklık kutuda olursa 3B düzleşir */
+@keyframes gorun { from { opacity: 0; } to { opacity: 1; } }
+.hop .on svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.woof { transform-box: fill-box; transform-origin: center; animation: zonk .38s ease-in-out 1.55s infinite alternate; }
+@keyframes zonk { from { transform: scale(1); } to { transform: scale(1.1); } }
+/* ses dalgası: büyük koniden tek tam halka, büyüyerek ortaya (bakana) doğru gelir */
+.halka { position: absolute; left: 50%; top: 63.3%; width: 62%; aspect-ratio: 1; border-radius: 50%; border: 1.1vmin solid var(--sun);
+  box-shadow: 0 0 0 .5vmin var(--ink), inset 0 0 0 .5vmin var(--ink); opacity: 0; transform: translate(-50%, -50%);
+  animation: halka 1.3s cubic-bezier(.2, .6, .4, 1) 1.55s infinite; }
+@keyframes halka { 0% { opacity: 0; transform: translate(-50%, -50%) translateZ(0) scale(.7); } 12% { opacity: 1; }
+                   100% { opacity: 0; transform: translate(-50%, -50%) translateZ(380px) scale(2.6); } }
+
+/* mikrofonlar + logo; sonra ekranın orta altına küçülür */
+.giris { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 2; animation: kucul .6s cubic-bezier(.5, 0, .2, 1) 2.7s both; }
+@keyframes kucul { from { transform: translate(0, 0) scale(1); } to { transform: translate(0, 32vh) scale(.34); } }
+.mik { position: absolute; width: 17vmin; aspect-ratio: 120 / 300; left: -8.5vmin; top: -27vmin; }
+.mik svg { width: 100%; height: 100%; overflow: visible; }
+.mik.a { animation: mikA .85s cubic-bezier(.25, 1.3, .45, 1) both; }
+.mik.b { animation: mikB .85s cubic-bezier(.25, 1.3, .45, 1) both; }
+@keyframes mikA { from { transform: translateX(-75vw) rotate(-200deg); } to { transform: rotate(-42deg); } }
+@keyframes mikB { from { transform: translateX(75vw) rotate(200deg); } to { transform: rotate(42deg); } }
+.sarsil { position: absolute; inset: 0; animation: sarsil .3s ease-out .85s both; }
+@keyframes sarsil { 0% { transform: translate(0); } 30% { transform: translate(-6px, 3px); } 60% { transform: translate(5px, -2px); } 100% { transform: translate(0); } }
+.cakis { position: absolute; left: -11vmin; top: -16vmin; width: 22vmin; height: 22vmin; opacity: 0; animation: cakis .5s ease-out .82s both; }
+@keyframes cakis { 0% { opacity: 0; transform: scale(.2); } 35% { opacity: 1; transform: scale(1.15) rotate(15deg); } 100% { opacity: 0; transform: scale(1.5) rotate(25deg); } }
+.yazi { position: absolute; left: 50%; top: 22vmin; transform: translateX(-50%); white-space: nowrap; text-align: center;
+  font: 400 15vmin/1 var(--f-display); color: var(--paper); -webkit-text-stroke: 1.2vmin var(--ink); paint-order: stroke fill;
+  text-shadow: 0 1.4vmin 0 var(--ink); animation: yazi .45s cubic-bezier(.2, 1.6, .4, 1) 1.75s both; }
+.yazi b { color: var(--sun); font-weight: 400; }
+.yazi small { display: block; margin-top: 2.4vmin; font: 700 4vmin var(--f-body); color: var(--sun-soft); -webkit-text-stroke: 0; text-shadow: 0 3px 0 var(--ink); }
+@keyframes yazi { from { opacity: 0; transform: translateX(-50%) scale(.3) rotate(-8deg); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+.nota { position: absolute; font: 400 6vmin var(--f-display); color: var(--paper); text-shadow: 0 4px 0 var(--ink);
+  -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; opacity: 0; animation: nota 2.6s ease-out infinite; }
+@keyframes nota { 0% { opacity: 0; transform: translate(0, 0) rotate(-10deg) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), -26vh) rotate(18deg) scale(1.1); } }
+
+/* ortadaki kart: 1. profil (odadakiyle aynı), 2. oda kur / koda katıl */
+.orta { position: relative; z-index: 3; width: min(400px, 100%); margin: 0 auto; padding-top: max(6vh, 20px); padding-bottom: 32vh;
+  display: grid; gap: 14px; animation: kartGel .5s cubic-bezier(.2, 1.4, .4, 1) 3.05s both; }
+@keyframes kartGel { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+.login { padding: 20px; display: grid; gap: 12px; }
+.login .field { text-align: center; font-size: 21px; }
+.avpick { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.arrow { width: 44px; height: 44px; border: var(--edge); border-radius: 50%; background: var(--sun); font: 400 26px/1 var(--f-display); box-shadow: 0 3px 0 var(--ink); }
+.av.xl { width: 120px; height: 120px; }
+button.av { padding: 0; cursor: pointer; }
+.av img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fotorow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.lobi { padding: 18px; display: grid; gap: 12px; }
+.ben { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; }
+.ben .av { width: 34px; height: 34px; border-width: 2px; }
+.ben button { background: none; border: 0; padding: 0; color: var(--ink-2); text-decoration: underline; font: 600 14px var(--f-body); }
+.ya { display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.ya::before, .ya::after { content: ""; flex: 1; border-top: 2px dashed #C3CCE3; }
+.katil { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+#kod { font: 500 26px var(--f-mono); letter-spacing: .12em; text-align: center; text-transform: uppercase; }
+#hata:empty, #foto-hata:empty { display: none; }
+#foto-hata { text-align: center; }
+.sonlar { display: flex; flex-wrap: wrap; gap: 8px; }
+.sonlar .btn { font-family: var(--f-mono); letter-spacing: .08em; }
+.ipucu { margin: 0; color: var(--on-ground); text-align: center; text-shadow: 0 2px 0 var(--ink); }
+.ipucu a { color: var(--on-ground-2); }
+/* Hukuki Uyum K3 / K6 (2026-11-05): aydınlatma bandı, fotoğraf notu, gizlilik bağlantısı */
+.aydin { border: 2px dashed #C3CCE3; border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.4; color: var(--ink-2); display: grid; gap: 8px; }
+.aydin p { margin: 0; }
+.aydin a { color: var(--ink); font-weight: 800; }
+.aydin .btn { justify-self: center; }
+.aydin.isaret { border-color: var(--ink); background: #FFF6D6; animation: salla .4s; }
+.aydin.tamam { border: 0; padding: 0; text-align: center; font-size: 13px; }
+.aydin.tamam p, .aydin.tamam .btn { display: none; }
+.aydin:not(.tamam) .kisa { display: none; }
+@keyframes salla { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.fotonot { margin: -4px 0 0; text-align: center; font-size: 12.5px; color: var(--ink-2); }
+.altbag { position: relative; z-index: 3; margin: 0; padding: 0 0 10px; text-align: center; font-size: 13px; color: var(--on-ground); text-shadow: 0 2px 0 var(--ink); }
+.altbag a { color: var(--on-ground); font-weight: 800; }
+@media (max-width: 700px) {   /* telefonda yığın alt köşelerde, logonun iki yanında; kart üstte */
+  .hop.alt { width: 17vmin; bottom: 2vh; } .hop.ust { width: 13.5vmin; bottom: calc(2vh + 24.8vmin); }
+  .hop.alt.sol { left: 2vw; } .hop.ust.sol { left: calc(2vw + 1.7vmin); } .hop.alt.sag { right: 2vw; } .hop.ust.sag { right: calc(2vw + 1.7vmin); }
+  .orta { padding-top: 12px; }
+}
+/* animasyon atlanınca / azaltılmış harekette: doğrudan son hal */
+/* sayfa oturana kadar her şey ilk karede bekler (aşağıda baslat) */
+.bekle *, .bekle *::before, .bekle *::after { animation-play-state: paused !important; }
+.atla *:not(.halka):not(.woof):not(.nota) { animation-delay: 0s !important; animation-duration: .01s !important; }
+.atla .halka, .atla .woof, .atla .nota { animation-delay: 0s !important; }   /* sürekli olanlar sürer */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
+</style>
+</head>
+<body class="bekle">
+<div class="sahne" aria-hidden="true">
+  <template id="hoparlor">
+    <div class="on"><svg viewBox="0 0 200 300">
+      <rect x="6" y="6" width="188" height="288" rx="26" fill="#2E3370" stroke="#1B1E3C" stroke-width="8"/>
+      <rect x="18" y="18" width="164" height="264" rx="18" fill="none" stroke="#3A3F7A" stroke-width="4"/>
+      <circle cx="32" cy="34" r="5" fill="#7F86C2"/><circle cx="168" cy="34" r="5" fill="#7F86C2"/>
+      <circle cx="32" cy="126" r="5" fill="#7F86C2"/><circle cx="168" cy="126" r="5" fill="#7F86C2"/>
+      <circle cx="100" cy="80" r="30" fill="#FFF1C4" stroke="#1B1E3C" stroke-width="7"/>
+      <circle cx="100" cy="80" r="15" fill="#FFC83D" stroke="#1B1E3C" stroke-width="5"/>
+      <circle cx="95" cy="75" r="4" fill="#FFFFFF"/>
+      <g class="woof">
+        <circle cx="100" cy="190" r="66" fill="#FFF1C4" stroke="#1B1E3C" stroke-width="8"/>
+        <circle cx="100" cy="190" r="52" fill="#FFC83D" stroke="#1B1E3C" stroke-width="5"/>
+        <circle cx="100" cy="190" r="40" fill="none" stroke="#E0A72A" stroke-width="3"/>
+        <circle cx="100" cy="190" r="30" fill="none" stroke="#E0A72A" stroke-width="3"/>
+        <circle cx="100" cy="190" r="17" fill="#1B1E3C"/>
+        <circle cx="94" cy="183" r="5" fill="#FFFFFF"/>
+      </g>
+      <circle cx="44" cy="272" r="7" fill="#1B1E3C" stroke="#7F86C2" stroke-width="3"/>
+      <rect x="128" y="267" width="14" height="9" rx="4" fill="#3CC878" stroke="#1B1E3C" stroke-width="2"/>
+      <circle cx="158" cy="272" r="7" fill="#1B1E3C" stroke="#7F86C2" stroke-width="3"/>
+    </svg></div>
+    <span class="halka"></span>
+  </template>
+  <template id="mikrofon">
+    <svg viewBox="0 0 120 300">
+      <defs><clipPath id="mik-bas"><circle cx="60" cy="62" r="46"/></clipPath></defs>
+      <path d="M38 118 L46 286 Q60 296 74 286 L82 118 Z" fill="var(--renk)" stroke="#1B1E3C" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M48 140 L53 270" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+      <rect x="53" y="176" width="14" height="26" rx="6" fill="#FFFFFF" stroke="#1B1E3C" stroke-width="4"/>
+      <rect x="30" y="100" width="60" height="24" rx="8" fill="#FFC83D" stroke="#1B1E3C" stroke-width="7"/>
+      <circle cx="60" cy="62" r="46" fill="#E9EEF8"/>
+      <g clip-path="url(#mik-bas)" stroke="#9AA3CC" stroke-width="4"><path d="M0 30h120M0 46h120M0 62h120M0 78h120M0 94h120M28 0v130M44 0v130M60 0v130M76 0v130M92 0v130"/></g>
+      <circle cx="60" cy="62" r="46" fill="none" stroke="#1B1E3C" stroke-width="7"/>
+      <path d="M32 44 Q40 26 58 22" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+    </svg>
+  </template>
+  <div class="hop sol ust"></div><div class="hop sol alt"></div>
+  <div class="hop sag ust"></div><div class="hop sag alt"></div>
+  <span class="nota" style="left:30%; top:72%; --x:5vw;  animation-delay:1.7s">♪</span>
+  <span class="nota" style="left:68%; top:74%; --x:-5vw; animation-delay:2.1s">♫</span>
+  <span class="nota" style="left:33%; top:38%; --x:4vw;  animation-delay:2.5s">♬</span>
+  <span class="nota" style="left:64%; top:40%; --x:-4vw; animation-delay:1.9s">♪</span>
+  <div class="giris">
+    <div class="sarsil">
+      <div class="mik a" style="--renk:#FF4FA3"></div>
+      <div class="mik b" style="--renk:#33D1FF"></div>
+      <svg class="cakis" viewBox="0 0 100 100"><path d="M50 2 L60 36 L96 30 L68 54 L88 88 L52 70 L22 96 L30 60 L2 44 L38 38 Z" fill="#FFC83D" stroke="#1B1E3C" stroke-width="5" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="yazi">Karaoke<b>IO</b><small>Mikrofonunu al, birlikte söyle!</small></div>
+  </div>
+</div>
+
+<main class="orta">
+  <!-- 1. profil: odadaki giriş kartıyla aynı (kio-dub-name / -av / -foto bu cihazda; oda bunları okur) -->
+  <form class="card login" id="login">
+    <div class="avpick">
+      <button type="button" class="arrow" data-av="-1" aria-label="Önceki avatar">‹</button>
+      <button type="button" class="av xl" id="av-me" title="Fotoğraf seç" aria-label="Profil fotoğrafı seç"></button>
+      <button type="button" class="arrow" data-av="1" aria-label="Sonraki avatar">›</button>
+    </div>
+    <div class="fotorow"><button type="button" class="btn sm" id="foto-sec">📷 Fotoğraf seç</button><button type="button" class="btn sm" id="foto-kaldir" hidden>Çizgi avatar</button></div>
+    <p class="fotonot" id="foto-not" hidden>Fotoğrafın odadakilere görünür. Raporlanırsa incelenmek üzere 30 gün saklanır.</p>
+    <label class="ptitle" for="nick" style="text-align:center">Takma adın</label>
+    <input class="field" id="nick" maxlength="10" autocomplete="off" required>
+    <div class="err" id="foto-hata" role="alert"></div>
+    <!-- Hukuki Uyum K3: KVKK m.10 aydınlatma. "Okudum" bu cihazda metin sürümüyle hatırlanır (kio-aydinlatma);
+         metin değişince AYDIN_SURUM artırılır, herkes yeniden görür. Rıza değil bilgilendirme: oynamak için şart. -->
+    <div class="aydin" id="aydin">
+      <p>KaraokeIO'da takma adın, istersen fotoğrafın ve ses kayıtların odadakilerle paylaşılır; oda kapanınca sunucudan silinir. Sunucumuz Türkiye dışında. Video oynatıcı YouTube'dan (Google) gelir.</p>
+      <p>Oynayarak <a href="kosullar" target="_blank" rel="noopener">Kullanım Koşulları</a>'nı kabul edersin.</p>
+      <p>Ayrıntı: <a href="gizlilik" target="_blank" rel="noopener">Gizlilik ve Aydınlatma</a></p>
+      <button type="button" class="btn sm" id="aydin-ok">Okudum</button>
+      <span class="kisa"><a href="gizlilik" target="_blank" rel="noopener">Gizlilik ve Aydınlatma</a> · <a href="kosullar" target="_blank" rel="noopener">Kullanım Koşulları</a></span>
+    </div>
+    <button class="btn sun big">OYNA!</button>
+  </form>
+  <input type="file" id="foto-in" accept="image/*" hidden>
+
+  <!-- 2. oda kur / koda katıl -->
+  <div class="card lobi" id="lobi" hidden>
+    <div class="ben"><span id="ben-av"></span><span id="ben-ad"></span><button type="button" id="degis">değiştir</button></div>
+    <button class="btn sun big" id="kur">ODA KUR</button>
+    <div class="ya">ya da koda katıl</div>
+    <form class="katil" id="katil">
+      <input class="field" id="kod" placeholder="K7Q-F3M" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Oda kodu">
+      <button class="btn go">KATIL</button>
+    </form>
+    <div class="err" id="hata" role="alert"></div>
+    <div class="ptitle" id="son-t" hidden>Son odaların</div>
+    <div class="sonlar" id="sonlar"></div>
+  </div>
+  <p class="ipucu small" id="ipucu" hidden>Odayı kuran kodu ya da bağlantıyı paylaşır, ötekiler kodla katılır. Odada kimse kalmayınca oda birkaç dakika sonra kapanır.</p>
+</main>
+<p class="altbag"><a href="gizlilik">Gizlilik ve Aydınlatma</a> · <a href="kosullar">Kullanım Koşulları</a></p>
+<script src="/kio.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const O = KIO.oda, MOD = "dublaj";
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+const hata = (t) => { $("hata").textContent = t || ""; };
+// odaya giderken: bu sekmede profil seçildi, oda kendi giriş kartını göstermeden bağlanır
+const git = (kod) => { O.ekle(MOD, kod); try { sessionStorage.setItem("kio-dub-giris", "1"); } catch {} location.href = `o/${kod}/`; };
+
+/* ---- sahne: hoparlör ve mikrofon çizimleri; dokununca animasyon atlanır ---- */
+for (const el of document.querySelectorAll(".hop")) el.append($("hoparlor").content.cloneNode(true));
+for (const el of document.querySelectorAll(".mik")) el.append($("mikrofon").content.cloneNode(true));
+function atla() { document.body.classList.add("atla"); document.body.classList.remove("bekle"); }
+// Animasyon sayfa oturunca başlar. Yüklenirken (yazı tipi, kio.css, betik) saati akıyordu; telefonda ilk sahne
+// (mikrofonlar, 0,85 sn) birkaç takılan karede geçip ekrana ikinci sahneden giriyordu (2026-11-02, Güven).
+// Yüklenme ve yazı tipi beklenir, sonra iki kare; bir şey takılırsa en geç 2,5 sn'de başlar.
+const yuklendi = new Promise((ok) => document.readyState === "complete" ? ok() : addEventListener("load", ok, { once: true }));
+const basladi = Promise.race([Promise.all([yuklendi, document.fonts.ready]), new Promise((ok) => setTimeout(ok, 2500))])
+  .then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classList.remove("bekle"); ok(); }))));
+for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, atla, { once: true, capture: true });
+
+/* ---- 1. profil (oda sayfasıyla aynı anahtarlar: kio-dub-name, kio-dub-av, kio-dub-foto) ---- */
+const me = { name: ls.get("kio-dub-name") || KIO.me.name || "", av: +(ls.get("kio-dub-av") || KIO.me.av || 0) };
+me.foto = /^data:image\/jpeg;base64,/.test(ls.get("kio-dub-foto") || "") ? ls.get("kio-dub-foto") : null;
+const yuz = (size) => me.foto ? `<span class="av ${size}"><img src="${me.foto}" alt=""></span>` : KIO.avHtml(me.av, size);
+function ciz() {
+  $("av-me").innerHTML = me.foto ? `<img src="${me.foto}" alt="">` : KIO.avatar(me.av);
+  $("foto-kaldir").hidden = !me.foto;
+  $("foto-not").hidden = !me.foto;
+}
+/* Hukuki Uyum K3: aydınlatma bandı. Metin değişince sürüm artar (gizlilik.html'deki sürümle aynı tutulur). */
+const AYDIN_SURUM = "2026-11-23";
+const aydinOk = () => ls.get("kio-aydinlatma") === AYDIN_SURUM;
+const aydinCiz = () => $("aydin").classList.toggle("tamam", aydinOk());
+$("aydin-ok").onclick = () => { ls.set("kio-aydinlatma", AYDIN_SURUM); $("aydin").classList.remove("isaret"); aydinCiz(); };
+aydinCiz();
+document.querySelectorAll("[data-av]").forEach(b => b.onclick = () => {
+  me.av = (me.av + +b.dataset.av + 6) % 6; ls.set("kio-dub-av", String(me.av));
+  if (me.foto) { me.foto = null; ls.del("kio-dub-foto"); }   // oklar çizgi avatara döner (odadaki gibi)
+  ciz();
+});
+$("av-me").onclick = $("foto-sec").onclick = () => $("foto-in").click();
+$("foto-kaldir").onclick = () => { me.foto = null; ls.del("kio-dub-foto"); ciz(); };
+async function kucult(file) {   // ortadan kare kırp, 128 px JPEG (~10 KB); odaya girince oda sunucuya yükler
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const w = img.naturalWidth, h = img.naturalHeight, k = Math.min(w, h), c = document.createElement("canvas");
+    if (!k) throw new Error("boş");
+    c.width = c.height = 128;
+    const g = c.getContext("2d");
+    g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, 128, 128);
+    g.drawImage(img, (w - k) / 2, (h - k) / 2, k, k, 0, 0, 128, 128);
+    return c.toDataURL("image/jpeg", 0.85);
+  } finally { URL.revokeObjectURL(url); }
+}
+$("foto-in").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  $("foto-hata").textContent = "";
+  try { me.foto = await kucult(f); ls.set("kio-dub-foto", me.foto); ciz(); } catch { $("foto-hata").textContent = "Bu dosya açılamadı, başka bir fotoğraf dene."; }
+});
+$("nick").value = me.name;
+ciz();
+
+function adim(n) {
+  $("login").hidden = n !== 1; $("lobi").hidden = n !== 2; $("ipucu").hidden = n !== 2;
+  if (n === 2) { $("ben-av").innerHTML = yuz("sm"); $("ben-ad").textContent = me.name; sonlar(); }
+}
+$("login").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!aydinOk()) {   // önce aydınlatma: band sallanır, "Okudum"a basılınca devam
+    const a = $("aydin"); a.classList.remove("isaret"); void a.offsetWidth; a.classList.add("isaret"); $("aydin-ok").focus();
+    return;
+  }
+  me.name = $("nick").value.trim() || "Oyuncu";
+  KIO.saveMe(me.name, me.av);   // kio- ve kio-dub- anahtarları: Hep birlikte de aynı adı görür
+  adim(2);
+});
+$("degis").onclick = () => { adim(1); $("nick").focus(); };
+
+/* ---- 2. oda kur / koda katıl ---- */
+async function metin(r) { try { return (await r.text()).trim(); } catch { return ""; } }
+$("kur").onclick = async () => {
+  $("kur").disabled = true; hata("");
+  try {
+    const r = await fetch("oda", { method: "POST" });
+    if (!r.ok) return hata(await metin(r) || "Oda kurulamadı.");
+    git((await r.json()).kod);
+  } catch { hata("Sunucuya ulaşılamadı."); }
+  finally { $("kur").disabled = false; }
+};
+$("kod").addEventListener("input", (e) => { e.target.value = O.goster(O.norm(e.target.value).slice(0, 6)); });   // yazarken K7Q-F3M
+async function katil(kod, sessiz) {
+  if (!O.gecerli(kod)) return hata("Kod 6 karakter: harf ve rakam (ör. K7Q-F3M).");
+  try {
+    const r = await fetch(`oda/${kod}`);
+    if (r.ok) return git(kod);
+    O.sil(MOD, kod); sonlar();
+    if (!sessiz) hata(r.status === 404 ? `${O.goster(kod)} kodlu açık bir oda yok. Kod yanlış ya da oda kapanmış olabilir.` : (await metin(r) || "Katılınamadı."));
+  } catch { hata("Sunucuya ulaşılamadı."); }
+}
+$("katil").addEventListener("submit", (e) => { e.preventDefault(); hata(""); katil(O.norm($("kod").value)); });
+function sonlar() {
+  $("son-t").hidden = !O.son(MOD).length;
+  $("sonlar").innerHTML = O.son(MOD).map(k => `<button class="btn sm" data-kod="${k}">${O.goster(k)}</button>`).join("");
+}
+$("sonlar").addEventListener("click", (e) => { const b = e.target.closest("[data-kod]"); if (b) { hata(""); katil(b.dataset.kod); } });
+
+// /dublaj/?yok=KOD: bağlantıdaki oda kapanmış → animasyonsuz, adı varsa doğrudan oda ekranı
+const yok = O.norm(new URLSearchParams(location.search).get("yok"));
+if (yok) {
+  atla();
+  O.sil(MOD, yok);
+  history.replaceState(null, "", location.pathname);
+  if (me.name) { adim(2); hata(`${O.goster(yok)} kodlu açık bir oda yok. Kod yanlış ya da oda kapanmış olabilir.`); $("kod").value = O.goster(yok); }
+}
+// ?t=1.5: sınama / taslak için animasyon o anda durur
+const q = new URLSearchParams(location.search);
+if (q.has("t")) { const t = parseFloat(q.get("t")) * 1000; basladi.then(() => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; })); }
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'self'">
+<title>KaraokeIO</title>
+<link rel="stylesheet" href="../font/font.css">
+<link rel="stylesheet" href="../ortak/kio.css">
+<link rel="stylesheet" href="ayirici.css">
+</head>
+<body>
+<header class="card topbar ust">
+  <span class="brand">Karaoke<b>IO</b></span>
+  <span class="small">Ses ve vokal ayırıcı</span>
+  <span class="bosluk"></span>
+  <button class="btn sun sm" id="odaAc" title="Dublaj odası: arkadaşlarınla aynı şarkıyı söyle, şarkını sıraya ekle">🎤 Odaya katıl / Oda kur</button>
+  <span class="pill" id="cihaz" title="Ayırmanın yapıldığı yer">…</span>
+</header>
+
+<main class="izgara">
+  <section class="sol">
+    <div class="card pad birak" id="birak" tabindex="0">
+      <div class="birak-ic">
+        <div class="birak-simge" aria-hidden="true">♪</div>
+        <p class="birak-baslik">Şarkı dosyanı buraya bırak</p>
+        <p class="small">mp3, wav, flac, m4a ya da video (mp4, mkv…). Video gönderilmez, yalnız sesi ayrılır.</p>
+        <button class="btn sun" id="sec">Dosya seç</button>
+        <p class="small not">Dosya bu bilgisayarda kalır; ayırma da burada yapılır.</p>
+      </div>
+    </div>
+
+    <div class="card pad kutuphane">
+      <h2 class="ptitle">Kütüphanem</h2>
+      <p class="small" id="bos">Henüz şarkı yok. Bir dosya bırak, vokal ve müzik ayrılsın.</p>
+      <ul class="liste" id="liste"></ul>
+    </div>
+  </section>
+
+  <section class="card pad sag" id="calar" hidden>
+    <div class="calar-ust">
+      <div class="kapak" id="kapak"><span aria-hidden="true">♪</span></div>
+      <div class="baslik">
+        <h1 id="ad"></h1>
+        <p class="small" id="sanatci"></p>
+      </div>
+    </div>
+
+    <div class="sahne" id="sahne">
+      <p class="soz once" id="sozOnce"></p>
+      <p class="soz simdi" id="sozSimdi"></p>
+      <p class="soz sonra" id="sozSonra"></p>
+      <p class="small sozyok" id="sozYok" hidden>Bu şarkının sözleri yok. LRC ya da SRT dosyası ekleyebilirsin.</p>
+    </div>
+
+    <div class="zaman">
+      <button class="btn oynat" id="oynat" aria-label="Çal">▶</button>
+      <input type="range" id="konum" min="0" max="1000" value="0" aria-label="Konum">
+      <span class="mono small" id="saat">0:00 / 0:00</span>
+    </div>
+
+    <div class="inset karistir">
+      <label class="surgu"><span>🎤 Vokal</span><input type="range" id="vokal" min="0" max="150" value="100"><b class="mono" id="vokalYuzde">100%</b></label>
+      <label class="surgu"><span>🎵 Müzik</span><input type="range" id="muzik" min="0" max="150" value="100"><b class="mono" id="muzikYuzde">100%</b></label>
+      <div class="seg kipler" role="group" aria-label="Hazır ayar">
+        <button id="kipKaraoke">Karaoke (vokal kapalı)</button>
+        <button id="kipOzgun">Özgün</button>
+        <button id="kipVokal">Yalnız vokal</button>
+      </div>
+    </div>
+
+    <div class="alt">
+      <div class="grup">
+        <h2 class="ptitle">Sözler</h2>
+        <p class="small" id="sozKaynak"></p>
+        <button class="btn sm" id="sozEkle">Söz dosyası ekle</button>
+        <button class="btn sm" id="sozKaldir" hidden>Sözleri kaldır</button>
+      </div>
+      <div class="grup">
+        <h2 class="ptitle">Dışa aktar</h2>
+        <div class="seg" role="group" aria-label="Biçim" id="bicim">
+          <button data-b="wav" class="sel">WAV</button><button data-b="flac">FLAC</button><button data-b="m4a">M4A</button>
+        </div>
+        <button class="btn sm" id="disa">Vokal ve müziği kaydet</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card pad sag bosekran" id="bosEkran">
+    <p class="small">Dinlemek için kütüphaneden hazır bir şarkı seç.</p>
+  </section>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+<script src="ayirici.js"></script>
+</body>
+</html>

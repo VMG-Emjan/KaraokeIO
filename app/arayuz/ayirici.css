@@ -1,0 +1,60 @@
+/* Ayırıcı ekranı. Ortak görünüm kio.css'ten (tokenlar, kart, düğme, seg, bar, toast); burada yalnız yerleşim. */
+body { height: 100vh; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.ust { flex: none; }
+.ust .bosluk { flex: 1; }
+.izgara { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 12px; }
+.sol { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.sag { min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+.bosekran { align-items: center; justify-content: center; text-align: center; }
+
+.birak { flex: none; border-style: dashed; text-align: center; transition: background .15s; }
+.birak.ustunde { background: var(--sun-soft); }
+.birak-simge { font: 400 40px/1 var(--f-display); color: var(--ground); }
+.birak-baslik { margin: 6px 0 2px; font: 400 20px var(--f-display); }
+.birak .small { margin: 4px 0 10px; }
+.birak .not { margin: 10px 0 0; }
+
+.kutuphane { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.liste { list-style: none; margin: 0; padding: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.oge { display: grid; grid-template-columns: 44px 1fr auto; gap: 4px 10px; align-items: center; padding: 8px; border: 2px solid var(--ink);
+  border-radius: 12px; background: var(--paper-2); cursor: default; }
+.oge.hazir { cursor: pointer; }
+.oge.hazir:hover { background: var(--sun-soft); }
+.oge.secili { background: var(--sun-soft); box-shadow: inset 0 0 0 2px var(--ink); }
+.oge .kucuk { width: 44px; height: 44px; border-radius: 8px; border: 2px solid var(--ink); background: var(--screen-2) center/cover no-repeat;
+  color: var(--sun); display: grid; place-items: center; font: 400 20px var(--f-display); grid-row: span 2; }
+.oge .ad { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.oge .durum { font-size: 13px; color: var(--ink-2); min-width: 0; grid-column: 2; }
+.oge .islem { grid-column: 3; grid-row: 1 / span 2; display: flex; gap: 4px; }
+.oge .bar { grid-column: 2; margin-top: 2px; }
+.oge .hata { color: var(--alert); }
+.linkbtn.kucuk-btn { font-size: 13px; }
+
+.calar-ust { display: flex; gap: 14px; align-items: center; }
+.kapak { width: 112px; height: 112px; flex: none; border: var(--edge); border-radius: 14px; background: var(--screen-2) center/cover no-repeat;
+  display: grid; place-items: center; color: var(--sun); font: 400 52px var(--f-display); box-shadow: var(--lift); }
+.kapak.resimli span { display: none; }
+.baslik { min-width: 0; }
+.baslik h1 { margin: 0; font: 400 28px/1.15 var(--f-display); overflow-wrap: anywhere; }
+.baslik p { margin: 4px 0 0; }
+
+.sahne { background: var(--screen); color: #fff; border: var(--edge); border-radius: 14px; padding: 18px 20px; min-height: 170px;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px; text-align: center; }
+.soz { margin: 0; min-height: 1.3em; overflow-wrap: anywhere; }
+.soz.once, .soz.sonra { color: var(--screen-dim); font-size: 17px; }
+.soz.simdi { font: 400 30px/1.2 var(--f-display); color: var(--sun); }
+.sozyok { color: var(--screen-dim); }
+
+.zaman { display: flex; gap: 12px; align-items: center; }
+.zaman input { flex: 1; accent-color: var(--ground); }
+.oynat { width: 54px; height: 46px; font-size: 20px; padding: 0; }
+.karistir { display: grid; gap: 8px; }
+.surgu { display: grid; grid-template-columns: 96px 1fr 52px; gap: 10px; align-items: center; font-weight: 700; }
+.surgu input { accent-color: var(--go-deep); }
+.surgu b { text-align: right; font-weight: 500; }
+.kipler { justify-self: start; flex-wrap: wrap; }
+.alt { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grup { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.grup .small { margin: 0; }
+
+@media (max-width: 900px) { .izgara { grid-template-columns: 1fr; overflow: auto; } body { overflow: auto; height: auto; } }

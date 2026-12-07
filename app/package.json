@@ -1,0 +1,75 @@
+{
+  "name": "karaokeio",
+  "productName": "KaraokeIO",
+  "version": "0.2.0",
+  "description": "Ses ve vokal ayırıcı; üstünde karaoke ve dublaj oyunu",
+  "author": "Güven (MyNameStartsWithG) & Emircan (VMG-Emjan)",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/VMG-Emjan/KaraokeIO",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/arayuz.test.js",
+    "paket": "python derle.py"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "^26.18.0",
+    "playwright": "^1.57.0"
+  },
+  "build": {
+    "appId": "cloud.vmnotebook.karaokeio",
+    "productName": "KaraokeIO",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "preload-oda.js",
+      "preload-sec.js",
+      "oda.js",
+      "arayuz/**",
+      "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "../THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "derleme",
+        "to": ".",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "asar": true,
+    "electronLanguages": [
+      "tr",
+      "en-US"
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "KaraokeIO-Kurulum-${version}.${ext}",
+      "icon": "simge/simge.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "KaraokeIO",
+      "uninstallDisplayName": "KaraokeIO",
+      "differentialPackage": false,
+      "useZip": true
+    }
+  }
+}

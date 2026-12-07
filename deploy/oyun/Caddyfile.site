@@ -1,0 +1,21 @@
+
+# KaraokeIO (deploy/oyun + deploy/onizleme). Sunucunun ortak Caddyfile'ının sonunda durur.
+# Kök: gerçek oyun. /taslak/: Fikir İstasyonu prototipleri.
+karaoke.vmnotebook.cloud {
+	encode zstd gzip
+	redir /taslak /taslak/
+	handle_path /taslak/* {
+		reverse_proxy karaokeio-web:80
+	}
+	handle {
+		reverse_proxy karaokeio-oyun:8080 {
+			flush_interval -1
+		}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+}

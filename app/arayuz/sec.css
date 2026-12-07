@@ -1,0 +1,7 @@
+/* Şarkı seçim penceresi (sec.html). Liste görünümü ayirici.css'ten; burada yalnız yerleşim. */
+body { padding: 12px; }
+.kutuphane .small { margin: 0; }
+.dugmeler { flex: none; display: flex; gap: 8px; align-items: center; }
+.dugmeler .bosluk { flex: 1; }
+.oge.kapali { opacity: .6; }
+.oge .durum.bekle { color: var(--go-deep); font-weight: 700; }

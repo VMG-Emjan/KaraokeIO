@@ -1,0 +1,33 @@
+# UYARI: bunu düz "pip install -r requirements.txt" ile kurma.
+# demucs'un bağımlılık çözümü CUDA torch'un üstüne CPU torch yazabiliyor.
+# Doğru kurulum sırası için README.md > Kurulum bölümüne bak.
+#
+# torch ve torchaudio kasten burada listelenmedi: CUDA sürümleri PyPI'dan değil
+# download.pytorch.org indeksinden kurulmalı.
+
+yt-dlp>=2024.8.6
+yt-dlp-ejs         # YouTube için JS çözücü betikleri (deno ya da node gerekir)
+faster-whisper>=1.0.3
+pypinyin>=0.53     # Çince → Latin harfleri (--script latin)
+cutlet>=0.5        # Japonca → Hepburn (MeCab/fugashi ile bağlama bakar)
+unidic-lite        # cutlet'in sözlüğü
+korean-romanizer   # Korece → Revised Romanization
+Pillow             # qa.png kontrol karesi
+speechbrain        # ECAPA ses parmak izi: etiketsiz sözde solist tahmini
+librosa
+scikit-learn
+segno              # parti modu: katılım QR kodu
+aiohttp            # parti modu sunucusu
+psutil             # parti modu: VPN açıkken doğru Wi-Fi adresini seçmek
+cryptography       # parti modu: yerel HTTPS sertifikası
+
+# demucs --no-deps ile kurulur, bunlar da onun elle kurulan bağımlılıkları
+demucs>=4.1.0
+dora-search
+einops
+julius
+lameenc
+openunmix
+pyyaml
+tqdm
+sphn
