@@ -15,8 +15,13 @@ cihazdan cihaza gider, sunucu yalnız bağlantıyı kurar.
 Installers are built by GitHub Actions and published on the Releases page (`KaraokeIO-Kurulum-<version>.exe`).
 They are not code-signed yet, so Windows SmartScreen may warn on first run.
 
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
+[SignPath Foundation](https://signpath.org/) (application pending). See the
+[code signing policy](CODE_SIGNING_POLICY.md), which also covers what the app sends over the network.
+
 Kurulum dosyası GitHub Actions'ta derlenir ve Releases sayfasında yayınlanır. Henüz imzalı değil: Windows
-SmartScreen ilk açılışta uyarabilir.
+SmartScreen ilk açılışta uyarabilir. İmzalama SignPath Foundation'a başvuruldu; kurallar ve uygulamanın ağa ne
+gönderdiği: [imzalama politikası](CODE_SIGNING_POLICY.md).
 
 ## Build from source / Kaynaktan derleme
 
