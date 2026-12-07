@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" font-family="Segoe UI,Arial">
+  <rect width="800" height="420" rx="16" fill="#0d1b2a"/>
+  <text x="30" y="45" fill="#f4c430" font-size="20" font-weight="600">Vocal separation on your own computer</text>
+  <rect x="30" y="70" width="360" height="320" rx="10" fill="#1b263b"/>
+  <rect x="410" y="70" width="360" height="320" rx="10" fill="#1b263b"/>
+  <g fill="#cfe1f5" font-size="14" font-family="Consolas,monospace">
+    <text x="50" y="105">drop</text><text x="110" y="105">sine-tone-demo.mp3</text>
+    <text x="50" y="131">probe</text><text x="110" y="131">tags · length · cover</text>
+    <text x="50" y="157">split</text><text x="110" y="157">htdemucs (cuda | cpu)</text>
+    <text x="110" y="183">progress % · time left</text>
+    <text x="50" y="209">write</text><text x="110" y="209">vokal.flac  muzik.flac</text>
+    <text x="110" y="235">vokal.m4a   muzik.m4a</text>
+    <text x="50" y="261">lyrics</text><text x="110" y="261">LRCLIB (if tagged)</text>
+    <text x="50" y="313" fill="#4493f8">the source file is not copied</text>
+    <text x="50" y="339" fill="#4493f8">one file at a time, rest queued</text>
+  </g>
+  <g fill="#cfe1f5" font-size="14">
+    <text x="430" y="105">A 4-minute song, measured on 2026-11-30:</text>
+    <text x="430" y="139" font-family="Consolas,monospace">GPU (RTX 4060)</text><text x="600" y="139" font-family="Consolas,monospace">~10 s</text>
+    <text x="430" y="165" font-family="Consolas,monospace">CPU</text><text x="600" y="165" font-family="Consolas,monospace">275–354 s</text>
+    <text x="430" y="209">Same file again? It is not split twice:</text>
+    <text x="430" y="231">the id is the first 16 hex of its SHA-256.</text>
+    <text x="430" y="271">Files longer than 20 minutes are refused.</text>
+    <text x="430" y="311">Export both stems as WAV, FLAC or M4A.</text>
+    <text x="430" y="351" fill="#f4c430">No account, no upload.</text>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" font-family="Segoe UI,Arial">
+  <rect width="800" height="420" rx="16" fill="#0d1b2a"/>
+  <text x="30" y="45" fill="#f4c430" font-size="20" font-weight="600">Rooms: the song goes from device to device</text>
+  <rect x="30" y="70" width="360" height="320" rx="10" fill="#1b263b"/>
+  <rect x="410" y="70" width="360" height="320" rx="10" fill="#1b263b"/>
+  <g fill="#cfe1f5" font-size="14">
+    <text x="50" y="105">"Odaya katıl / Oda kur" opens the room</text>
+    <text x="50" y="127">site in its own app window.</text>
+    <text x="50" y="161">Pick a song from your library:</text>
+  </g>
+  <g fill="#4493f8" font-size="14" font-family="Consolas,monospace">
+    <text x="68" y="187">server</text><text x="140" y="187">manifest only:</text>
+    <text x="140" y="209">length, size, SHA-256</text>
+    <text x="68" y="235">players</text><text x="140" y="235">2 stems over WebRTC</text>
+  </g>
+  <g fill="#cfe1f5" font-size="14">
+    <text x="50" y="271">Each player checks the SHA-256 of</text>
+    <text x="50" y="293">every stem it receives.</text>
+    <text x="50" y="327">No direct path (for example a strict NAT):</text>
+    <text x="50" y="349">relayed through Cloudflare TURN.</text>
+  </g>
+  <g fill="#cfe1f5" font-size="14">
+    <text x="430" y="105" font-weight="600">Limits (kio/modes/dublaj)</text>
+  </g>
+  <g fill="#cfe1f5" font-size="14" font-family="Consolas,monospace">
+    <text x="430" y="135">song</text><text x="530" y="135">≤ 10 min</text>
+    <text x="430" y="157">each stem</text><text x="530" y="157">≤ 20 MB</text>
+    <text x="430" y="179">room code</text><text x="530" y="179">6 characters</text>
+    <text x="430" y="201">empty room</text><text x="530" y="201">closes after 5 min</text>
+  </g>
+  <g fill="#cfe1f5" font-size="14">
+    <text x="430" y="245" font-weight="600">What the room server does see</text>
+    <text x="430" y="271">nicknames, chat, the song's title and</text>
+    <text x="430" y="293">lyrics, and the dubbing recordings,</text>
+    <text x="430" y="315">which are deleted when the room closes.</text>
+    <text x="430" y="351" fill="#f4c430">It does not get the song audio.</text>
+  </g>
+</svg>

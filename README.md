@@ -1,4 +1,38 @@
+<div align="center">
+
+<img src="app/simge/simge.png" alt="KaraokeIO app icon: a yellow microphone on a blue rounded square" width="120">
+
 # KaraokeIO
+
+**Split the vocals on your own computer, then sing or dub over the song with friends.**
+
+A Windows desktop app: Demucs separates vocal and music locally, synced lyrics come from LRCLIB or your own file,<br />
+and in a room the song travels from device to device over WebRTC.
+
+[![derle](https://github.com/VMG-Emjan/KaraokeIO/actions/workflows/derle.yml/badge.svg)](https://github.com/VMG-Emjan/KaraokeIO/actions/workflows/derle.yml)
+[![Windows 10/11 x64](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078d4?style=flat-square)](#build-from-source--kaynaktan-derleme)
+[![Electron 45.5.0](https://img.shields.io/badge/Electron-45.5.0-47848f?style=flat-square&logo=electron&logoColor=white)](app/package.json)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11%20%28embedded%29-3776ab?style=flat-square&logo=python&logoColor=white)](app/derle.py)
+[![Demucs 4.0.1](https://img.shields.io/badge/Demucs-4.0.1%20htdemucs-f4c430?style=flat-square)](app/py/requirements.txt)
+[![Version 0.2.0](https://img.shields.io/badge/version-0.2.0%20%28no%20release%20yet%29-24292f?style=flat-square)](app/package.json)
+[![Code signing: SignPath, pending](https://img.shields.io/badge/code%20signing-SignPath%20%28pending%29-4493f8?style=flat-square)](CODE_SIGNING_POLICY.md)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
+
+<sub>Every section: **English** first, then **Türkçe** · Her bölümde önce İngilizce, sonra Türkçe</sub>
+
+<a href="#download"><img alt="Download" src="https://img.shields.io/badge/Download-4493F8?style=for-the-badge" height="40"></a> <a href="#showcases"><img alt="Showcases" src="https://img.shields.io/badge/Showcases-24292f?style=for-the-badge" height="40"></a> <a href="#how-it-works"><img alt="How it works" src="https://img.shields.io/badge/How%20it%20works-24292f?style=for-the-badge" height="40"></a> <a href="CODE_SIGNING_POLICY.md"><img alt="Code signing policy" src="https://img.shields.io/badge/Code%20signing%20policy-24292f?style=for-the-badge" height="40"></a>
+
+<br />
+
+<img src="docs/assets/hero.svg" alt="A song file goes through FFmpeg to Demucs htdemucs on your own GPU or CPU and comes out as vocal and music stems in FLAC and M4A. Below: synced lyrics from LRCLIB or your LRC file, a karaoke preset with vocal at 0 % and music at 100 %, and rooms where songs go peer-to-peer." width="1000" />
+
+<sub>One file in, two stems out, on your own computer. / Bir dosya girer, iki parça çıkar; hepsi senin bilgisayarında.</sub>
+
+<img src="docs/assets/readme/app-player.jpg" alt="The KaraokeIO window: the library on the left with two test songs, the player on the right showing the current lyric line in yellow, the Karaoke preset selected with vocal at 0 % and music at 100 %, and the lyrics and export buttons." width="1000" />
+
+<sub>Real screen of the app's interface on its own local Python process. The song is a generated sine-tone test file and the lyrics come from an LRC file written for the test. / Uygulamanın gerçek ekranı; şarkı üretilmiş bir sinüs sesi, sözler sınama için yazılmış bir LRC dosyası.</sub>
+
+</div>
 
 **English.** KaraokeIO is a desktop karaoke and dubbing app for Windows. Drop in a song or video and it splits
 the vocals from the music on your own computer (Demucs, no upload), shows synced lyrics, and lets you sing
@@ -9,6 +43,8 @@ device, the server only relays signalling.
 müzik senin bilgisayarında ayrılır (Demucs, yükleme yok), sözler zamanlı görünür, üstüne söyler ya da
 seslendirirsin. Arkadaşlar bir odaya girip birlikte oynar; oda eşler arası (P2P, WebRTC) çalışır: şarkı
 cihazdan cihaza gider, sunucu yalnız bağlantıyı kurar.
+
+<a id="download"></a>
 
 ## Download / İndirme
 
@@ -22,6 +58,102 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 Kurulum dosyası GitHub Actions'ta derlenir ve Releases sayfasında yayınlanır. Henüz imzalı değil: Windows
 SmartScreen ilk açılışta uyarabilir. İmzalama SignPath Foundation'a başvuruldu; kurallar ve uygulamanın ağa ne
 gönderdiği: [imzalama politikası](CODE_SIGNING_POLICY.md).
+
+<a id="showcases"></a>
+
+## Showcases / Örnekler
+
+The screenshots below show the app's real interface and its real local Python process; the separation was a real
+Demucs run. They were taken with headless Google Chrome (Playwright) and a small stand-in for the Electron bridge,
+because Electron was not installed on the capture machine. No real song or person appears: the audio is a generated
+sine-tone file and the lyrics were written for the test. A live room is not shown, since it needs the room server and
+other players.
+
+Aşağıdaki görüntüler uygulamanın gerçek arayüzü ve gerçek yerel Python işlemidir; ayırma gerçek bir Demucs koşusu.
+Electron bu bilgisayarda kurulu olmadığı için başsız Google Chrome (Playwright) ve Electron köprüsünün yerine geçen
+küçük bir ara katmanla alındı. Gerçek şarkı ya da kişi yok: ses üretilmiş bir sinüs sesi, sözler sınama için yazıldı.
+Canlı oda gösterilmedi: oda sunucusu ve başka oyuncular gerekir.
+
+### Split the vocals on your own computer / Vokali kendi bilgisayarında ayır
+
+<img src="docs/assets/readme/ayirma.svg" alt="Separation steps: drop the file, read tags, Demucs htdemucs on CUDA or CPU, write vocal and music as FLAC and M4A, then look up lyrics. Measured on a 4-minute song: about 10 s on an RTX 4060 GPU, 275 to 354 s on the CPU. The same file is not split twice; files over 20 minutes are refused." width="800" />
+
+<img src="docs/assets/readme/app-separating.jpg" alt="The library while working: the 2:30 sine-tone test file at 40 % with about one minute left, and a second file waiting in the queue. The device pill in the top bar names the GPU." width="800" />
+
+<sub>Real run: Demucs separating the 2:30 test file on the GPU (development environment); the second file waits in the queue. / Gerçek koşu: 2:30'luk sınama dosyası GPU'da ayrılıyor, ikinci dosya sırada.</sub>
+
+Drop a song or a video on the window, or pick it with "Dosya seç". The local Python process reads its tags, cover
+and length with FFprobe, runs Demucs htdemucs on the GPU when CUDA is available and on the CPU otherwise, and writes
+the vocal and music stems into your library (`%LOCALAPPDATA%\KaraokeIO\kutuphane`): FLAC for export, M4A for playback
+and rooms. Files are separated one at a time; the rest wait in the queue and can be cancelled. The source file is
+not copied, and a video is never sent anywhere: only its sound is decoded.
+
+Şarkıyı ya da videoyu pencereye bırak ya da "Dosya seç" ile seç. Yerel Python işlemi etiketleri, kapağı ve süreyi
+FFprobe ile okur; CUDA varsa GPU'da, yoksa işlemcide Demucs htdemucs çalıştırır ve vokal ile müziği kütüphanene
+(`%LOCALAPPDATA%\KaraokeIO\kutuphane`) yazar: dışa aktarma için FLAC, çalma ve oda için M4A. Dosyalar tek tek ayrılır,
+kalanlar sırada bekler ve iptal edilebilir. Kaynak dosya kopyalanmaz; video hiçbir yere gönderilmez, yalnız sesi çözülür.
+
+### Sing with synced lyrics / Zamanlı sözlerle söyle
+
+<img src="docs/assets/readme/sozler.svg" alt="Where lyrics come from: LRCLIB after separation when the file has artist and title tags (only artist, title and duration are sent; a match needs the duration within 3 seconds and at least 8 lines), or your own LRC, SRT or VTT file; no match means no lyrics. Non-Latin lines get a Latin reading, for example Japanese to 'kore wa test no oto desu' and Russian to 'Privet mir'." width="800" />
+
+<img src="docs/assets/readme/app-romanized.jpg" alt="The player on the Japanese-lyrics test song: the current line 'issho ni utaimashou' in yellow between the previous and the next line, all in Latin letters." width="800" />
+
+<sub>Japanese test lyrics (written for this screenshot), shown in Latin letters by cutlet. / Sınama için yazılmış Japonca sözler, cutlet ile Latin harfleriyle.</sub>
+
+The player plays both stems in sync with Web Audio. "Karaoke (vokal kapalı)" sets the vocal to 0 % and the music to
+100 %, "Özgün" plays both, "Yalnız vokal" only the voice; each slider goes from 0 to 150 %. The lyric line follows the
+playback. Lyrics in Chinese, Japanese, Korean, Russian or Arabic are shown in Latin letters, and the original line is
+kept with them.
+
+Çalar iki parçayı Web Audio ile eş zamanlı çalar. "Karaoke (vokal kapalı)" vokali %0, müziği %100 yapar; "Özgün" ikisini
+de çalar, "Yalnız vokal" yalnız sesi. Her sürgü %0–150 arası. Söz satırı çalmayı izler. Çince, Japonca, Korece, Rusça ya
+da Arapça sözler Latin harfleriyle gösterilir; asıl satır da yanında saklanır.
+
+### Play together in a room / Odada birlikte oyna
+
+<img src="docs/assets/readme/oda.svg" alt="Rooms: 'Odaya katıl / Oda kur' opens the room site in its own app window. A song picked from the library sends only a manifest (length, size, SHA-256) to the server, and the two stems go to the other players over WebRTC; each player checks the SHA-256; without a direct path the data is relayed through Cloudflare TURN. Limits: song up to 10 minutes, each stem up to 20 MB, 6-character room code, an empty room closes after 5 minutes. The room server does see nicknames, chat, the song's title and lyrics and the dubbing recordings, but not the song audio." width="800" />
+
+<img src="docs/assets/readme/app-picker.jpg" alt="The 'Odaya şarkı ekle' window: two ready test songs with lyrics, a 'Yeni dosya seç' button and 'Vazgeç'." width="380" /> <img src="docs/assets/readme/room-lobby.jpg" alt="The room site's lobby for the nickname 'Demo': an 'ODA KUR' button and a field to join with a code such as K7Q-F3M." width="410" />
+
+<sub>Left: the app's "add a song to the room" window. Right: the lobby of the room site (`kio/modes/dublaj/static/giris.html`), rendered offline; no room was opened. / Solda uygulamanın "Odaya şarkı ekle" penceresi; sağda oda sitesinin girişi, çevrimdışı açıldı, oda kurulmadı.</sub>
+
+"Odaya katıl / Oda kur" opens the room site in a separate app window with a narrow bridge: the page can only ask
+for a song (`odayaSarki`) and the app version, and it never sees file paths. In the Dublaj room players queue
+songs, record their own sections with the microphone and listen to the dub together. A song added from the app
+reaches the other players directly; the room server tracks who has which part and opens the song when the players
+are ready.
+
+"Odaya katıl / Oda kur" oda sitesini dar bir köprüyle ayrı bir uygulama penceresinde açar: sayfa yalnız şarkı
+(`odayaSarki`) ve uygulama sürümünü isteyebilir, dosya yolu görmez. Dublaj odasında oyuncular şarkıyı sıraya koyar,
+kendi bölümlerini mikrofonla seslendirir ve dublajı birlikte izler. Uygulamadan eklenen şarkı öteki oyunculara
+doğrudan gider; oda sunucusu kimde hangi parçanın olduğunu izler ve oyuncular hazır olunca şarkıyı açar.
+
+<a id="how-it-works"></a>
+
+## How it works / Nasıl çalışır
+
+```
+KaraokeIO.exe (Electron 45)
+  window (app/arayuz) ──preload bridge──► main.js ──HTTP 127.0.0.1, new token per launch──► Python 3.11 (app/py/kio_app)
+                                                                                             ├─ FFmpeg (LGPL build)
+                                                                                             ├─ Demucs htdemucs (PyTorch)
+                                                                                             └─ LRCLIB: artist, title, duration
+  room window ──HTTPS + WebSocket (room, signalling)──► room server (kio/modes/dublaj, aiohttp)
+       └──────── song stems over WebRTC (TURN relay when needed) ────────► other players
+```
+
+The window never talks to Python directly: its requests go through the preload bridge to the main process, which
+calls the local process on `127.0.0.1` with a token created at each launch. The page runs with context isolation,
+the sandbox and a `'self'` Content Security Policy; the `kio://app/` protocol serves only four folders (interface,
+shared style, fonts, library). The installer ships its own Python 3.11, the CPU build of PyTorch, an LGPL build of
+FFmpeg and the htdemucs weights, so nothing has to be installed first.
+
+Pencere Python'la doğrudan konuşmaz: istekleri köprüden ana sürece, oradan her açılışta üretilen belirteçle
+`127.0.0.1`'deki yerel işleme gider. Sayfa bağlam yalıtımı, kum havuzu ve `'self'` içerik güvenliği politikasıyla
+çalışır; `kio://app/` yalnız dört klasörden (arayüz, ortak görünüm, yazı tipleri, kütüphane) dosya verir. Kurulum
+paketi kendi Python 3.11'ini, PyTorch'un CPU sürümünü, FFmpeg'in LGPL derlemesini ve htdemucs ağırlıklarını taşır;
+önceden bir şey kurmak gerekmez.
 
 ## Build from source / Kaynaktan derleme
 
@@ -58,6 +190,52 @@ python tools\test_uygulama.py --exe app\dist\win-unpacked\KaraokeIO.exe --arayuz
 Releases: push a tag `v<version>` matching `app/package.json`; `.github/workflows/derle.yml` builds, tests and
 uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sürüm>` etiketini gönder.
 
+## Quality / Kalite
+
+- **Automated build and test:** [`.github/workflows/derle.yml`](.github/workflows/derle.yml) builds the installer on
+  `windows-latest` and tests the packaged app. The [last run](https://github.com/VMG-Emjan/KaraokeIO/actions/runs/47793362931)
+  (2026-12-07) passed all 134 checks, 0 failed: a request without the token is refused, separation with the bundled
+  Python, FFmpeg and model gives vocal + music that add up to the original, the source file is not copied, LRCLIB matching
+  rules, Latin letters for Russian and Japanese, the Electron window, and the room bridge (a browser receives the song
+  over P2P with the SHA-256 verified, and the server holds no audio file).
+- **Tests in the repository:** 17 Python test scripts in `tools/` (rooms, P2P, signalling, queue, voting, legal pages,
+  retention and more) and 2 Electron tests in `app/test/`.
+- **License check in the build:** `app/derle.py` refuses an FFmpeg built with `--enable-gpl` or `--enable-nonfree`.
+- **Project notes:** invariants, bug log and test notes (Turkish) in `05 Kalite/`.
+
+- **Otomatik derleme ve sınama:** [`.github/workflows/derle.yml`](.github/workflows/derle.yml) kurulum dosyasını
+  `windows-latest`'te derler ve paketli uygulamayı sınar. [Son koşu](https://github.com/VMG-Emjan/KaraokeIO/actions/runs/47793362931)
+  (2026-12-07) 134 denetimin hepsini geçti, 0 kaldı: belirteçsiz istek reddedilir, paketteki Python, FFmpeg ve modelle
+  ayrılan vokal + müzik toplamı özgünle aynı, kaynak dosya kopyalanmaz, LRCLIB eşleşme kuralları, Rusça ve Japonca için Latin
+  harfleri, Electron penceresi ve oda köprüsü (tarayıcı şarkıyı P2P ile alır, SHA-256 doğrulanır, sunucuda ses dosyası yok).
+- **Depodaki sınamalar:** `tools/` altında 17 Python sınama betiği (oda, P2P, sinyal, sıra, oylama, hukuk sayfaları,
+  saklama ve öteki), `app/test/` altında 2 Electron sınaması.
+- **Derlemede lisans denetimi:** `app/derle.py`, `--enable-gpl` ya da `--enable-nonfree` ile derlenmiş FFmpeg'i kabul etmez.
+- **Proje notları:** değişmezler, hata günlüğü ve sınama notları `05 Kalite/` altında (Türkçe).
+
+## Known limitations / Bilinen sınırlar
+
+- No release has been published yet. Version 0.2.0 is built by the workflow as an unsigned artifact; signing waits
+  for the SignPath Foundation.
+- The installer is large: 436 MB, about 1.2 GB once installed (measured 2026-12-07), because it carries Python,
+  PyTorch, FFmpeg and the model.
+- Without an NVIDIA GPU separation runs on the CPU: a 4-minute song took 275–354 s in the measurement, against ~10 s
+  on an RTX 4060.
+- Files longer than 20 minutes are not separated; songs longer than 10 minutes cannot be added to a room.
+- The app's interface is in Turkish only for now.
+- Rooms with app songs (P2P) are new: the code and its automated tests are in, but real-device and real-network
+  tests are still open, and the TURN relay works only once the room server has its Cloudflare credentials.
+- Separation is not perfect: on dense mixes, backing vocals and reverb tails can stay audible in the music.
+
+- Henüz yayınlanmış sürüm yok. 0.2.0 iş akışında imzasız artifact olarak derleniyor; imza SignPath Foundation'ı bekliyor.
+- Kurulum dosyası büyük: 436 MB, kurulunca yaklaşık 1,2 GB (2026-12-07 ölçümü); içinde Python, PyTorch, FFmpeg ve model var.
+- NVIDIA ekran kartı yoksa ayırma işlemcide yapılır: ölçümde 4 dakikalık şarkı 275–354 sn sürdü, RTX 4060'ta ~10 sn.
+- 20 dakikadan uzun dosya ayrılmaz; 10 dakikadan uzun şarkı odaya eklenemez.
+- Uygulama arayüzü şimdilik yalnız Türkçe.
+- Uygulama şarkılı (P2P) odalar yeni: kod ve otomatik sınamaları hazır, gerçek cihaz ve gerçek ağ sınamaları açık;
+  TURN aktarımı oda sunucusuna Cloudflare kimlik bilgileri konunca çalışır.
+- Ayırma kusursuz değil: yoğun miksli parçalarda arka vokal ve reverb kuyrukları müzikte duyulabilir.
+
 ## Repository layout / Depo düzeni
 
 | Path | What |
@@ -66,6 +244,7 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
 | `kio/` | Shared code and the web room server (Dublaj mode, P2P signalling) |
 | `tools/` | Server entry point (`party.py`) and tests (`test_*.py`) |
 | `deploy/` | Server deployment (Docker Compose). Server address and keys are not in the repo: see `deploy/oyun/README.md` |
+| `docs/` | README images (`docs/assets/`) and the legacy command-line toolchain guide ([docs/legacy-toolchain.md](docs/legacy-toolchain.md)) |
 | Turkish notes (`01 Genel Bakış/`, `05 Kalite/`, `06 Kararlar/`, …) | Project notes, an Obsidian vault; start at [KaraokeIO.md](KaraokeIO.md) |
 
 **Belgeler** (depo kökü bir Obsidian proje klasörü; başlangıç notu [KaraokeIO.md](KaraokeIO.md)):
@@ -73,6 +252,20 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
 - [LogKareoke](<Günlük İlerleme/LogKareoke.md>): tarihli çalışma günlüğü.
 - [KIO Perspektifler](<00 Araştırma/KIO Perspektifler.md>): tasarım ilkeleri.
 - Mimari, değişmezler, hata ve karar günlükleri: `01 Genel Bakış/`, `05 Kalite/`, `06 Kararlar/`.
+
+## Documentation / Belgeler
+
+| Page / Sayfa | Contents / İçerik |
+|---|---|
+| [Code signing policy](CODE_SIGNING_POLICY.md) | What is signed, team roles, release process, privacy policy / İmzalama, roller, sürüm, gizlilik |
+| [Third-party notices](THIRD_PARTY_NOTICES.md) | Components in the installer and their licenses / Paketteki bileşenler ve lisansları |
+| [Legacy command-line toolchain](docs/legacy-toolchain.md) | `prepare.py`, local party mode, lyrics repair (Turkish) / Eski komut satırı araçları |
+| [Room server deployment](deploy/oyun/README.md) | Docker Compose deployment of the room site (Turkish) / Oda sunucusunun kurulumu |
+| [KaraokeIO.md](KaraokeIO.md) | Start of the project notes, an Obsidian vault (Turkish) / Proje notlarının başlangıcı |
+| [KIO Mimari](<01 Genel Bakış/KIO Mimari.md>) | Which file does what, data flow (Turkish) / Hangi dosya ne yapar |
+| [KIO Oda ve P2P Tasarımı](<06 Kararlar/KIO Oda ve P2P Tasarımı.md>) | Room and P2P design (Turkish) / Oda ve P2P tasarımı |
+| [KIO Test ve Doğrulama](<05 Kalite/KIO Test ve Doğrulama.md>) | What to run after a change (Turkish) / Değişiklikten sonra ne koşulur |
+| [License](LICENSE) | GPL-3.0-or-later |
 
 ## License / Lisans
 
@@ -90,367 +283,5 @@ Bu program özgür yazılımdır: GNU Genel Kamu Lisansı'nın 3. sürümü ya d
 Third-party components and their licenses (FFmpeg LGPL, Demucs MIT, PyTorch BSD, Electron MIT, fonts OFL, …):
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). / Üçüncü taraf bileşenler ve lisansları: aynı dosya.
 
----
-
-# Eski araç zinciri (komut satırı, Türkçe)
-
-Aşağısı uygulamadan önceki komut satırı araçlarının (`prepare.py`, yerel parti modu) belgesi. Masaüstü
-uygulaması bunları kullanmaz; bazı bölümler (Hep birlikte, Sırayla) kaldırıldı.
-
-Aile içi, çok telefonlu karaoke oyunu olarak başladı. İki parçadan oluşur:
-
-1. **İçerik hazırlama** (`prepare.py`): müzik videosu → vokalsiz enstrümantal,
-   kelime kelime zamanlanmış sözler, solist bölümleri ve karaoke videosu.
-2. **Parti modu** (`tools/party.py`): bilgisayar ev Wi-Fi'ında bir web uygulaması
-   açar. Herkes telefonundan katılır, kulaklıkla aynı anda kendi solist
-   bölümünü söyler, kayıtlar enstrümantalle tek şarkıda birleşir.
-
-`karaoke.mp4` nihai ürün değil; `song.json`'daki varlıklardan türetilmiş bir
-görünüm. Oyun enstrümantali, vokali ve kelime bazlı zamanlanmış sözleri ayrı
-ayrı kullanır, o yüzden hepsi ayrı dosya olarak duruyor.
-
-## Kurulum (eski araç zinciri)
-
-ffmpeg gerekli (`ffmpeg` ve `ffprobe` PATH'te olmalı):
-
-```powershell
-winget install Gyan.FFmpeg
-```
-
-YouTube linkinden indirmek için bir JavaScript motoru gerekli (yoksa yt-dlp HTTP
-403 verir). Deno varsa o, yoksa Node.js kullanılır. İkisi de yoksa biri kurulmalı:
-`winget install DenoLand.Deno` ya da `winget install OpenJS.NodeJS.LTS`.
-
-Python paketleri. **Düz `pip install -r requirements.txt` çalıştırma** — demucs'un
-bağımlılık çözümü torch'un CUDA sürümünün üstüne CPU sürümünü yazabiliyor ve
-demucs 10 kat yavaşlıyor. Sıra şu:
-
-```powershell
-python -m venv .venv --system-site-packages
-$py = ".\.venv\Scripts\python.exe"
-& $py -m pip install yt-dlp-ejs segno aiohttp cryptography psutil faster-whisper pypinyin cutlet unidic-lite korean-romanizer Pillow speechbrain librosa scikit-learn
-& $py -m pip install torchaudio --index-url https://download.pytorch.org/whl/cu126
-& $py -m pip install --no-deps demucs
-& $py -m pip install dora-search einops julius lameenc openunmix pyyaml tqdm sphn
-```
-
-`--system-site-packages` global torch'u görünür kılıyor, `--no-deps` da pip'in ona
-dokunmasını engelliyor. Sisteminde CUDA torch yoksa önce onu kur:
-`pip install torch --index-url https://download.pytorch.org/whl/cu126`
-(`cu126` yerine sürücüne uyan sürümü seç).
-
-Kurulum sonrası kontrol:
-
-```powershell
-ffmpeg -version
-.\.venv\Scripts\python.exe -c "import torch, demucs, faster_whisper; print(torch.cuda.is_available())"
-```
-
-**DeepSeek (isteğe bağlı):** `.env.example`'ı `.env` olarak kopyala,
-`DEEPSEEK_API_KEY=` satırına anahtarı yaz. DeepSeek iki şeyi iyileştirir:
-- Arapça sözlerin harekeli okunuşu ("hammoud"; anahtarsız "hmud")
-- Whisper'ın dili yanlış seçmesini sözlerin metninden yakalamak
-
-Anahtar yoksa bu adımlar atlanır. İstem testi: `python tools/test_prompts.py`.
-Anahtar sadece DeepSeek'e gönderilir, hiçbir dosyaya ya da loga yazılmaz.
-
-Doğrulanmış ortam: Windows 11, Python 3.10.11, torch 2.9.1+cu126,
-torchaudio 2.9.1+cu126, demucs 4.1.0, faster-whisper 1.2.1, RTX 4060 8GB,
-ffmpeg full build (libass + libmp3lame + h264_nvenc).
-
-## Kullanım
-
-```powershell
-python prepare.py "https://www.youtube.com/watch?v=..."
-python prepare.py "C:\muzik\sarki.mp4" --whisper medium
-python prepare.py "C:\muzik\sarki.mp4" --no-render      # sadece varlıklar, video yok
-python prepare.py "C:\muzik\sarki.mp4" --force transcribe
-```
-
-Her adım tamamlanmış çıktıyı atlar. Demucs yavaş olduğu için altyazı ayarlarıyla
-oynarken ayırmayı tekrar çalıştırmak zorunda kalmıyorsun. Baştan indirmek için
-`songs/<slug>/source.*` dosyasını sil.
-
-## Çıktı
-
-```
-songs/<slug>/
-  source.mp4          kaynak
-  audio.wav           demucs girdisi (ara dosya)
-  vocals.wav          ayrılmış vokal — söz çıkarma + ileride pitch skoru
-  instrumental.wav    karaoke altyapısı (mix kalitesi için kayıpsız)
-  instrumental.mp3    oyunun stream edeceği hali
-  lyrics.json         Whisper'ın ham çıktısı (kelime bazlı zamanlama); onarım buna dokunmaz
-  lyrics.repair.json  onarılmış kelimeler + hangi pencere neden düzeltildi/işaretlendi
-  lyrics.ass          karaoke altyazısı (\kf dolum efekti)
-  karaoke.mp4         türetilmiş görünüm
-  song.json           hepsini bağlayan manifest
-  report.json         kalite ölçümü (aşağıda)
-  qa.png              kontrol karesi: her bölüm, solist değişimi ve boşluktan bir kare
-```
-
-Videolu kaynakta:
-- 720p'den küçük video, yazı okunsun diye 720 yüksekliğe büyütülür.
-- Söz satırının arkasına yarı saydam bir şerit konur: videonun kendi altyazısı ya da açık renkli sahne sözleri okunmaz hale getirmesin.
-- Dar/dikey videoda satırlar kısalır.
-
-### Kalite raporu ve kontrol karesi
-
-Her çalıştırma sonunda `report.json` yazılır, özeti ekrana basılır:
-
-- **kapsama**: vokal kanalında ses olan sürenin ne kadarını bir kelime
-  kapsıyor. Kıyas içindir; nefes ve arka vokal de "sesli" sayıldığı için %100
-  olmaz.
-- **boşluk**: 2 saniyeden uzun, sesli ama sözsüz bölgeler. Onarım dinleyip
-  hiçbir şey duymadıysa **sızıntı** sayılır (vokal kanalına sızmış enstrüman,
-  söz eksiği değil); `sızıntı hariç` kapsama onları saymaz. Kalanlar
-  `qa.png`'de kırmızı etiketle görünür.
-- **sıfır süreli kelime**: Whisper'ın ipucunu kopyalayıp uydurduğu kelimelerin izi.
-- **kaynak satır**: `lyrics.source.txt` varsa kaç satırın gerçekten duyulduğu
-  (aynen tekrar yazılmış satırlardan biri duyulduysa hepsi duyulmuş sayılır).
-- **onarım / işaret**: onarımın düzelttiği ve düzeltemeyip işaretlediği pencereler.
-
-### Söz onarımı
-
-Whisper tam şarkıda bazı yerlerde sessizce bozuluyor. Onarım adımı
-([kio/repair.py](kio/repair.py)) beş hata türünü arar:
-
-| tür | belirti | örnek |
-|---|---|---|
-| boşluk | vokal var, kelime yok | Eminem 0:52, 3:26 |
-| döngü | aynı satır art arda ≥3 kez | Gotye ilk nakarat yerine "I was glad it was over" ×3 |
-| sıfır | süresi sıfır kelime yığını (ipucu kopyası) | Gotye ve Eminem'in sonu |
-| duyulmadı | kaynak satırı hiç eşleşmedi | |
-| uzamış | 4 sn'den uzun, düşük olasılıklı kelime; arkasındaki boşluğu örter | Fight Kulüp "Kulüp" 25 sn → Ezhel'in girişi |
-
-Şüpheli pencere 15 sn'lik parçalar halinde yeniden dinlenir. İpucu olarak
-şarkının tamamı değil, o bölgede beklenen satırlar verilir. Yeni sonuç ancak
-şu şartlarla kabul edilir:
-- Whisper'ın emin olduğu (olasılık ≥ 0.3), süreli ve sözlere benzeyen kelime
-  sayısı eskisinden fazla olmalı.
-- Kaynak söz varken yeni kelimelerin çoğu o bölgenin sözlerine benzemeli.
-
-İpucundan kopyalanan satırların olasılığı 0.00–0.15 olduğu için bu şartlar
-uydurmayı eler. Kabul edilmeyen pencere işaretlenir. Kelime uydurulmaz,
-elle yayılmaz. Elle yazılmış `singers.json`'daki vokaliz parçaları söz
-sayılır, onarılmaz.
-
-`--force repair` onarımı yeniden çalıştırır. `--force transcribe` onu da
-tetikler.
-
-### Korpus koşusu
-
-```powershell
-python tools/corpus.py                    # test şarkılarının hepsi
-python tools/corpus.py --force render     # altyazı/render kodu değiştiyse
-python tools/corpus.py --only Limit-Test  # sadece bu klasör
-```
-
-Kök varsayılan olarak `Desktop\KaraokeIO-Test`. Sonuç tablosu
-`_corpus/<zaman>.md` dosyasına yazılır ve önceki koşuyla farkı gösterir.
-Her kod değişikliğinden sonra koşulur: bir şarkıda düzelen şeyin başka
-şarkıyı bozmadığı buradan görülür.
-
-`song.json` içindeki `segments`, sözler arasındaki 2.5 saniyeden uzun
-enstrümantal boşluklara göre otomatik çıkarılıyor. Oyunda oyuncu başına
-dağıtılacak birim bu.
-
-## Ayarlar
-
-| Seçenek | Ne işe yarar |
-|---|---|
-| `--demucs htdemucs` | ~4x hızlı, biraz daha kirli ayrım |
-| `--whisper medium` | large-v3 yavaşsa; Türkçe'de doğruluk gözle görülür düşer |
-| `--device cpu` | GPU varken bile CPU'ya zorla |
-| `--lang tr` | dili elle sabitler; varsayılan `auto` (Whisper tahmin eder, emin değilse raporda BELİRSİZ yazar) |
-| `--script orig` | Latin olmayan sözleri (zh, ja, ko, ru, ar) çevirmeden orijinal yazıyla göster (varsayılan `latin`). Arapçanın Latin hali şimdilik kaba: kısa ünlüler yazılmadığı için tahmin edilemiyor. |
-| `--max-seconds 60` | kaynak uzunsa sadece ilk 60 saniyesini kullan |
-
-Satır bölme ve bölüm eşikleri [kio/transcribe.py](kio/transcribe.py) başındaki
-sabitlerde; altyazı rengi/boyutu [kio/subtitles.py](kio/subtitles.py)
-içindeki `HEADER` stil satırında.
-
-## Şarkıcı renkleri
-
-Solistler üç yoldan birinden gelir, öncelik sırasıyla:
-1. **Elle yazılmış `singers.json`**, aşağıdaki biçimde. Hiç ezilmez.
-2. **Sözdeki `[Ad]` etiketleri**, aşağıda.
-3. **Ses tınısı** ([kio/voices.py](kio/voices.py)): Her satırın ses parmak
-   izi (ECAPA) çıkarılır, 2–4 küme denenir. Ölçülen:
-   - Love The Way You Lie: %99 uyum
-   - Fight Kulüp: dört rapçi, %100 uyum
-   - Herr Mannelig: %100 uyum
-
-   Ayrışma zayıfsa (Gotye/Kimbra, tek sesli şarkılar) ya da 12'den az satır
-   varsa tahmin yapılmaz, tek solist sayılır. Sonuç `singers.json`'a
-   `"method": "ses"` ile yazılır; rapor "N solist (ses)" der.
-
-Elle yazmak için şarkı klasörüne bir `singers.json` koy, sonra
-`--force render` ile yeniden üret:
-
-```json
-{
-  "singers": [
-    {"id": "m1", "name": "Maymun 1", "color": "#FFD60A"},
-    {"id": "m2", "name": "Maymun 2", "color": "#FF4FA3"}
-  ],
-  "parts": [
-    {"start": 1.10, "end": 5.55, "singers": ["m1", "m2"]},
-    {"start": 5.60, "end": 9.95, "singers": ["m2"], "text": "♪ ~ ~ ~ ♪"}
-  ]
-}
-```
-
-- Tek kişilik satır o kişinin rengiyle dolar. Birlikte söylenen satır yatay
-  şeritlere bölünür, her şerit bir şarkıcının rengini alır.
-- Ekranın üstünde tüm şarkıcıların renk anahtarı durur. O an söyleyenler
-  parlak, diğerleri soluk görünür.
-- `text` verilen parça sözsüz kabul edilir (uzun nota, vokaliz). O süre
-  boyunca yer tutucu dolar, yoksa o şarkıcılar ekranda hiç görünmez.
-- Aynı anda aynı notayı söyleyen sesler mono kayıtta birbirinden
-  ayrılamıyor, bu yüzden atama sesten otomatik çıkarılmıyor. Ya elle yazılır
-  ya da sözlerdeki bölüm etiketlerinden üretilir (aşağıda).
-
-### Bölüm etiketlerinden otomatik
-
-Çoğu söz sitesi bölümleri kimin söylediğini yazar ("[Verse 2: Ceza]").
-`lyrics.source.txt` içine bunlar `[Ad]` satırı olarak konursa `singers.json`
-elle yazılmaz:
-
-```
-[Rihanna]
-Just gonna stand there and watch me burn
-...
-[Eminem]
-I can't tell you what it really is...
-```
-
-- Birlikte söylenen bölüm: `[Gotye + Kimbra]`.
-- Her kelime, hizalandığı kaynak satırının etiketini alır. Nakarat sitede
-  bir kez yazılı olsa da her tekrarı doğru kişiye gider.
-- Şarkıcılar ilk duyuldukları sıraya göre Solist 1, 2, 3… olur. Gerçek adları
-  `look` alanında durur.
-- Üretilen `singers.json` `"auto": true` taşır ve her çalıştırmada yeniden
-  üretilir. Elle düzeltmek için `"auto"` satırını sil, o zaman dokunulmaz.
-
-## Doğru sözlerle hizalama
-
-Whisper sözleri yanlış duyabilir ama ne zaman söylendiklerini çoğunlukla doğru
-bulur. Doğru sözler şarkı klasöründe `lyrics.source.txt` olarak durur (her satır
-bir karaoke satırı).
-
-**Otomatik bulma:** `lyrics.source.txt` yoksa pipeline sözleri
-[LRCLIB](https://lrclib.net)'den arar ([kio/lyrics_fetch.py](kio/lyrics_fetch.py)).
-- Doğru şarkı, Whisper'ın ipucusuz duyduklarıyla örtüşmesinden (en az %35) ve
-  süresinden (en çok 20 sn fark) seçilir. Tutan yoksa hiçbir şey yazılmaz.
-- Dosya adında düşmüş Türkçe harfler ("Can Krklar") sanatçı + tek kelime
-  aramalarıyla telafi edilir.
-- Bulununca Whisper sözler ipucu verilerek yeniden çalışır.
-- Arama kaydı `lyrics.fetch.json`'da. `--force lyrics` yeniden arar,
-  `--no-fetch` hiç aramaz.
-- Arama motorları koddan gelen isteğe bot doğrulaması döndürdüğü için
-  kullanılmıyor.
-
-Elle koymak da mümkün (sitede kim hangi bölümü söylüyor yazıyorsa bu daha iyi,
-aşağıdaki etiketlerle). Sonra `--force render`.
-
-- Sözler Whisper'a ipucu olarak verilir, sonra Whisper'ın duyduklarıyla
-  tekrar-duyarlı hizalanır. Zamanlama Whisper'dan, yazım dosyadan gelir.
-- Nakaratı bir kez yazmak yeter: her tekrar kendi yerinde gösterilir.
-- Dosyada olmayan ama söylenen kısımlar (intro, köprü) Whisper'ın duyduğu
-  haliyle kalır.
-- Whisper'ın hiç duymadığı satırlar, vokal kanalında ses olan anlara dağıtılır.
-
-## Sözleri elle düzeltme
-
-`lyrics.json` içindeki kelime metinlerini ve zamanlarını düzenleyip
-`--force render` çalıştır. Satırlar her seferinde kelimelerden yeniden
-kurulduğu için bir kelimeyi başka bir zamana taşımak yeterli. Düzeltmeden
-önce dosyanın bir kopyasını al, `--force transcribe` onu sıfırdan yazar.
-`lyrics.json` değişince onarım da kendiliğinden yeniden çalışır, düzeltilmiş
-kelimelerin üstünden geçer.
-
-## Parti modu (telefonlarla birlikte söyleme)
-
-```powershell
-python tools/party.py <şarkı klasörü>            # --limit 30: sadece ilk 30 sn
-```
-
-1. Bilgisayarda ev sahibi sayfası açılır: QR kodu ve sonuç ekranı. Bilgisayar
-   oyuncu değildir, ondan katılma.
-2. Herkes telefonuyla QR'ı okutur (aynı Wi-Fi). İlk açılışta tarayıcı "güvenli
-   değil" der: bu senin bilgisayarın, "Gelişmiş → Devam et". Mikrofon için
-   HTTPS şart, ev ağında kendinden imzalı sertifika kullanılıyor.
-3. Herkes adını yazar, solistini seçer, **kulaklık takar**, "Hazırım"a basar.
-   Aynı solisti birden çok kişi seçebilir.
-4. Şarkıyı ezbere bilmeyen **"Orijinal ses de çalsın"**ı işaretler: şarkıcının
-   sesi kısık çalar (`guide.mp3`, ilk çalıştırmada üretilir). Kulaklıkla kayda girmez.
-5. Herkes hazır olunca telefonlardan biri **"Başlat"**a basar (ev sahibi
-   sayfasındaki "Başla" da olur). Geri sayımdan sonra her telefon şarkıyı
-   çalar ve kaydeder. Ekranda sözler akar, kişinin kendi satırları kendi
-   renginde yanar, bölümü gelince "Sıra sende!" yazar.
-6. Şarkı bitince kayıtlar yüklenir ve birleştirilir. Batıran "Bitir"e basıp
-   baştan alabilir. Sonuç ev sahibi sayfasında çalar ve indirilir. Dosyalar
-   `<şarkı>/_party/<tarih>/`'te.
-
-- Söylerken sayfadan çıkılırsa o kişinin kaydı iptal olur, tur kilitlenmez.
-- VPN açıksa QR yanlış adresi gösterebilir: `--ip <YEREL_IP>` ile Wi-Fi
-  adresini elle ver.
-- Windows güvenlik duvarı ilk çalıştırmada izin isteyebilir: "Özel ağlar"a izin ver.
-
-Uçtan uca sınama: `python tools/test_party.py <şarkı klasörü>` (iki sahte
-telefonla, Playwright).
-
-### Sitenin yapısı ve oyun modları
-
-Aynı sunucu, aynı QR. QR "Hep birlikte" giriş sayfasını açar; diğer modlar o
-sayfanın altında kart olarak durur.
-
-| Adres | Ne |
-|---|---|
-| `/` | Giriş ekranına (`/dublaj/`) yönlenir (2026-10-29) |
-| `/birlikte/` · `/host` | Hep birlikte: telefon (QR buraya) · PC ekranı (yukarıdaki akış) |
-| `/dublaj/` | Dublaj |
-
-Her mod `kio/modes/<ad>/` altında kendi paketidir; ana mod ondan etkilenmez.
-Görünüm ortak: `/kio.css` + `/kio.js`.
-
-**Sırayla** modu 2026-10-29'da kaldırıldı. Şarkısız sınama şarkısı:
-`python tools/sahte_sarki.py <boş klasör>`.
-
-## Oyuncu kayıtlarını birleştirme
-
-Parti modu bunu kendisi yapar. Elle de çalıştırılabilir: her oyuncu
-enstrümantali kulaklıkla dinleyip kendi solist bölümlerini söyler, kayıtlar
-enstrümantalle tek mp3'te birleşir:
-
-```powershell
-python tools/mix.py <şarkı klasörü> --take s1=ali.m4a --take s2=ayse.wav -o aile.mp3
-```
-
-- `s1`, `s2`: `song.json`'daki solist kimlikleri. Her kayıt yalnızca o
-  solistin bölümlerinde açık, dışında kısık (`--no-gate` ile hep açık).
-- Telefonun gecikmesi kendiliğinden bulunur. Kaydın ritmi, orijinal vokalin
-  o solistin bölümleriyle karşılaştırılır. Kayıt şarkının başında
-  başlamadıysa `--take s1=ali.m4a@12.5` ile başladığı saniye verilir.
-- Seviye, orijinal şarkıda o bölümdeki vokal seviyesine eşitlenir.
-- `<çıktı>.mixdown.json`: kayıt başına bulunan gecikme, güven, seviye.
-  Güven düşükse kayıt nominal yerine konur ve "hizalanamadı" yazar.
-
-Sınama: `python tools/sim_takes.py <şarkı klasörü>` orijinal vokalden sahte
-telefon kayıtları üretir (gecikme, perde kaydırma, mikrofon filtresi,
-gürültü) ve bulunan gecikmeyi gerçeğiyle kıyaslar. `--jitter 40` insan ritim
-sapması ekler, `--swap` kayıtları yanlış solistlere verir (reddedilmeli).
-
-## Bilinen sınırlar
-
-- **Backing vokal ve reverb kuyrukları kalır.** Demucs lead vokali alır ama yoğun
-  prodüksiyonlu parçalarda hayalet sesler duyulur. Kötü çıkan şarkıda önce
-  `--demucs htdemucs_ft` olduğundan emin ol; yetmezse UVR / MDX-Net ensemble'a
-  geçmek gerekir.
-- **Otomatik transkript şarkı sözünde hata yapar.** Whisper konuşma için eğitildi;
-  Türkçe şarkıda kelime uydurur. `lyrics.json` elle düzeltilebilir — düzelttikten
-  sonra `--force render` ile altyazı ve video yeniden üretilir (altyazı her
-  çalıştırmada yeniden yazılır).
-- **Enstrümantal bölümlerde uydurma satırlar** `no_speech_prob > 0.8` filtresiyle
-  atılıyor ama hepsi yakalanmayabilir.
+The command-line toolchain that came before the app (`prepare.py`, local party mode) is documented in
+[docs/legacy-toolchain.md](docs/legacy-toolchain.md). / Uygulamadan önceki komut satırı araçları: [docs/legacy-toolchain.md](docs/legacy-toolchain.md).

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" font-family="Segoe UI,Arial">
+  <rect width="800" height="420" rx="16" fill="#0d1b2a"/>
+  <text x="30" y="45" fill="#f4c430" font-size="20" font-weight="600">Synced lyrics, always in Latin letters</text>
+  <rect x="30" y="70" width="360" height="320" rx="10" fill="#1b263b"/>
+  <rect x="410" y="70" width="360" height="320" rx="10" fill="#1b263b"/>
+  <g fill="#cfe1f5" font-size="14">
+    <text x="50" y="105" font-weight="600">Where the lyrics come from</text>
+    <text x="50" y="139">1. LRCLIB, after separation, when the file</text>
+    <text x="68" y="161">has artist and title tags</text>
+    <text x="68" y="187" font-family="Consolas,monospace" fill="#4493f8">sent: artist · title · duration</text>
+    <text x="68" y="211" font-family="Consolas,monospace" fill="#4493f8">kept: duration ±3 s, ≥ 8 lines</text>
+    <text x="50" y="245">2. Or your own file: LRC, SRT or VTT</text>
+    <text x="50" y="279">3. No match: no lyrics. Nothing is made up</text>
+    <text x="68" y="301">and no search engine is used.</text>
+    <text x="50" y="345" fill="#f4c430">Lyrics are stored next to the stems.</text>
+  </g>
+  <g fill="#cfe1f5" font-size="14">
+    <text x="430" y="105" font-weight="600">Non-Latin lines get a Latin reading</text>
+    <text x="430" y="141">これはテストの音です</text>
+    <text x="430" y="165" font-family="Consolas,monospace" fill="#4493f8">→ kore wa test no oto desu</text>
+    <text x="430" y="201">Привет мир</text>
+    <text x="430" y="225" font-family="Consolas,monospace" fill="#4493f8">→ Privet mir</text>
+    <text x="430" y="269">zh pypinyin · ja cutlet · ko korean-romanizer</text>
+    <text x="430" y="291">ru, ar: built-in rules (kio/romanize.py)</text>
+    <text x="430" y="345" fill="#f4c430">The original line is kept as well.</text>
+  </g>
+</svg>
