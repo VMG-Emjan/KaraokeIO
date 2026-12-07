@@ -65,7 +65,7 @@ jobs:
           $surum = (Get-Content app/package.json -Raw | ConvertFrom-Json).version
           "surum=$surum" >> $env:GITHUB_OUTPUT
           if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "v$surum") {
-            Write-Error "Etiket $env:GITHUB_REF_NAME, app/package.json sürümü $surum: aynı olmalı (v$surum)"
+            Write-Error "Etiket $env:GITHUB_REF_NAME, app/package.json sürümü ${surum}: aynı olmalı (v$surum)"
             exit 1
           }
 
