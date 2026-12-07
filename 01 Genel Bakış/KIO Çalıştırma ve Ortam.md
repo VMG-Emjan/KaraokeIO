@@ -125,7 +125,7 @@ VS Code Remote-SSH / WinSCP **yalnız bakmak için** (günlük okuma, dosya kont
 - **Sürpriz (2026-10-20):** `KIO_ANAHTAR` kullanıcı ortamından kalktı ama o sırada açık olan Claude uygulaması eski değeri (`kio_emircan`) oturumlarına vermeye devam etti; `gonder.py` bu yüzden `Permission denied` aldı (1 hatalı giriş). Uygulama yeniden başlatılana kadar gönderimde: `env -u KIO_ANAHTAR python deploy/oyun/gonder.py` (Git Bash). Göndermeden önce `echo $KIO_ANAHTAR` boş olmalı.
 - **Yönetici yetkisiyle girilir:** sunucudaki öteki projelere ve ortak Caddy'ye dokunulmaz ([[KIO Değişmezler]] #26; Caddy kuralları `deploy/onizleme/README.md`).
 - **SSH, birkaç hatalı denemede geçici engel** koyar: reddedilirse en çok bir kez daha dene.
-- **TURN gizli dosyaları sunucuda yok (2026-12-07):** yer `/opt/karaokeio/turn-gizli/` (plan), ama `gonder.py` `~\.kio_turn\`'u taşımıyor (yalnız `--isci-gizli` var) ve `docker-compose.yml`'de `KIO_P2P`, `KIO_TURN_GIZLI` ve klasörün kaba bağlanması yok (koddan; sunucu denetlenmedi). Eklenmeden sunucuda TURN yok, `/turn` yalnız STUN verir.
+- **TURN gizli dosyaları sunucuda yok (2026-12-07):** yer `/opt/karaokeio/turn-gizli/`. Aynı gün hazırlandı (gönderilmedi): `gonder.py --turn-gizli` `~\.kio_turn\`'u oraya koyar (700 / 600, içerik okunmaz), `--p2p 1|0` sunucuda `oyun/.env`'e `KIO_P2P` yazar; `docker-compose.yml` `KIO_P2P: "${KIO_P2P:-0}"` (varsayılan kapalı), `KIO_TURN_GIZLI=/turn-gizli`, klasör salt okunur. Atma tuzu `songs/_dublaj/atma_tuz` (kalıcı). Kontrol listesi `deploy/oyun/README.md` "Canlı P2P açılışı".
 - Hazır kontrol komutları: [[KIO Sunucu Testi]] (A5–A7, D).
 
 ## Test klasörleri

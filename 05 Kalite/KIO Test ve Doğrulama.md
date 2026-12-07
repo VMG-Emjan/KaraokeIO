@@ -8,7 +8,8 @@ Proje: [[KaraokeIO]]. Hangi değişiklikte hangisi: [[KIO Değişmezler]] → "D
 
 ## Araçlar
 
-- `python tools/test_sunucu_ayar.py` (2026-12-07): gönderme betiklerinin sunucu ayarı (`deploy/sunucu.py`, `~\.kio_sunucu`), ortam değişkeni önceliği, eksik ayarda durma, `gonder.py --kuru`. Bağlanmaz. GEÇTİ (6 madde).
+- `python tools/test_sunucu_ayar.py` (2026-12-07): gönderme betiklerinin sunucu ayarı (`deploy/sunucu.py`, `~\.kio_sunucu`), ortam değişkeni önceliği, eksik ayarda durma, `gonder.py --kuru`. Bağlanmaz. GEÇTİ (6 madde). 2026-12-07 (P2P hazırlığı): sahte ev klasöründe `~\.kio_turn` ile `--kuru --turn-gizli --p2p 1` adımları gösterir, dosya içeriği çıktıda yok, eksik dosyada `--kuru` söyler ve gerçek koşu bağlanmadan durur. GEÇTİ (10 madde).
+- `python tools/canli_p2p_denetim.py [--site <adres>/dublaj/]` (2026-12-07): canlı yayın denetimi (gönderimden sonra): oda kurar, tek oyuncuyla bağlanır, `p2p.js` 200, `/turn` 200 + `no-store`, TURN adresi var mı (kullanıcı adı / parola yazılmaz). Çıkış 0 TURN, 1 KALDI, 2 yalnız STUN. Yerelde sınandı (aşağıda günlük); canlıda koşmadı.
 - GitHub Actions `.github/workflows/derle.yml` (2026-12-07): `app/derle.py` + `test_uygulama.py --exe` (zorunlu) + `--arayuz --oda` (başarısızlık işi durdurmaz). İlk koşu KALDI (sürüm denetiminde PowerShell `"$surum:"` ayrıştırma hatası; `e5ad090` `"${surum}:"`). İkinci koşu GEÇTİ (2026-12-07, https://github.com/VMG-Emjan/KaraokeIO/actions/runs/47793362931, ~9 dk): derleme, `--exe`, Electron arayüz + oda; imzasız artifact `KaraokeIO-Kurulum-0.2.0-imzasiz` 434 MB; Release adımı etiket olmadığı için atlandı.
 
 > [!note] 2026-11-02: site yalnız Dublaj

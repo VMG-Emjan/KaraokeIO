@@ -180,7 +180,7 @@ def _sayfa_akis(base, kod, oda, ddir, ac, kapa, shots: Path | None) -> None:
         for ad, pid in (("Ali", ALI), ("Ayşe", AYSE), ("Can", CAN)):
             ctx = b.new_context(viewport={"width": 1536, "height": 900})
             ctx.add_init_script(f"""try {{ localStorage.setItem('kio-dub-pid', '{pid}'); localStorage.setItem('kio-dub-name', '{ad}');
-              localStorage.setItem('kio-dub-av', '1'); sessionStorage.setItem('kio-dub-giris', '1'); localStorage.setItem('kio-aydinlatma', '2026-11-23'); localStorage.setItem('kio-mik-bilgi', '2026-11-23'); }} catch (e) {{}}""")
+              localStorage.setItem('kio-dub-av', '1'); sessionStorage.setItem('kio-dub-giris', '1'); localStorage.setItem('kio-aydinlatma', '2026-12-07'); localStorage.setItem('kio-mik-bilgi', '2026-12-07'); }} catch (e) {{}}""")
             pg = ctx.new_page()
             pg.on("pageerror", lambda e, a=ad: hatalar.append(f"{a}: {e}"))
             pg.goto(url)
@@ -233,7 +233,7 @@ def _sayfa_akis(base, kod, oda, ddir, ac, kapa, shots: Path | None) -> None:
         print("  İndirme'de kart ⏭ Sıradaki şarkı oldu; üçü basınca Ayşe'nin şarkısı herkeste açıldı (Çekim)")
 
         tel = b.new_context(viewport={"width": 390, "height": 844}).new_page()   # telefon: kart taşmasın
-        tel.add_init_script("try { localStorage.setItem('kio-dub-name', 'Tel'); sessionStorage.setItem('kio-dub-giris', '1'); localStorage.setItem('kio-aydinlatma', '2026-11-23'); localStorage.setItem('kio-mik-bilgi', '2026-11-23'); } catch (e) {}")
+        tel.add_init_script("try { localStorage.setItem('kio-dub-name', 'Tel'); sessionStorage.setItem('kio-dub-giris', '1'); localStorage.setItem('kio-aydinlatma', '2026-12-07'); localStorage.setItem('kio-mik-bilgi', '2026-12-07'); } catch (e) {}")
         tel.goto(url)
         tel.wait_for_selector("#sira:not([hidden])", timeout=15000)
         # yalnız sıra kartı (sayfanın kendisi 390 px'te miks kartının ok düğmesinden 13 px taşıyor; önceden de vardı)

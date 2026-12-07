@@ -105,7 +105,7 @@ def main() -> None:
                 # 1180'de oynatıcı eskisi gibi ~650 px
                 ctx = browser.new_context(viewport={"width": 1180, "height": 900}, permissions=["microphone"])
                 # Hukuki Uyum K5: kayıt öncesi tek seferlik bilgi bu sınamada okunmuş sayılır (ayrıca mik_bilgi() sınar)
-                ctx.add_init_script("try { localStorage.setItem('kio-mik-bilgi', '2026-11-23'); } catch {}")
+                ctx.add_init_script("try { localStorage.setItem('kio-mik-bilgi', '2026-12-07'); } catch {}")
                 p = ctx.new_page()
                 logs.append([])
                 p.on("pageerror", lambda e, L=logs[-1]: L.append(f"HATA: {e}"))
@@ -129,7 +129,7 @@ def main() -> None:
                 p.wait_for_function("document.querySelector('#aydin').classList.contains('isaret')", timeout=3000)
                 assert p.is_hidden("#lobi"), "aydınlatma okunmadan lobiye geçildi"
                 p.click("#aydin-ok")
-                assert p.evaluate("localStorage.getItem('kio-aydinlatma')") == "2026-11-23"
+                assert p.evaluate("localStorage.getItem('kio-aydinlatma')") == "2026-12-07"
                 assert p.is_visible("#aydin .kisa a"), "Okudum'dan sonra gizlilik bağlantısı yok"
                 p.click("#login button.big")
                 p.wait_for_selector("#lobi:not([hidden])")
@@ -554,7 +554,7 @@ def mik_bilgi(c) -> None:
     assert "sunucuya yüklenir" in c.inner_text(".mikbilgi"), c.inner_text(".mikbilgi")
     c.click(".mikbilgi button")
     c.wait_for_function("window._mb === 'tamam'", timeout=3000)
-    assert c.evaluate("localStorage.getItem('kio-mik-bilgi')") == "2026-11-23"
+    assert c.evaluate("localStorage.getItem('kio-mik-bilgi')") == "2026-12-07"
     c.evaluate("() => { kioMikBilgi(); }")
     assert c.locator(".mikbilgi").count() == 0, "mikrofon bilgisi ikinci kez çıktı"
     print("mikrofon bilgisi: ilk kayıttan önce bir kez, Tamam sonrası bu cihazda yeniden çıkmıyor")

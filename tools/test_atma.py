@@ -175,7 +175,7 @@ async def ikinci(kok: Path, k: dict) -> None:
 
 PORT = 8598
 INIT = """try { localStorage.setItem('kio-dub-pid', '%s'); localStorage.setItem('kio-dub-name', '%s'); localStorage.setItem('kio-dub-av', '1');
-  sessionStorage.setItem('kio-dub-giris', '1'); localStorage.setItem('kio-aydinlatma', '2026-11-23'); localStorage.setItem('kio-mik-bilgi', '2026-11-23'); } catch (e) {}"""
+  sessionStorage.setItem('kio-dub-giris', '1'); localStorage.setItem('kio-aydinlatma', '2026-12-07'); localStorage.setItem('kio-mik-bilgi', '2026-12-07'); } catch (e) {}"""
 
 
 def arayuz(shots: Path | None) -> None:

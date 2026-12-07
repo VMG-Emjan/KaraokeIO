@@ -9,9 +9,18 @@ services:
     image: karaokeio-oyun
     restart: unless-stopped
     command: ["python", "tools/party.py", "--veri", "/songs/_dublaj", "--public", "https://karaoke.vmnotebook.cloud/", "--port", "8080"]
+    # P2P şarkı (masaüstü uygulaması; KIO Oda ve P2P Tasarımı). Varsayılan KAPALI (0): yalnız "1" açar.
+    # Değer bu klasördeki .env'den (KIO_P2P=1); gonder.py --p2p 1|0 yazar. Kapatmak: --p2p 0 (ya da .env'de 0,
+    # sonra docker compose up -d). Kapalıyken /turn, p2p.js 404, P2P iletileri yok sayılır, site bugünkü gibi.
+    # TURN anahtarı ../turn-gizli/'de (anahtar_kimligi, belirtec; gonder.py --turn-gizli); yoksa yalnız STUN.
+    # Atma tuzu /songs/_dublaj/atma_tuz (kalıcı: ../songs; kod ilk açılışta üretir).
+    environment:
+      KIO_P2P: "${KIO_P2P:-0}"
+      KIO_TURN_GIZLI: /turn-gizli
     volumes:
       - ./app:/app:ro
       - ../songs:/songs
+      - ../turn-gizli:/turn-gizli:ro
     expose:
       - "8080"
     mem_limit: 1g

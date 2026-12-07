@@ -11,7 +11,7 @@ Her sorunun ilk seçeneği öneridir. Öneri thread'den değil yalnız yönlendi
 
 23 Kasım 2026'dan beri işi yalnız siz ilerletiyorsunuz. Emircan'a sorulacaklar da size sorulur. Hedef siteyi herkese açmak; yol haritası [[KIO Herkese Açılış Devri]] notunda.
 
-*Son güncelleme: 23 Kasım 2026*
+*Son güncelleme: 7 Aralık 2026*
 
 ---
 
@@ -25,6 +25,12 @@ Her sorunun ilk seçeneği öneridir. Öneri thread'den değil yalnız yönlendi
 - Künye adresi (ev adresi yazılacaksa önce hukukçuya sorulmalı):
 - Koşullardaki sorumluluk sınırı ve uyuşmazlık yolu (hukukçuya bırakılabilir):
 - Erişim günlüğünün saklama süresi (hukukçu; şimdilik 365 gün):
+- Sunucu (OVH) için yurt dışı aktarım dayanağı, KVKK m.9: standart sözleşme ve Kurul'a bildirim tarihi (hukukçu):
+- **Yeni (7 Aralık 2026, P2P metni):** Cloudflare (STUN / TURN) için yurt dışı aktarım dayanağı, KVKK m.9: standart sözleşme ve Kurul'a bildirim tarihi. Cloudflare metinde "bizim adımıza işleyen" olarak geçiyor (hesap Emircan'ın); hukukçu doğrular:
+- **Yeni (7 Aralık 2026):** Masaüstü uygulamasının LRCLIB'e söz isteği (sanatçı, ad, süre ve kullanıcının IP'si; istek kullanıcının bilgisayarından gider) için ayrıca m.9 dayanağı gerekiyor mu (hukukçu):
+- Ücretli hizmet sayfası (mesafeli satış, ön bilgilendirme, cayma hakkı): ücretli özellik gelince; şimdilik boş kalabilir.
+
+Sayfalardaki sarı boşluk sayısı (metin sürümü 2026-12-07): gizlilik 12 (Türkçe ve İngilizce aynı), koşullar 5. Dolanlar Türkçe ve İngilizce sayfaya birlikte yazılır.
 
 Not:
 

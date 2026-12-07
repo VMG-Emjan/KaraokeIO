@@ -75,7 +75,7 @@ Playwright'taki WebKit sınaması gerçek iPhone Safari'nin yerini tutmaz. 2.8'i
 ## 5. Açık noktalar (karar ister)
 
 1. **Gerçek cihazlar:** ~~2.1 için en az bir iPhone ve bir Android,~~ (2.1 ertelendi, 2026-12-07) 2.8 için 8 istemci (Windows). Kimde ne var?
-2. **Cloudflare hesabı:** planda Güven açıyor; 2.2'nin gerçek kısmı buna bağlı. **Açıldı (2026-12-07):** Emircan'ın hesabında Realtime TURN, anahtar oluşturuldu, gerçek kimlik alındı (201, 8 adres). Gizli dosyalar Emircan'ın PC'sinde `~\.kio_turn\`; sunucuya taşınmadı (`gonder.py`'de yok) → [[KIO Çalıştırma ve Ortam]].
+2. **Cloudflare hesabı:** planda Güven açıyor; 2.2'nin gerçek kısmı buna bağlı. **Açıldı (2026-12-07):** Emircan'ın hesabında Realtime TURN, anahtar oluşturuldu, gerçek kimlik alındı (201, 8 adres). Gizli dosyalar Emircan'ın PC'sinde `~\.kio_turn\`; sunucuya taşınmadı. **Hazırlık (2026-12-07):** `gonder.py --turn-gizli` onları `/opt/karaokeio/turn-gizli/`'ye koyar, `--p2p 1|0` sunucudaki `oyun/.env`'e `KIO_P2P` yazar; compose varsayılanı kapalı. Kontrol listesi `deploy/oyun/README.md` "Canlı P2P açılışı"; gönderim sarı boşluklar (Bekleyen Kararlar 2.5) dolunca → [[KIO Çalıştırma ve Ortam]].
 3. **Sahte / uygunsuz şarkı:** sunucuda ses yok, rapor kanıtsız kalıyor. Oylamayla sıradan çıkarma yeterli mi, yoksa raporlayan oyuncunun elindeki parçanın bir kesiti rapora mı eklensin? (Hukuki tarafı [[KIO Ses Modeli ve Hukuki Mantık]] ile birlikte.)
 4. **YouTube yolu:** ChatGPT "bayrakla yalnız geliştirme / sınama ortamında kalsın" diyor. Kararlar 8.4 (a) ise siteyi uygulama hazır olana dek aile içinde video sesiyle açık tutuyor. İkisi uzlaştırılmalı. **Karar verildi (2026-12-07, Emircan: "Uygulama gelince kapansın"):** tarayıcı odası uygulama yayınlanana dek açık, sonra kapanır; yerinde "uygulamayı indir" sayfası.
 5. **Telif:** ChatGPT'nin uyarısı: P2P ve davetli oda, müzik dağıtımını kendiliğinden hukuken sorunsuz yapmaz. Hukukçu sorularına ([[KIO Herkese Açılış Devri]] B2) eklenmeli.
@@ -135,7 +135,7 @@ Oda sayfasına henüz bağlanmadı (2.4). `window.KIOP2P`:
 
 **Sınanmadı:** gerçek Cloudflare hesabıyla kimlik ve iptal (hesap yok); TURN üzerinden ve zorunlu `relay` ile gerçek bağlantı (2.2'nin "bitti" ölçütünün bu kısmı açık); farklı ağlar, NAT, mobil veri; Firefox, Safari, telefon; Electron penceresi; 8 oyuncu.
 
-**Açık / not:** TURN ve P2P siteye açılmadan önce aydınlatma güncellenir (#34: P2P'de IP'nin odadakilere görünmesi, Cloudflare satırı). `.claude/CLAUDE.md` sınama listesine `test_sinyal.py` ve `test_p2p.py` eklenmesi önerildi (kural dosyası, Güven'e).
+**Açık / not:** TURN ve P2P siteye açılmadan önce aydınlatma güncellenir (#34: P2P'de IP'nin odadakilere görünmesi, Cloudflare satırı). **Yapıldı (2026-12-07, metin sürümü 2026-12-07):** gizlilikte P2P, Cloudflare STUN/TURN (m.9 dayanağı sarı boşluk), atma, uygulama ve LRCLIB satırları; koşullarda uygulama, atma. "IP'mi gizle" (`yalnizRelay`) arayüzde yok; metin "şimdilik yok" diyor. `.claude/CLAUDE.md` sınama listesine `test_sinyal.py` ve `test_p2p.py` eklenmesi önerildi (kural dosyası, Güven'e).
 
 ### 2.4 Oda + sıra (2026-12-03, yerelde, commit yok)
 

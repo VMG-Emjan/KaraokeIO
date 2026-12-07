@@ -5,6 +5,28 @@ tags: [karaokeio, gunluk]
 
 Yapılan her anlamlı adımın tarihli kaydı, **en yeni en üstte**. Plan, kararlar
 ve şu anki durum [[KIO Plan]]'da. Proje: [[KaraokeIO]].
+### 2026-12-07 · Emircan (hukuk metinleri P2P'ye göre, canlıda P2P hazırlığı)
+- Emircan (aynen): "1- Metinleri hazırla", "2- Canlı sitede p2p hazırla". Amaç: çok kişili uygulama denemesi canlı sitede. **Gönderim yok** (sarı boşluklar, Bekleyen Kararlar 2.5).
+- **Hukuk metinleri** (metin sürümü altı yerde `2026-12-07`; herkes bandı yeniden görür):
+  - `gizlilik.html` / `.en.html`: tabloya atma (oyuncu kimliği + IP'nin tuzlu özeti, oda kapanınca silinir), uygulamadan eklenen şarkının adı / süresi / sözleri / dosya özeti (oda kapanınca), ses dosyası (sunucuya gelmez, cihazda yalnız bellekte), IP (doğrudan bağlantı: oyuncular ve Cloudflare görür), LRCLIB (etiketler) satırları; IP sınırlarına "bağlantı kimliği kotası". Meşru menfaate atma. §4'e Cloudflare STUN/TURN (aktarım DTLS ile şifreli, Cloudflare içeriği değil IP'yi ve miktarı görür, bizim adımıza işler) ve LRCLIB paragrafları. Yeni §5 "Masaüstü uygulaması ve şarkı paylaşımı" (yerel ayırma, P2P'de IP'nin odadakilere görünmesi, TURN, uygulamadan şarkı yoksa doğrudan bağlantı yok, "IP'yi gizleme seçeneği şimdilik yok", atma); "Hakların" §6 oldu. YouTube metni aynen.
+  - `kosullar.html` / `.en.html`: §1 uygulamadan şarkı ekleme (P2P), §3 hak kuralı uygulamadan eklenen şarkıya da, §5 oda sahibi / biz atabilir, yalnız tek kullanımlık davetle dönüş, §6 uygulama şarkıları sunucuda durmaz.
+  - **Yeni sarı boşluklar (2):** Cloudflare için KVKK m.9 dayanağı; LRCLIB isteği için m.9 gerekir mi. Gizlilikte 12, koşullarda 5 boşluk (iki dilde aynı). Liste Bekleyen Kararlar 2.5'te.
+  - Sınamalardaki sabit sürüm (`kio-aydinlatma`, `kio-mik-bilgi`) 2026-12-07: `test_atma`, `test_ceviri`, `test_dublaj`, `test_oylama`, `test_p2p_oda`, `test_sira` (ilk koşuda `test_p2p_oda` bu yüzden KALDI: bant girişi tuttu).
+- **Canlı P2P hazırlığı:**
+  - `deploy/oyun/gonder.py`: `--turn-gizli` (`~\.kio_turn\anahtar_kimligi`, `belirtec` → `/opt/karaokeio/turn-gizli/`, 700 / 600, içerik okunmaz; yerel dosya eksikse bağlanmadan durur), `--p2p 1|0` (sunucuda `oyun/.env`'deki `KIO_P2P` satırı, öteki satırlar kalır), her gönderimde boş `turn-gizli` (700) açılır. `--kuru` yeni adımları ve TURN dosyalarının yalnız varlığını gösterir.
+  - `deploy/oyun/docker-compose.yml`: `KIO_P2P: "${KIO_P2P:-0}"` (varsayılan kapalı), `KIO_TURN_GIZLI: /turn-gizli`, `../turn-gizli:/turn-gizli:ro`. `docker compose config` ile denendi (0 ve `KIO_P2P=1`).
+  - Atma tuzu `songs/_dublaj/atma_tuz`: kalıcı birimde (`../songs`), ilk açılışta üretilir. Sorun yok.
+  - Yeni `tools/canli_p2p_denetim.py`: oda kurar, tek oyuncu, `p2p.js` 200, `/turn` 200 + `no-store`, TURN adresi var mı (kimlik bilgisi yazmaz).
+  - `deploy/oyun/README.md`: sunucu düzenine `turn-gizli/`, `.env`, `atma_tuz`; "Canlı P2P açılışı" kontrol listesi (önce / gönderim / sonra / kapatma `--p2p 0` / Caddy).
+  - Güvenli bağlam ve başlıklar (koddan): site `https`, sunucu ve `Caddyfile.site` CSP koymuyor, `connect-src` engeli yok, WS `flush_interval -1` ile zaten çalışıyor; WebRTC trafiği Caddy'den geçmez. Electron oda penceresi `https://karaoke.vmnotebook.cloud`'u açıyor, WebRTC izin istemez. **Ortak Caddy'de değişiklik gerekmiyor.**
+- **Sınama:** `test_hukuk` GEÇTİ (sürüm 2026-12-07, boşluk 12 + 5), `test_sunucu_ayar` GEÇTİ (10), `test_p2p_oda` GEÇTİ, `test_sinyal` GEÇTİ, `test_atma` GEÇTİ (`--arayuz` de), `test_saklama` GEÇTİ, `test_ceviri` GEÇTİ. `canli_p2p_denetim.py` yerel sunucuda: bayrak kapalı → çıkış 1 (p2p.js 404); bayrak açık, anahtarsız → çıkış 2 (yalnız STUN); bayrak açık + `~\.kio_turn` → çıkış 0 (gerçek Cloudflare: stun 2, turn 4, turns 2). `gonder.py --kuru --turn-gizli --p2p 1` bu PC'de: TURN anahtarı var.
+- **Commit / push:** bu kayıtla aynı commit (`origin` = VMG-Emjan/KaraokeIO).
+- **Sunucu:** gönderilmedi, SSH yok (sarı boşluklar dolmadı).
+- **Sınanmadı / Kalan:**
+  - Canlıda hiçbir şey denenmedi; `.env` yazma komutu ve `turn-gizli` izinleri yalnız okuyarak denetlendi (sunucuda koşmadı).
+  - Giriş bandı (`giris.html`, `index.html`) P2P / IP cümlesi içermiyor; eklemek `kio-dil.js` (ortak dosya, Güven) çevirisi ister. Öneri: "Uygulamadan şarkı eklenen odada oyuncular birbirinin IP adresini görebilir."
+  - Electron oda penceresi mikrofon izni verdiği için Chromium yerel ağ adreslerini (mDNS yerine) aday olarak verebilir: odadakiler yerel IP'yi de görebilir. Metin "IP adresi" diyor; gerekirse `setWebRTCIPHandlingPolicy` ile kısılır (uygulama kararı).
+  - "IP'mi gizle" (`yalnizRelay`) arayüzde yok; metin bunu söylüyor.
 ### 2026-12-07 · Emircan (depo herkese açık: GPL-3.0, otomatik derleme)
 - Emircan (aynen): "Herkese açalım repoyu"; lisans "GPL-3.0"; "Otomatik derleme olsun kod githubdan çıksın artık tarayıcı yok zaten"; yayın yolu "Yeni temiz depo" (`VMG-Emjan/KaraokeIO`, tek başlangıç commit'i; depoyu Emircan açar); "KaraokeIO adı kalsın, devam et". Kararlar → [[KIO Karar Günlüğü]] "Depo herkese açık".
 - **Sunucu bilgisi koddan çıktı:**

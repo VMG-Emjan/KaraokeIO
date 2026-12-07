@@ -22,9 +22,11 @@ koyar, Güven'in PC'sindeki bir işçi hazırlayıp sonucu sunucuya gönderir
 
 ```
 /opt/karaokeio/
-├── oyun/                 docker-compose.yml, Dockerfile, Dockerfile.isci, app/ (kod)
+├── oyun/                 docker-compose.yml, Dockerfile, Dockerfile.isci, app/ (kod), .env (KIO_P2P; gonder.py --p2p)
+├── turn-gizli/           Cloudflare TURN anahtarı (700 / 600): anahtar_kimligi, belirtec (gonder.py --turn-gizli)
 ├── isci/                 ses işçisinin gizli dosyaları (700 / 600): .kio_isci_token, .kio_proxy, .kio_replicate, .kio_deepseek
-├── songs/_dublaj/        Dublaj'ın verisi: odalar (odalar/<KOD>/), ayrı ses (ses/<video>/), raporlar/, isci_token
+├── songs/_dublaj/        Dublaj'ın verisi: odalar (odalar/<KOD>/), ayrı ses (ses/<video>/), raporlar/, isci_token,
+│                         atma_tuz (odadan atmada IP özetinin tuzu; kalıcı, ilk açılışta üretilir), log/
 │                         (songs/ adı Hep birlikte'den kaldı; oradaki şarkı klasörleri artık okunmaz)
 ├── site/                 prototipler (deploy/onizleme)
 └── docker-compose.yml    prototip sitesi
@@ -86,3 +88,46 @@ Anahtarın içeriği okunmaz, yalnız yolu ssh'a verilir. Okuyan kod: `deploy/su
 - Site şifresiz: linki olan girer, kayıt yükleyebilir.
 - Dublaj odası boş kalınca 5 dk sonra kendini siler. Ayrı ses deposunda (`ses/<video>/`) yalnız açık bir odanın kullandığı videolar kalır; öteki videoların sesi, altyazısı ve çevirileri bakımda silinir (2026-11-09).
 - Erişim günlüğü `songs/_dublaj/log/YYYY-MM-DD.log` (zaman, IP, yöntem, yol, sonuç); `KIO_LOG_GUN` günden (varsayılan 365) eskiler silinir. Raporlar yine IP'siz (2026-11-09).
+
+## Canlı P2P açılışı (kontrol listesi)
+
+P2P şarkı (masaüstü uygulaması; [[KIO Oda ve P2P Tasarımı]]) sunucuda `KIO_P2P=1` ile açılır. **Varsayılan kapalı:**
+`docker-compose.yml` `KIO_P2P: "${KIO_P2P:-0}"`, değer `/opt/karaokeio/oyun/.env`'den gelir (yalnız `1` açar).
+TURN anahtarı `/opt/karaokeio/turn-gizli/`'de, kaba `/turn-gizli` olarak salt okunur bağlı (`KIO_TURN_GIZLI`);
+yoksa yalnız STUN döner (site bozulmaz, zor ağlarda bağlantı kurulmaz).
+
+**Gönderimden önce**
+1. Gizlilik / Koşullar sarı boşlukları dolu (`Verilecek Kararlar/Bekleyen Kararlar.md` 2.5). Dolmadan gönderilmez.
+   Metin sürümü (P2P, Cloudflare, atma, uygulama satırları) 2026-12-07; `python tools/test_hukuk.py` GEÇTİ.
+2. Güven'in açık onayı (commit, push ve gönderim için; `.claude/CLAUDE.md`).
+3. Yerel `main` = `origin/main`, çalışma klasöründe commit'lenmemiş kod yok.
+4. Sınamalar: `test_hukuk`, `test_sunucu_ayar`, `test_p2p_oda`, `test_sinyal`, `test_atma`, `test_saklama` GEÇTİ.
+5. Gönderen PC'de `~\.kio_turn` klasöründe `anahtar_kimligi` ve `belirtec` var (içerik okunmaz). Kuru koşu bağlanmadan adımları gösterir:
+   `python deploy\oyun\gonder.py --kuru --turn-gizli --p2p 1` → "TURN anahtarı ...: var", `KIO_P2P=1`.
+6. Odada kimse oynamıyor (Dublaj odalarını oku, `hello` gönderme).
+
+**Gönderim**
+```powershell
+python deploy\oyun\gonder.py --turn-gizli --p2p 1    # kod + TURN anahtarı + .env'e KIO_P2P=1, oyun yeniden başlar
+```
+`--turn-gizli` yalnız ilk seferde ya da anahtar yenilenince gerekir; `.env` kalıcıdır, sonraki `gonder.py` koşuları
+`--p2p` verilmedikçe ona dokunmaz.
+
+**Sonrası (yayın denetimi)**
+1. `/`, `/dublaj/`, `/dublaj/gizlilik`, `/dublaj/kosullar` → 200; gizlilikte sürüm `2026-12-07`.
+2. `python tools/canli_p2p_denetim.py`: oda kurar, tek oyuncuyla bağlanır; `/dublaj/o/<kod>/p2p.js` 200,
+   `/dublaj/o/<kod>/turn` (oyuncunun `X-Pid` + `X-Anahtar`'ıyla) 200 + `no-store`, adreslerde `turn:` / `turns:` var
+   (çıkış 0). Çıkış 2: P2P açık ama yalnız STUN (anahtar yok ya da Cloudflare hata verdi). Kullanıcı adı ve parola yazdırılmaz.
+3. NoteBookAI etkilenmedi: `https://n8n.vmnotebook.cloud/webhook/x` → 401.
+4. Gerçek deneme: iki ayrı ağdaki iki masaüstü uygulaması aynı odada; biri şarkı ekler, öteki alır ve çalar. Biri
+   mobil veri / kurumsal ağdaysa TURN üzerinden geçtiği görülür.
+5. Sonuç `LogKareoke.md`'ye.
+
+**Kapatma yolu (hızlı):** `python deploy\oyun\gonder.py --p2p 0` (`.env`'e `KIO_P2P=0`, kap yeniden kurulur). Kapalıyken
+`/turn` ve `p2p.js` 404, P2P iletileri yok sayılır, sıradaki P2P şarkılar yüklemede düşer (`Room._load`); YouTube
+oyunu aynı. Sunucuda elle: `.env`'de `KIO_P2P=0`, `docker compose up -d` (yalnız Güven / Emircan isterse; #25).
+TURN anahtarını geri almak: Cloudflare panelinden anahtarı sil (kimlikler en çok 1 saat geçerli).
+
+**Caddy:** ortak Caddy'de değişiklik gerekmez. `Caddyfile.site` CSP koymuyor (sunucu da koymuyor): `connect-src` /
+`wss:` engeli yok; WebSocket zaten çalışıyor (`flush_interval -1`). WebRTC trafiği (STUN/TURN, eşler arası) Caddy'den
+geçmez. İleride CSP eklenirse `connect-src 'self'` (wss dahil) yeter; ICE sunucuları CSP'ye tabi değildir.

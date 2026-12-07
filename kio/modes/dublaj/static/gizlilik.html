@@ -65,7 +65,7 @@ try { if (localStorage.getItem("kio-dil") === "en" && !/[?&]dil=tr\b/.test(locat
 
   <div class="card">
     <h1>Gizlilik ve Aydınlatma</h1>
-    <p class="kucuk">Metin sürümü <span id="surum">2026-11-23</span>. Metin değişince giriş ekranında yeniden gösterilir.</p>
+    <p class="kucuk">Metin sürümü <span id="surum">2026-12-07</span>. Metin değişince giriş ekranında yeniden gösterilir.</p>
     <div class="icindekiler">
       <a class="btn sm" href="#aydinlatma">Aydınlatma metni</a>
       <a class="btn sm" href="#kunye">Künye ve iletişim</a>
@@ -90,10 +90,15 @@ try { if (localStorage.getItem("kio-dil") === "en" && !/[?&]dil=tr\b/.test(locat
         <tr><td>Sohbet mesajları</td><td>Sohbet kutusu</td><td>Oda içi yazışma</td><td>Yalnız sunucu belleğinde, son 60 mesaj; oda kapanınca ya da sunucu yeniden başlayınca gider. Raporlanan mesajın kopyası 30 gün saklanır.</td><td>Odadakiler; raporda yöneticiler</td></tr>
         <tr><td>Özel emoji, yüklediğin altyazı dosyası</td><td>Yükleme</td><td>Tepki, altyazı</td><td>Oda kapanınca silinir. Yüklediğin altyazı yalnız o odada görünür. Raporlanırsa incelenmek üzere kopyası 30 gün saklanır.</td><td>Odadakiler; raporda yöneticiler</td></tr>
         <tr><td>Raporlar: raporlayanın ve raporlananın takma adı ile oyuncu kimliği, oda kodu, zaman ve raporlanan içeriğin kopyası (fotoğraf, mesaj, ses kaydı, emoji, altyazı)</td><td>🚩 rapor düğmeleri</td><td>Uygunsuz içeriği incelemek, gerekirse kaldırmak</td><td>30 gün, sonra kendiliğinden silinir</td><td>Yöneticiler</td></tr>
-        <tr><td>IP adresi (sınırlar)</td><td>Bağlantı</td><td>Kötüye kullanım sınırları (oda kurma, yanlış kod, rapor sıklığı)</td><td>Yalnız sunucu belleğinde; sunucu yeniden başlayınca gider.</td><td>Yalnız sunucu</td></tr>
+        <tr><td>IP adresi (sınırlar)</td><td>Bağlantı</td><td>Kötüye kullanım sınırları (oda kurma, yanlış kod, rapor sıklığı, bağlantı kimliği kotası)</td><td>Yalnız sunucu belleğinde; sunucu yeniden başlayınca gider.</td><td>Yalnız sunucu</td></tr>
+        <tr><td>Odadan çıkarılanın oyuncu kimliği ve IP adresinin tuzlu özeti (düz IP yazılmaz)</td><td>Oda sahibi ya da yönetici seni odadan çıkarınca</td><td>Çıkarılan kişinin odaya yalnız davetle geri girebilmesi</td><td>Oda açık kaldıkça; oda kapanınca silinir</td><td>Yalnız sunucu</td></tr>
+        <tr><td>Uygulamadan eklenen şarkının adı, süresi ve sözleri; ses dosyalarının boyutu ve özeti</td><td>Masaüstü uygulaması (şarkıyı ekleyen)</td><td>Şarkıyı sırada ve çalarken göstermek, doğru dosyanın geldiğini denetlemek</td><td>Oda kapanınca silinir</td><td>Odadakiler</td></tr>
+        <tr><td>Uygulamadan eklenen şarkının ses dosyası</td><td>Ekleyenin bilgisayarı</td><td>Şarkıyı odada birlikte çalmak</td><td>Sunucumuza gelmez. Oyuncuların cihazına doğrudan gider; orada yalnız sayfa açıkken bellekte durur, diske yazılmaz.</td><td>Odadakiler</td></tr>
+        <tr><td>IP adresi (doğrudan bağlantı)</td><td>Bağlantı</td><td>Uygulamadan eklenen şarkıyı oyuncular arasında doğrudan aktarmak (WebRTC)</td><td>Saklamıyoruz; bağlantı kurulurken sunucumuz bağlantı iletilerini yalnız iletir</td><td>Bağlandığın oyuncular; Cloudflare (yurt dışı, aşağıda 4)</td></tr>
         <tr><td>Erişim günlüğü: IP adresi, zaman, açılan sayfa adresi, sonuç</td><td>Her istek</td><td>Yasal yükümlülük (5651 sayılı Kanun, trafik bilgisi), güvenlik</td><td><span class="bos">[hukukçunun belirleyeceği süre; şimdilik 365 gün]</span>, sonra kendiliğinden silinir. Ad, kayıt, mesaj gibi içerik yazılmaz.</td><td>Yöneticiler; yasal istek olursa yetkili merciler</td></tr>
         <tr><td>Tarayıcı depolaması (<code>localStorage</code>)</td><td>Bu cihaz</td><td>Seni aynı cihazda tanımak: oyuncu kimliği, ad, avatar, oda anahtarları, ayarlar</td><td>Sen silene dek</td><td>Yalnız senin cihazın</td></tr>
         <tr><td>YouTube oynatıcısı</td><td>Tarayıcın doğrudan YouTube'a bağlanır</td><td>Videoyu oynatmak</td><td>Google'ın politikasına göre</td><td>Google (yurt dışı)</td></tr>
+        <tr><td>Şarkının etiketleri: sanatçı, ad, süre (masaüstü uygulaması)</td><td>Uygulamaya eklediğin dosya</td><td>Şarkının zamanlı sözlerini bulmak</td><td>Bizde saklanmaz; istek bilgisayarından doğrudan LRCLIB'e gider</td><td>LRCLIB (bağımsız hizmet)</td></tr>
       </tbody>
     </table></div>
     <p class="kucuk">Ses kaydın kimliğini tanımak için işlenmez (biyometrik veri olarak kullanılmaz). Hesap, e-posta ya da ödeme bilgisi istemiyoruz.</p>
@@ -101,15 +106,22 @@ try { if (localStorage.getItem("kio-dil") === "en" && !/[?&]dil=tr\b/.test(locat
     <h3>3. Hukuki sebepler</h3>
     <ul>
       <li>Hizmetin sunulması için gerekli olması (KVKK m.5/2-c).</li>
-      <li>Kötüye kullanımı sınırlamak ve raporları incelemek için meşru menfaat (m.5/2-f).</li>
+      <li>Kötüye kullanımı sınırlamak, raporları incelemek ve odadan çıkarılanın davetsiz geri girmesini önlemek için meşru menfaat (m.5/2-f).</li>
       <li>Erişim günlüğü için kanuni yükümlülük (m.5/2-ç; 5651 sayılı Kanun).</li>
     </ul>
 
     <h3>4. Yurt dışına aktarım</h3>
     <p>Sunucumuz Türkiye dışında: <span class="bos">[OVH, ülke]</span>. Yukarıdaki veriler bu sunucuda işlenir. Dayanak: <span class="bos">[KVKK m.9: standart sözleşme ve Kurul'a bildirim tarihi]</span>.</p>
     <p>Video oynatıcı YouTube'un gelişmiş gizlilik modundan (<code>youtube-nocookie.com</code>) gelir; video oynatılınca tarayıcın Google'a bağlanır. Video küçük resimleri <code>i.ytimg.com</code>'dan gelir. Yazı tipleri kendi sunucumuzdan gelir; Google Fonts kullanılmaz.</p>
+    <p>Uygulamadan eklenen şarkı aktarılırken cihazın, kendi genel IP adresini öğrenmek için Cloudflare'in STUN sunucusuna (<code>stun.cloudflare.com</code>) bağlanır. Oyuncular arasında doğrudan bağlantı kurulamazsa veri Cloudflare'in TURN hizmeti üzerinden aktarılır. Aktarım şifrelidir (WebRTC, DTLS): Cloudflare şarkının içeriğini değil, bağlanan cihazların IP adresini ve aktarılan veri miktarını görür. Sunucumuz Cloudflare'den yalnız kısa ömürlü bir bağlantı kimliği ister; senin hakkında bilgi göndermez. Cloudflare bu aktarımda verini bizim adımıza işler ve yurt dışındadır. Dayanak: <span class="bos">[KVKK m.9: Cloudflare'e aktarımın dayanağı (standart sözleşme ve Kurul'a bildirim tarihi); hukukçu]</span>.</p>
+    <p>Masaüstü uygulaması söz ararken bilgisayarından LRCLIB'e (<code>lrclib.net</code>) bağlanır; giden yalnız sanatçı, şarkı adı, süre ve bağlantının IP adresidir. <span class="bos">[LRCLIB isteği için KVKK m.9 kapsamında ayrıca bir dayanak gerekiyor mu: hukukçu]</span></p>
 
-    <h3>5. Hakların (KVKK m.11)</h3>
+    <h3>5. Masaüstü uygulaması ve şarkı paylaşımı</h3>
+    <p>Masaüstü uygulamasında vokal ayırma senin bilgisayarında yapılır; ses dosyaların bize ya da başka bir yere yüklenmez. Sözleri bulmak için uygulama LRCLIB'e yalnız şarkının etiketlerini (sanatçı, ad, süre) gönderir.</p>
+    <p>Uygulamadan odaya şarkı eklendiğinde şarkının ses dosyası sunucumuza yüklenmez: oyuncuların cihazları arasında doğrudan (WebRTC, eşler arası) aktarılır. Bunun için cihazlar birbirine doğrudan bağlanır; bu sırada <b>odadaki oyuncular birbirinin IP adresini görebilir</b>. Doğrudan bağlantı kurulamazsa veri Cloudflare'in TURN hizmeti üzerinden aktarılır (yukarıda 4). Odaya kimse uygulamadan şarkı eklemezse doğrudan bağlantı kurulmaz; YouTube videolarıyla oyun eskisi gibi çalışır. IP adresini odadakilerden gizleyen bir seçenek şimdilik yok.</p>
+    <p>Oda sahibi ya da yönetici bir oyuncuyu odadan çıkarabilir. Çıkarılanın oyuncu kimliği ve IP adresinin tuzlu özeti (sunucunun gizli değeriyle; düz IP değil) oda açık kaldıkça tutulur, oda kapanınca silinir. Çıkarılan kişi o odaya yalnız tek kullanımlık davetle geri girebilir.</p>
+
+    <h3>6. Hakların (KVKK m.11)</h3>
     <p>Verinin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltme, silme, aktarıldığı yerleri öğrenme ve itiraz haklarına sahipsin. Başvuru: <span class="bos">[e-posta]</span>. En geç 30 gün içinde yanıtlarız (m.13). Kişisel Verileri Koruma Kurulu'na şikayet hakkın saklıdır.</p>
     <p class="kucuk">Verilerin çoğu oda kapanınca kendiliğinden silindiği için başvurunda oda kodunu ve tarihi yazman işimizi kolaylaştırır.</p>
   </section>

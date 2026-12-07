@@ -242,7 +242,7 @@ function ciz() {
   $("foto-not").hidden = !me.foto;
 }
 /* Hukuki Uyum K3: aydınlatma bandı. Metin değişince sürüm artar (gizlilik.html'deki sürümle aynı tutulur). */
-const AYDIN_SURUM = "2026-11-23";
+const AYDIN_SURUM = "2026-12-07";
 const aydinOk = () => ls.get("kio-aydinlatma") === AYDIN_SURUM;
 const aydinCiz = () => $("aydin").classList.toggle("tamam", aydinOk());
 $("aydin-ok").onclick = () => { ls.set("kio-aydinlatma", AYDIN_SURUM); $("aydin").classList.remove("isaret"); aydinCiz(); };

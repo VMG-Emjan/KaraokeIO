@@ -46,7 +46,7 @@ SURE = 40                 # sn: sahte şarkı
 HAZIR_SURE = 4            # sn: KIO_HAZIR_SURE (gerçekte 20)
 ESIK = 30                 # ms: D2 "dokunma" eşiği; cihazlar arası fark bunun içinde olmalı
 INIT = """try { localStorage.setItem('kio-dub-pid', '%s'); localStorage.setItem('kio-dub-name', '%s'); localStorage.setItem('kio-dub-av', '1');
-  sessionStorage.setItem('kio-dub-giris', '1'); localStorage.setItem('kio-aydinlatma', '2026-11-23'); localStorage.setItem('kio-mik-bilgi', '2026-11-23'); } catch (e) {}"""
+  sessionStorage.setItem('kio-dub-giris', '1'); localStorage.setItem('kio-aydinlatma', '2026-12-07'); localStorage.setItem('kio-mik-bilgi', '2026-12-07'); } catch (e) {}"""
 
 
 def ffmpeg(cikis: Path, *args: str) -> bytes:

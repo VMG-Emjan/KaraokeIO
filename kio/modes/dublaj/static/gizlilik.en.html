@@ -58,7 +58,7 @@ a { color: var(--ink); font-weight: 700; }
 
   <div class="card">
     <h1>Privacy Notice</h1>
-    <p class="kucuk">Text version <span id="surum">2026-11-23</span>. When the text changes, it is shown again on the entry screen.</p>
+    <p class="kucuk">Text version <span id="surum">2026-12-07</span>. When the text changes, it is shown again on the entry screen.</p>
     <p class="ceviri">This is an English translation provided for convenience. The binding text is the <a href="gizlilik?dil=tr" lang="tr">Turkish version</a>; if the two differ, the Turkish text applies.</p>
     <div class="icindekiler">
       <a class="btn sm" href="#aydinlatma">Privacy notice</a>
@@ -84,10 +84,15 @@ a { color: var(--ink); font-weight: 700; }
         <tr><td>Chat messages</td><td>Chat box</td><td>Conversation in the room</td><td>Only in the server's memory, the last 60 messages; they are gone when the room closes or the server restarts. A copy of a reported message is kept for 30 days.</td><td>People in the room; administrators if reported</td></tr>
         <tr><td>Custom emoji, subtitle file you upload</td><td>Upload</td><td>Reactions, subtitles</td><td>Deleted when the room closes. A subtitle file you upload is shown only in that room. If it is reported, a copy is kept for 30 days for review.</td><td>People in the room; administrators if reported</td></tr>
         <tr><td>Reports: nickname and player ID of the reporter and of the reported player, room code, time, and a copy of the reported content (photo, message, voice recording, emoji, subtitles)</td><td>🚩 report buttons</td><td>To review inappropriate content and remove it if necessary</td><td>30 days, then deleted automatically</td><td>Administrators</td></tr>
-        <tr><td>IP address (limits)</td><td>Connection</td><td>Abuse limits (creating rooms, wrong codes, report frequency)</td><td>Only in the server's memory; gone when the server restarts.</td><td>The server only</td></tr>
+        <tr><td>IP address (limits)</td><td>Connection</td><td>Abuse limits (creating rooms, wrong codes, report frequency, connection credential quota)</td><td>Only in the server's memory; gone when the server restarts.</td><td>The server only</td></tr>
+        <tr><td>Player ID and a salted hash of the IP address of a player removed from a room (the plain IP is not written)</td><td>When the room owner or an administrator removes you from the room</td><td>So that the removed person can re-enter the room only with an invitation</td><td>As long as the room stays open; deleted when the room closes</td><td>The server only</td></tr>
+        <tr><td>Title, duration and lyrics of a song added from the app; size and hash of its audio files</td><td>Desktop app (the person who adds the song)</td><td>To show the song in the queue and while it plays, and to check that the right file arrived</td><td>Deleted when the room closes</td><td>People in the room</td></tr>
+        <tr><td>Audio file of a song added from the app</td><td>The computer of the person who adds it</td><td>To play the song together in the room</td><td>It does not reach our server. It goes directly to the players' devices; there it stays only in memory while the page is open and is not written to disk.</td><td>People in the room</td></tr>
+        <tr><td>IP address (direct connection)</td><td>Connection</td><td>To transfer a song added from the app directly between players (WebRTC)</td><td>We do not store it; while the connection is set up, our server only relays the connection messages</td><td>The players you connect to; Cloudflare (outside Türkiye, see 4 below)</td></tr>
         <tr><td>Access log: IP address, time, address of the page opened, result</td><td>Every request</td><td>Legal obligation (Turkish Law No. 5651, traffic data), security</td><td><span class="bos">[period to be set by the lawyer; 365 days for now]</span>, then deleted automatically. Content such as names, recordings or messages is not written to the log.</td><td>Administrators; competent authorities upon a lawful request</td></tr>
         <tr><td>Browser storage (<code>localStorage</code>)</td><td>This device</td><td>To recognise you on the same device: player ID, name, avatar, room keys, settings</td><td>Until you delete it</td><td>Your device only</td></tr>
         <tr><td>YouTube player</td><td>Your browser connects directly to YouTube</td><td>To play the video</td><td>According to Google's policy</td><td>Google (outside Türkiye)</td></tr>
+        <tr><td>Song tags: artist, title, duration (desktop app)</td><td>The file you add to the app</td><td>To find the song's synced lyrics</td><td>Not stored by us; the request goes directly from your computer to LRCLIB</td><td>LRCLIB (independent service)</td></tr>
       </tbody>
     </table></div>
     <p class="kucuk">Your voice recording is not processed to identify you (it is not used as biometric data). We do not ask for an account, an e-mail address or payment details.</p>
@@ -95,15 +100,22 @@ a { color: var(--ink); font-weight: 700; }
     <h3>3. Legal grounds</h3>
     <ul>
       <li>Processing is necessary to provide the service (KVKK art. 5/2-c).</li>
-      <li>Legitimate interest in limiting abuse and reviewing reports (art. 5/2-f).</li>
+      <li>Legitimate interest in limiting abuse, reviewing reports and preventing a removed player from re-entering a room without an invitation (art. 5/2-f).</li>
       <li>Legal obligation for the access log (art. 5/2-ç; Law No. 5651).</li>
     </ul>
 
     <h3>4. Transfer abroad</h3>
     <p>Our server is located outside Türkiye: <span class="bos">[OVH, country]</span>. The data above is processed on this server. Basis: <span class="bos">[KVKK art. 9: standard contract and the date of notification to the Board]</span>.</p>
     <p>The video player comes from YouTube's privacy-enhanced mode (<code>youtube-nocookie.com</code>); when a video is played, your browser connects to Google. Video thumbnails come from <code>i.ytimg.com</code>. Fonts are served from our own server; Google Fonts is not used.</p>
+    <p>While a song added from the app is being transferred, your device connects to Cloudflare's STUN server (<code>stun.cloudflare.com</code>) to learn its own public IP address. If a direct connection between players cannot be established, the data is relayed through Cloudflare's TURN service. The transfer is encrypted (WebRTC, DTLS): Cloudflare does not see the content of the song, only the IP addresses of the connecting devices and the amount of data transferred. Our server only asks Cloudflare for a short-lived connection credential; it does not send any information about you. In this transfer Cloudflare processes your data on our behalf and is located outside Türkiye. Basis: <span class="bos">[KVKK art. 9: basis for the transfer to Cloudflare (standard contract and the date of notification to the Board); lawyer]</span>.</p>
+    <p>When the desktop app looks up lyrics, it connects from your computer to LRCLIB (<code>lrclib.net</code>); only the artist, the song title, the duration and the IP address of the connection are sent. <span class="bos">[whether the LRCLIB request needs a separate basis under KVKK art. 9: lawyer]</span></p>
 
-    <h3>5. Your rights (KVKK art. 11)</h3>
+    <h3>5. Desktop app and song sharing</h3>
+    <p>In the desktop app, vocal separation runs on your own computer; your audio files are not uploaded to us or anywhere else. To find lyrics, the app sends LRCLIB only the song's tags (artist, title, duration).</p>
+    <p>When a song is added to a room from the app, its audio file is not uploaded to our server: it is transferred directly between the players' devices (WebRTC, peer-to-peer). For this, the devices connect to each other directly; in doing so, <b>the players in the room can see each other's IP address</b>. If a direct connection cannot be established, the data is relayed through Cloudflare's TURN service (see 4 above). If nobody adds a song from the app, no direct connection is made; the game with YouTube videos works as before. There is currently no option to hide your IP address from the other players in the room.</p>
+    <p>The room owner or an administrator can remove a player from a room. The removed player's ID and a salted hash of their IP address (made with a secret value of the server; not the plain IP) are kept as long as the room stays open and are deleted when the room closes. The removed person can re-enter that room only with a single-use invitation.</p>
+
+    <h3>6. Your rights (KVKK art. 11)</h3>
     <p>You have the right to learn whether your data is processed, to request information, correction and deletion, to learn where it has been transferred, and to object. Requests: <span class="bos">[e-mail]</span>. We reply within 30 days at the latest (art. 13). Your right to complain to the Turkish Personal Data Protection Board is reserved.</p>
     <p class="kucuk">Because most data is deleted automatically when the room closes, including the room code and the date in your request makes it easier for us.</p>
   </section>

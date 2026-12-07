@@ -84,7 +84,7 @@ def _akis(base, kod, oda, ddir, ac, kapa) -> None:
         for ad, pid in (("Ali", ALI), ("Ayşe", AYSE)):
             ctx = b.new_context(viewport={"width": 1400, "height": 900})
             ctx.add_init_script(f"""try {{ localStorage.setItem('kio-dub-pid', '{pid}'); localStorage.setItem('kio-dub-name', '{ad}');
-              localStorage.setItem('kio-dub-av', '1'); sessionStorage.setItem('kio-dub-giris', '1'); localStorage.setItem('kio-aydinlatma', '2026-11-23'); localStorage.setItem('kio-mik-bilgi', '2026-11-23'); }} catch (e) {{}}""")
+              localStorage.setItem('kio-dub-av', '1'); sessionStorage.setItem('kio-dub-giris', '1'); localStorage.setItem('kio-aydinlatma', '2026-12-07'); localStorage.setItem('kio-mik-bilgi', '2026-12-07'); }} catch (e) {{}}""")
             pg = ctx.new_page()
             pg.on("pageerror", lambda e, a=ad: hatalar.append(f"{a}: {e}"))
             pg.goto(url)
