@@ -136,6 +136,7 @@ Oda sayfasına henüz bağlanmadı (2.4). `window.KIOP2P`:
 **Sınanmadı:** gerçek Cloudflare hesabıyla kimlik ve iptal (hesap yok); TURN üzerinden ve zorunlu `relay` ile gerçek bağlantı (2.2'nin "bitti" ölçütünün bu kısmı açık); farklı ağlar, NAT, mobil veri; Firefox, Safari, telefon; Electron penceresi; 8 oyuncu.
 
 **Açık / not:** TURN ve P2P siteye açılmadan önce aydınlatma güncellenir (#34: P2P'de IP'nin odadakilere görünmesi, Cloudflare satırı). **Yapıldı (2026-12-07, metin sürümü 2026-12-07):** gizlilikte P2P, Cloudflare STUN/TURN (m.9 dayanağı sarı boşluk), atma, uygulama ve LRCLIB satırları; koşullarda uygulama, atma. "IP'mi gizle" (`yalnizRelay`) arayüzde yok; metin "şimdilik yok" diyor. `.claude/CLAUDE.md` sınama listesine `test_sinyal.py` ve `test_p2p.py` eklenmesi önerildi (kural dosyası, Güven'e).
+**"IP'mi gizle" arayüzde (2026-12-07, Güven'in kararı, yerelde, commit yok):** çark → Bu cihaz, yalnız P2P açıkken; varsayılan Kapalı (`all`), Açık → `relay`, oyun sırasında değişince kurulu bağlantılar baştan; aktarıcı yoksa doğrudan bağlantıya düşülmez, uyarı. Sınama `tools/test_ip_gizle.py`. Gizlilikteki "şimdilik yok" cümlesinin yenisi onay bekliyor.
 
 ### 2.4 Oda + sıra (2026-12-03, yerelde, commit yok)
 
@@ -175,7 +176,7 @@ Emircan'ın aynı isteğiyle ("mobil sonraki aşamada olsun diğerlerini uygula"
 **Bilinen sorunlar / sonraki adımlara kalan:**
 - Ekleyen sayfayı yenilerse parçaları gider; sunamaz (yeniden sunma köprüyle, alternatif kaynak 2.6). Ekleyen açılış sırasında çıkarsa şarkı süre dolunca sessiz açılır ("ekleyen bağlı değil").
 - Sözler henüz P2P gitmiyor (`soz` yalnız var / yok bilgisi); kapak sözleri oda altyazısından (`.srt` / `.vtt` yükleme, sunucuda yalnız metin).
-- Final mp3, "Birlikte dinle" ve "Dublajı indir" P2P şarkıda yok (plan §3.7: tarayıcıda / uygulamada kurulacak).
+- ~~Final mp3, "Birlikte dinle" ve "Dublajı indir" P2P şarkıda yok~~ → **yapıldı (2026-12-07, aşağıda "P2P final")**.
 - YouTube'un `iframe_api` betiği sayfa açılışında yine istenir (bayrak açıkken de; oynatıcı kurulmaz). YouTube'suz sürümde kalkacak.
 - Manifest sınırı görevdeki gibi parça başına 20 MB; D4'teki şarkı başına 10 MB bütçesiyle çelişiyor. Sayfa, sunucunun kabul ettiğini reddetmesin diye `p2p.js`'e `enCok = 2 × 20 MB` veriyor. Hangisi esas, karar ister. **Karar (2026-12-07, Emircan: "uygun gördüğün gibi"):** 20 MB ve 10 dk esas, aynen kaldı.
 - `hazirlik` iletisi her geçişte durum yayınlar; oyuncu başına hız sınırı yok (öteki oda iletileri gibi).
@@ -272,3 +273,29 @@ Emircan (aynen): "Kicklenen kişi invite ile girebilsin sadece". Tasarım onayı
 **Sınama:** yeni `tools/test_atma.py` (ağ gerekmez; `--arayuz` Playwright). Sonuç [[KIO Test ve Doğrulama]].
 
 **Bilinen sınır:** yeni kimlik + yeni IP (ör. mobil veriye geçip anahtarı silen) yine girer; IP özeti yalnız atılanın o odadaki son bağlantısının. Gizlilik metnine "atılanın IP özeti oda ömrü boyunca" satırı eklenecek (hukuk metni; sarı boşluk eklenmedi, #34).
+
+### P2P final: Dublajı indir (mp3) ve Birlikte dinle (2026-12-07, yerelde, commit yok)
+
+**Karar (Güven, aynen):** "WAV olarak değil, MP3 olarak indirirsin. Sonuçta host olan kişi aslında torrent mantığında asıl kişi oluyor, yayını yapan ve sunucu sahibi oluyor. Yani o işlesin, o göndersin. Birlikte dinle kısmında da zaten otomatikman aynı engele takıldığımız için önceki cevabım bunda çözüyor olması lazım. Çünkü indirebilmek için öncelikle bir dosyanın hazırlanmış olması lazım." → final'i **oda sahibinin tarayıcısı** üretir, **P2P ile** odaya gönderir; **sunucuya yüklenmez**.
+
+| Parça | Dosya | Ne yapar |
+|---|---|---|
+| İstek | `server.py` `final_p2p_iste` | P2P şarkıda `{t:"final"}` → hazırlayan (`final_uretici`) seçilir: oda sahibi çevrimiçiyse o, değilse odada **en uzun süredir bağlı** oyuncu (`bagli_at`, her girişte yenilenir). Durumda `final_istek`: n, kim, `uretici`, kayıtların adresi / zamanı + `final_durum`. Hazırlayan odadan çıkarsa istek hemen düşer; 240 sn'de gelmezse de düşer |
+| Üretim | `static/final-p2p.js` (`KIOFinal.uret`) | `final.py`'nin kurallarının birebir JS karşılığı (müzik, vokal, bölümde vokal kapama, 20 ms kenar, tepe 0,97, mono kaydın ffmpeg gibi 1/√2 açılması); lamejs ile 44,1 kHz stereo mp3, 192 kb/sn |
+| Kodlayıcı | `static/lame.min.js` (lamejs 1.2.1, LGPL-3.0, değiştirilmemiş, `lame-LICENSE.txt`) | Yalnız P2P bayrağı açıkken sunulur (`p2p.js` ile aynı yol). `THIRD_PARTY_NOTICES.md`'de |
+| Kayıt | `server.py` `final_p2p_kaydet` | Yalnız hazırlayan oyuncudan ve istenen `n` için; manifest (id `final:<video>:<n>`, tek parça "final", boyut ≤ 20 MB, SHA-256) ve süre doğrulanır; `finaller`'e `p2p: true`, `url: "p2p:<n>"`, `kaynak`, `man`, `bolumler` ile girer. Sunucuda mp3 dosyası yok |
+| Dağıtım | `static/p2p.js` | Manifest parça kümesi genelleşti: `{muzik, vokal}` (şarkı) ya da `{final}` (en çok 20 MB). Alan kişi dosyayı kendi de sunar (oda sahibi çıkarsa kaynak olur) |
+| İndirme | `index.html` `p2pFinalIndir` | İsteyen kişiye P2P ile gelir, tarayıcı indirmesi başlar; oda sahibi kendi basınca yerelden |
+| Birlikte dinle | `index.html` `dinleAc`, `dinle.html` (gömülü kip) | İndirme panelinde 🎧 düğmesi (final yoksa önce hazırlatır). `dinle/` sayfası odanın üstünde iframe: odanın WS'ini kullanır (ikinci bağlantı yok), mp3 `p2p:<n>` adresiyle odanın belleğinden gelir. Her zaman en son final açılır |
+| Gizlilik | | mp3 yalnız oyuncu cihazlarında bellekte durur, sunucuya gelmez, diske yazılmaz (indiren kişinin kendi indirmesi hariç): `gizlilik.html`'deki şarkı satırıyla uyumlu, metin değişmedi |
+
+**Sınama:** `python tools/test_p2p_final.py [--goster] [--png klasör] [--dbg]` (3 gerçek oda sayfası, ~25–55 sn): sahibi olmayan indirir (SHA-256 manifestle aynı, sunucuda mp3 yok); ses `final.py` çıktısıyla bant bant ≤ 1 dB (440 / 300 / 660 Hz, bölümde vokal kapalı); oda sahibi kendi basınca iner; final yokken Birlikte dinle önce hazırlatır; iki oyuncu aynı finalde ortak oynatır (mp3 P2P'den); sahte `final_p2p` yok sayılır; oda sahibi çıkınca istek reddedilir.
+
+**Sınanmadı / sınırlar:**
+- Gerçek ses çıkışı (hoparlör) ve cihazlar arası senkron ölçülmedi (yalnız çözümlenen mp3 ve oynatıcı saati).
+- Oda sahibi odada yokken mp3'ü odada en uzun süredir bağlı olan oyuncu hazırlar (Güven'in kararı, 2026-12-07); `test_p2p_final.py` adım 6 bunu sınar.
+- Oda sahibi mp3'ü üretirken sekmeyi kapatırsa istek 240 sn'de düşer. Üretim ana iş parçacığında parça parça (sayfa donmaz); 10 dk'lık şarkıda yaklaşık 30 sn sürebilir, telefonda ölçülmedi (bellek ~250 MB).
+- Alınan mp3 yalnız sayfa açıkken bellekte; sayfa yenilenirse yeniden istenir (kaynak: o an çevrimiçi olan ve dosyayı tutan oyuncu).
+- **İngilizcede dinle sayfası takılıyordu (eskiden var; düzeltildi, 2026-12-07):** `kio.js` çeviri gözlemcisi boş (`""`) `aria-label` / `title` / `placeholder` değerini çevrilmiş sayıp aynı değeri geri yazıyor, yazma yeni gözlem kaydı doğuruyor, sonsuz döngü; `kio-dinle.js` "Katıl"dan sonra `.dn-nokta`'ya `aria-label=""` yazdığı için dinle sayfası İngilizce arayüzde çöküyordu. Düzeltme gözlemcide: `v && cevir(v)` yerine `v ? cevir(v) : null` (`kio.js`, `izle`). `dugum` içindeki aynı kalıp (satır 208) değişmedi; yalnız ekleme anında bir kez boş değeri geri yazar, gözlemci bunu artık çevirmediği için döngü kalmaz. `test_p2p_final.py --en` örtü, Katıl ve ortak oynatmayı İngilizce arayüzde sınar.
+- Yeni metinlerin İngilizcesi `kio/party/static/kio-dil.js` sözlüğüne eklendi (dosyanın kendi kuralı: "yeni Türkçe metin eklenince buraya da eklenir"); yalnız satır ekleme, mevcut satır değişmedi.
+

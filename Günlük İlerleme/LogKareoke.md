@@ -5,6 +5,19 @@ tags: [karaokeio, gunluk]
 
 Yapılan her anlamlı adımın tarihli kaydı, **en yeni en üstte**. Plan, kararlar
 ve şu anki durum [[KIO Plan]]'da. Proje: [[KaraokeIO]].
+### 2026-12-07 · Güven ("IP'mi gizle" düğmesi)
+- Güven'in kararı (exe + P2P analizinin 3. sorusu): IP gizleme ayarlarda isteğe bağlı bir düğme; varsayılan doğrudan bağlantı, açanın bağlantısı aktarıcıdan (TURN) geçer. Aynı gün: sesli sohbet ilk sürümden sonra; şarkı dağıtımı bugünkü model (ekleyen gönderir, alternatif kaynak), oda sunucusu kalır; imzasız exe yalnız tanıdıklarla "deneme sürümü".
+- **Yapılan:** çark → "Bu cihaz" → "🛡️ IP'mi gizle" (yalnız P2P açıkken; seçim bu cihazda, `localStorage` `kio-dub-ipgizle`). Açıkken P2P ağı `iceTransportPolicy: "relay"` (`p2p.js`'in var olan `yalnizRelay`'i); oyun sırasında değişirse kurulu bağlantılar baştan kurulur. Aktarıcı alınamazsa doğrudan bağlantıya düşülmez, uyarı çıkar. İngilizcesi `kio-dil.js`'te. `index.html`'e ve `kio-dil.js`'e yalnız satır eklendi.
+- **Sınama:** yeni `tools/test_ip_gizle.py` GEÇTİ (iki gerçek sayfa: Açık'ta Ali'den relay dışı aday çıkmıyor, TURN yokken bağlantı kurulmuyor; Kapalı'da yeniden doğrudan bağlanıyor; yenileyince ayar kalıyor; İngilizce). Gerçek TURN üzerinden aktarım yerelde sınanmadı (TURN sunucusu yok).
+- **Bekliyor:** gizlilik metnindeki "IP adresini odadakilerden gizleyen bir seçenek şimdilik yok." cümlesi artık yanlış; yeni metin Güven'in onayında. Commit / push / gönderim yok.
+### 2026-12-07 · Güven (P2P şarkıda "Dublajı indir (mp3)" ve "Birlikte dinle")
+- Güven (aynen): "WAV olarak değil, MP3 olarak indirirsin. Sonuçta host olan kişi aslında torrent mantığında asıl kişi oluyor ... o işlesin, o göndersin." İkisi de P2P şarkıda pasifti (şarkının sesi sunucuda yok).
+- **Yapılan:** final'i oda sahibinin tarayıcısı üretir (`static/final-p2p.js`, `final.py` kurallarının JS karşılığı; lamejs 1.2.1 LGPL-3.0 `static/lame.min.js`), P2P ile isteyene gider (`p2p.js` parça kümesi genelleşti: `{final}`), sunucu yalnız isteği ve "hazır" kaydını tutar (`server.py` `final_p2p_iste` / `final_p2p_kaydet`). İndirme panelinde 🎧 Birlikte dinle (final yoksa önce hazırlatır); `dinle.html` gömülü kip (odanın üstünde iframe, odanın WS'i, mp3 odanın belleğinden). Ayrıntı: [[KIO Oda ve P2P Tasarımı]] "P2P final".
+- **Sınama:** yeni `tools/test_p2p_final.py` GEÇTİ (üç gerçek sayfa; ses `final.py` ile ≤ 1 dB). Gerçek hoparlör / cihazlar arası senkron ölçülmedi.
+- **Dikkat:** oda sahibi odada yokken final üretilemez (karar gereği). Hukuk metni değişmedi. Commit / push / gönderim yok.
+- **Güven'in iki onayı (2026-12-07):** (1) `kio.js` gözlemcisindeki boş `aria-label` döngüsü düzeltildi (`v ? cevir(v) : null`, gözlemci yolu); dinle sayfası İngilizce arayüzde artık Katıl'dan sonra takılmıyor. (2) Oda sahibi odada yokken mp3'ü odada en uzun süredir bağlı olan oyuncu hazırlar (`server.py` `final_uretici`, `bagli_at`); hazırlayan çıkarsa istek hemen düşer. Yeni metinlerin İngilizcesi `kio-dil.js` sözlüğüne eklendi.
+- **Sınama:** `test_p2p`, `test_p2p_kaynak`, `test_p2p_oda`, `test_sinyal`, `test_dinleme --ws` / `--sayfa`, `test_oylama --ws`, `test_sira --ws`, `test_atma`, `test_hukuk`, `test_saklama`, `test_ceviri`, `test_sunucu_ayar`, `test_dublaj` GEÇTİ (`test_dublaj` ilk koşuda bilinen YouTube gömme zaman aşımına düştü, yeniden koşulunca geçti).
+
 ### 2026-12-07 · Emircan (hukuk metinleri P2P'ye göre, canlıda P2P hazırlığı)
 - Emircan (aynen): "1- Metinleri hazırla", "2- Canlı sitede p2p hazırla". Amaç: çok kişili uygulama denemesi canlı sitede. **Gönderim yok** (sarı boşluklar, Bekleyen Kararlar 2.5).
 - **Hukuk metinleri** (metin sürümü altı yerde `2026-12-07`; herkes bandı yeniden görür):

@@ -80,6 +80,12 @@ window.KIO_EN = (() => {
     "Hepsini indir": "Download all", "İndir": "Download", "Bu bölümü videoyla dinle": "Listen to this part with the video", "Bu bölümün kaydı (mp3)": "This part's take (mp3)",
     "Henüz seslendirilmiş bölüm yok.": "No dubbed parts yet.", "⬇ Dublajı indir (mp3)": "⬇ Download the dub (mp3)", "Hazırlanıyor…": "Preparing…",
     "Dublajın mp3'ü için videonun ayrı sesi gerekiyor.": "The dub's mp3 needs the video's separate audio.",
+    // P2P şarkının finali: oda sahibinin tarayıcısı üretir, P2P ile gelir (index.html "P2P şarkının dublaj mp3'ü")
+    "🎧 Birlikte dinle": "🎧 Listen together", "✕ Kapat": "✕ Close",
+    "Bu şarkının mp3'ünü oda sahibinin bilgisayarı hazırlar (o odada değilse odada en uzun süredir bulunanın) ve sana doğrudan gönderir (sunucuya yüklenmez).": "The room owner's computer makes this song's mp3 (or, if the owner isn't in the room, the computer of whoever has been in the room longest) and sends it to you directly (it isn't uploaded to the server).",
+    "Odadakilerle finali aynı anda dinle ve Hype bas": "Listen to the final at the same time as the room and press Hype",
+    "Önce finalin dosyası hazırlanır, sonra birlikte dinleme açılır": "The final's file is made first, then listening together opens",
+    "Önce bir final gerekiyor": "A final is needed first", "Final hazırlanamadı (ayrıntı sohbette)": "The final couldn't be made (details in the chat)",
     // ---- ayarlar (çark) ----
     "Bu cihaz": "This device", "Oda (herkes için)": "Room (for everyone)", "İzinler (oda, herkes için)": "Permissions (room, for everyone)",
     "🎤 Orijinal vokal": "🎤 Original vocals", "💬 Altyazı": "💬 Subtitles", "📜 Şarkı sözleri paneli": "📜 Lyrics panel",
@@ -100,6 +106,15 @@ window.KIO_EN = (() => {
     "Hayır: başkasının bölümünde o iş yapılamaz, herkes kendi şeridinde serbest. Kişiye taşıma Hayır: hiçbir bölüm başka şeride geçmez. Oluşturma: çizme, yapıştırma, bölme. Silme: bölüm ve kayıt. Ctrl+Z / Ctrl+Y her zaman çalışır.":
       "No: that can't be done on someone else's part; everyone is free on their own lane. Move to another person No: no part moves to another lane. Creating: drawing, pasting, splitting. Deleting: parts and takes. Ctrl+Z / Ctrl+Y always work.",
     "🎵 Müzik": "🎵 Music",
+    // "IP'mi gizle" (çark → Bu cihaz; P2P açıkken, index.html ipGizle)
+    "🛡️ IP'mi gizle": "🛡️ Hide my IP", "IP'mi gizle": "Hide my IP",
+    "Açık: şarkı aktarımında bağlantın Cloudflare'in aktarıcısından (TURN) geçer; odadakiler IP adresini görmez. Aktarım biraz yavaşlayabilir.":
+      "On: when songs are transferred, your connection goes through Cloudflare's relay (TURN); people in the room don't see your IP address. Transfers may be a bit slower.",
+    "Kapalı: oyuncularla doğrudan bağlanırsın; odadakiler IP adresini görebilir.": "Off: you connect to the players directly; people in the room can see your IP address.",
+    "Açık: şarkı aktarımında bağlantın Cloudflare'in aktarıcısından (TURN) geçer; odadakiler IP adresini görmez. Aktarım biraz yavaşlayabilir. Kapalı: oyuncularla doğrudan bağlanırsın; odadakiler IP adresini görebilir.":
+      "On: when songs are transferred, your connection goes through Cloudflare's relay (TURN); people in the room don't see your IP address. Transfers may be a bit slower. Off: you connect to the players directly; people in the room can see your IP address.",
+    "IP gizleme açık ama aktarıcıya ulaşılamadı: şarkı alıp veremezsin. Kapatırsan doğrudan bağlanırsın.":
+      "Hide my IP is on but the relay can't be reached: you can't receive or send songs. If you turn it off, you connect directly.",
     // ---- "?" açıklamaları (2026-10-29), podyum ----
     "Gürültü engelleme": "Noise suppression", "Başkalarının kayıtlarını duy": "Hear others' takes", "Altyazı dosyası": "Subtitle file", "İzinler": "Permissions",
     "Bu sürgüler genel düzeydir: her aşamada, herkeste ve mp3'te geçerli. Herkesin kendi ayarı (🎤 🎵, oyuncu sesi, kaydın sesi) bununla çarpılır; genel %0 ise kimse duymaz.":
@@ -351,7 +366,15 @@ window.KIO_EN = (() => {
     [/^(.+) yeni video açtı\.$/, "$1 opened a new video."],
     [/^Ses işçisi bağlandı: (.+)\.$/, "Audio worker connected: $1."], [/^Sesi artık (.+) hazırlıyor\.$/, "$1 is now preparing the audio."],
     [/^Dublajın mp3'ü hazır \(#(\d+), (.+), (.+)\)\.$/, "The dub's mp3 is ready (#$1, $2, $3)."],
-    [/^(.+) dublajın mp3'ünü hazırlıyor…$/, "$1 is preparing the dub's mp3…"], [/^Final oluşturulamadı: (.*)$/, "Couldn't create the final: $1"],
+    [/^(.+) dublajın mp3'ünü hazırlıyor…$/, "$1 is preparing the dub's mp3…"],
+    [/^(.+) dublajın mp3'ünü istedi; oda sahibi (.+) hazırlıyor…$/, "$1 asked for the dub's mp3; the room owner, $2, is making it…"],
+    [/^(.+) dublajın mp3'ünü istedi; oda sahibi odada değil, (.+) hazırlıyor…$/, "$1 asked for the dub's mp3; the room owner isn't here, so $2 is making it…"],
+    [/^Hazırlanıyor… %(\d+)$/, "Preparing… $1%"],
+    [/^Final alınamadı: (.*)$/, (a) => `Couldn't get the final: ${({ "dosyayı tutan oyuncu odada değil": "the player who has the file isn't in the room", "P2P bağlantısı kurulmadı": "no peer connection" })[a] || a}`], [/^Final oluşturulamadı: hazırlayan oyuncu zamanında hazırlayamadı\.$/, "Couldn't create the final: the player making it ran out of time."],
+    [/^Final oluşturulamadı: hazırlayan oyuncu odadan çıktı\.$/, "Couldn't create the final: the player making it left the room."],
+    [/^Final oluşturulamadı: odada kimse yok\.$/, "Couldn't create the final: nobody is in the room."],
+    [/^Final oluşturulamadı: dosya bilgisi geçersiz\.$/, "Couldn't create the final: the file's details are invalid."],
+    [/^Final oluşturulamadı: (.*)$/, "Couldn't create the final: $1"],
     [/^(.+) altyazı dosyası yükledi \((\d+) satır\)\.$/, "$1 uploaded a subtitle file ($2 lines)."],
     [/^(.+) altyazı dosyası yükledi \((\d+) satır; yalnız bu odada\)\.$/, "$1 uploaded a subtitle file ($2 lines; this room only)."],
     [/^(.+) yüklenen altyazıyı kaldırdı\.$/, "$1 removed the uploaded subtitles."],

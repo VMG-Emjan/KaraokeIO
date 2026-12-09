@@ -57,6 +57,7 @@ file under `resources/python/Lib/site-packages/<package>.dist-info/`.
 |---|---|---|
 | RNNoise via `@sapphi-red/web-noise-suppressor` 0.4.1 (`kio/modes/dublaj/static/rnnoise/`) | MIT (wrapper, `LICENSE` in that folder); RNNoise itself BSD-3-Clause (Xiph.Org Foundation, Mozilla) | https://github.com/sapphi-red/web-noise-suppressor, https://github.com/xiph/rnnoise |
 | Baloo 2, Lilita One, JetBrains Mono (`kio/modes/dublaj/static/font/`) | SIL OFL 1.1 | Same files as above |
+| lamejs 1.2.1 (`kio/modes/dublaj/static/lame.min.js`, unmodified; licence note in `lame-LICENSE.txt`) | LGPL-3.0 (a JavaScript port of the LAME MP3 encoder, https://lame.sourceforge.io) | https://github.com/zhuker/lamejs. Loaded by the room page only for P2P songs, to make the dubbed mp3 in the room owner's browser (`final-p2p.js`). A separate file; it can be replaced with another build |
 | Python server packages (`requirements.txt`, server `Dockerfile`): aiohttp (Apache-2.0), numpy, segno (BSD-3-Clause), cryptography (Apache-2.0 OR BSD-3-Clause), psutil (BSD-3-Clause), yt-dlp (Unlicense), others | Each its own | Installed with pip, not vendored |
 
 ## Used only to build

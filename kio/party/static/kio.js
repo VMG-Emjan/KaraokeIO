@@ -225,7 +225,7 @@ html.kio-dil-bekle body{visibility:hidden}`;
         if (k.type === "childList") k.addedNodes.forEach(dugum);
         else if (k.type === "characterData") dugum(k.target);
         else if (k.type === "attributes" && ATTR.includes(k.attributeName)) {
-          const v = k.target.getAttribute(k.attributeName), y = v && cevir(v);
+          const v = k.target.getAttribute(k.attributeName), y = v ? cevir(v) : null;
           if (y != null) { k.target.setAttribute(`data-tr-${k.attributeName}`, v); k.target.setAttribute(k.attributeName, y); }
         }
       }

@@ -166,6 +166,7 @@ class Room:
         self.ses = ses                         # ayrı ses deposu: bütün odalarda ortak (videoya göre)
         self.son_isci: str | None = None       # odaya en son bildirilen aktif işçi
         self.final_durum: dict[str, str] = {}  # video → "sırada" / "hazırlanıyor" (bellekte)
+        self.final_istek: dict[str, dict] = {}  # P2P şarkı: video → oda sahibinden istenen final {n, kim, kayitlar} (bellekte)
         # Bölümler: 0 Çekim → 1 Hype → 2 İndirme. Bir sonraki bölüm, o an en ileri açık bölümdeki çevrimiçi
         # herkes "Hazır / Devam" deyince açılır; açıldıktan sonra isteyen beklemeden geçer, dönen yalnız
         # kendisi döner. En ileri bölümde kimse kalmazsa o bölüm kapanır. Bellekte, kayda girmez.
@@ -272,6 +273,7 @@ class Room:
                 "miks": final.tarif(v.get("miks")) if v else None,
                 "finaller": v.get("finaller", []) if v else [],
                 "final": self.final_durum.get(self.current) if self.current else None,
+                "final_istek": self.final_istek.get(self.current) if self.current else None,
                 "ekran": {q: n for q, n in self.ekran.items() if n}, "istek": sorted(self.istek), "acik": self.acik,
                 "ses": None if p2p_calan else self.ses.durum(self.current),
                 "oda_altyazi": self.oda_altyazi_v(),
@@ -978,6 +980,81 @@ def make_app(veri: Path) -> web.Application:
             room.final_durum.pop(vid, None)
             await room.broadcast()
 
+    # ---- P2P şarkının finali: şarkının sesi sunucuda yok. Oda sahibinin tarayıcısı miksi yapıp tek mp3 üretir
+    # (static/final-p2p.js, kurallar final.py ile aynı) ve P2P ile odaya dağıtır; sunucu yalnız isteği, "hazır"
+    # kaydını (özet, boyut, süre) ve bölüm haritasını tutar. mp3 sunucudan geçmez, diske yazılmaz.
+    FINAL_P2P_SURE = 240      # sn: oda sahibi bu sürede üretemezse istek düşer
+    FINAL_P2P_EN_COK = 20 << 20   # bayt (p2p.js EN_COK_FINAL ile aynı)
+    HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+    async def final_p2p_bitir(room: Room, vid: str, duyuru: str | None = None) -> None:
+        room.final_istek.pop(vid, None)
+        room.final_durum.pop(vid, None)
+        if duyuru:
+            await room.say(duyuru)
+        await room.broadcast()
+
+    def final_uretici(room: Room) -> str | None:
+        """P2P şarkının dublaj mp3'ünü hazırlayacak oyuncu: oda sahibi; o odada değilse odada en uzun süredir
+        bağlı olan (bağlantı zamanı eşitse kimlik sırası)."""
+        bagli = {q: p for q, p in room.players.items() if p["ws"] is not None}
+        if room.sahip in bagli:
+            return room.sahip
+        return min(bagli, key=lambda q: (bagli[q].get("bagli_at", 0), q), default=None)
+
+    async def final_p2p_iste(room: Room, ws: web.WebSocketResponse, pid: str) -> None:
+        v, vid = room.vid, room.current
+        uretici = final_uretici(room)
+        kayitlar = [{"url": f"take/{vid}/{tk['file']}", "s": sec["s"], "e": sec["e"],
+                     "bas": tk["vt0"] + tk.get("nudge_ms", 0) / 1000, "pid": tk.get("pid") or sec["p"]}
+                    for sec in v["sections"] if (tk := v["takes"].get(str(sec["id"]))) and oylama.calar(room, sec, tk)]
+        if not v["takes"]:
+            await ws.send_json({"t": "error", "text": "Henüz seslendirilmiş bölüm yok."})
+        elif vid in room.final_durum:
+            await ws.send_json({"t": "error", "text": "Final zaten hazırlanıyor."})
+        elif not uretici:
+            await ws.send_json({"t": "error", "text": "Final oluşturulamadı: odada kimse yok."})
+        else:
+            n = v.get("final_n", 0) + 1
+            room.final_durum[vid] = "hazırlanıyor"
+            room.final_istek[vid] = {"n": n, "kim": room.name(pid), "uretici": uretici, "kayitlar": kayitlar}
+            await room.say(f"{room.name(pid)} dublajın mp3'ünü istedi; "
+                           + (f"oda sahibi {room.name(uretici)} hazırlıyor…" if uretici == room.sahip else
+                              f"oda sahibi odada değil, {room.name(uretici)} hazırlıyor…"))
+            await room.broadcast()
+            ist = room.final_istek[vid]
+
+            def zaman_asimi() -> None:
+                if room.final_istek.get(vid) is ist:
+                    asyncio.ensure_future(final_p2p_bitir(room, vid, "Final oluşturulamadı: hazırlayan oyuncu zamanında hazırlayamadı."))
+            asyncio.get_running_loop().call_later(FINAL_P2P_SURE, zaman_asimi)
+
+    async def final_p2p_kaydet(room: Room, ws: web.WebSocketResponse, pid: str, m: dict) -> None:
+        v, vid = room.vid, room.current
+        ist = room.final_istek.get(vid)
+        if not ist or pid != ist["uretici"] or m.get("n") != ist["n"]:
+            return                                              # istenmemiş ya da hazırlayan olmayan: yok sayılır
+        man, kisma = m.get("man") or {}, m.get("kisma_db")
+        parca = ((man.get("parcalar") or {}).get("final") or {}) if isinstance(man, dict) else {}
+        saniye, boyut = m.get("saniye"), parca.get("boyut")
+        gecerli = (man.get("id") == f"final:{vid}:{ist['n']}" and set(man.get("parcalar") or {}) == {"final"}
+                   and isinstance(boyut, int) and not isinstance(boyut, bool) and 0 < boyut <= FINAL_P2P_EN_COK
+                   and HEX64.match(str(parca.get("sha256") or "")) and isinstance(saniye, (int, float))
+                   and not isinstance(saniye, bool) and 0 < saniye <= 3600
+                   and (kisma is None or isinstance(kisma, (int, float)) and not isinstance(kisma, bool) and -60 <= kisma <= 0))
+        if not gecerli:
+            await final_p2p_bitir(room, vid, "Final oluşturulamadı: dosya bilgisi geçersiz.")
+            return
+        v["final_n"] = ist["n"]
+        v["finaller"] = (v.get("finaller", []) + [{
+            "n": ist["n"], "url": f"p2p:{ist['n']}", "kim": ist["kim"], "at": now_ms(), "p2p": True, "kaynak": pid,
+            "man": {"id": man["id"], "sure": float(saniye), "parcalar": {"final": {"boyut": boyut, "sha256": parca["sha256"]}}},
+            "saniye": round(float(saniye), 1), "kayit": int(m.get("kayit") or 0) if isinstance(m.get("kayit"), int) else 0,
+            "kisma_db": float(kisma) if kisma is not None else 0.0, "tarif": final.tarif(v.get("miks")),
+            "bolumler": dinleme.harita(v)}])[-FINAL_TUT:]
+        room.save()
+        await final_p2p_bitir(room, vid, f"Dublajın mp3'ü hazır (#{ist['n']}, {ist['kim']}, {fmt(saniye)}).")
+
     async def durum(_: web.Request) -> web.Response:
         """Gönderimden önce "oynayan var mı" denetimi: yalnız sayılar, kodlar verilmez. etkin: son ETKIN_SURE
         sn'de sayfaya dokunmuş bağlı oyuncu (bulut işçisinin Replicate ısıtması buna bakar)."""
@@ -1343,6 +1420,9 @@ def make_app(veri: Path) -> web.Application:
                 if p2p:                            # P2P hemen kapanmaz; dönüş süresinde gelmezse kaynaklığı düşer (D6)
                     sarki.koptu(room, pid)         # yayından önce: kaynak seçimi kopuşu bilsin
                 await oylama.cikti(room, pid)          # kopan seçmenin oyu düşer
+                for vid_, ist_ in list(room.final_istek.items()):   # mp3'ü hazırlayan koptu: istek 240 sn takılı kalmasın
+                    if ist_["uretici"] == pid:
+                        await final_p2p_bitir(room, vid_, "Final oluşturulamadı: hazırlayan oyuncu odadan çıktı.")
                 if duyuru := room.asama_bak():     # hazır olmayan çıkınca kalanların hepsi hazır olabilir
                     await room.say(duyuru)
                 await sira.gecis_bak(room)         # "⏭" demeyen çıkınca sıradaki açılabilir
@@ -1363,7 +1443,8 @@ def make_app(veri: Path) -> web.Application:
         return web.json_response(await turn.kimlik(room.kod, pid, istek_ip(request)), headers=yok)
 
     async def p2p_js(request: web.Request) -> web.FileResponse:
-        """P2P istemci kütüphaneleri (yalnız bayrakla): p2p.js (aktarım), ses-oynatici.js (Web Audio oynatıcı)."""
+        """P2P istemci kütüphaneleri (yalnız bayrakla): p2p.js (aktarım), ses-oynatici.js (Web Audio oynatıcı),
+        final-p2p.js (oda sahibinin tarayıcısında dublaj mp3'ü) ve lame.min.js (lamejs 1.2.1, LGPL-3.0, değiştirilmemiş)."""
         return web.FileResponse(STATIC / request.match_info["dosya"], headers={"Cache-Control": "no-cache", "Content-Type": "text/javascript; charset=utf-8"})
 
     async def handle(room: Room, ws: web.WebSocketResponse, m: dict, pid: str | None) -> None:
@@ -1388,7 +1469,7 @@ def make_app(veri: Path) -> web.Application:
                 return
             p = room.players.get(pid) or {"score": 0, "c": COLORS[len(room.players) % len(COLORS)]}
             p |= {"name": (str(m.get("name") or "Oyuncu").strip() or "Oyuncu")[:10],
-                  "av": int(m.get("av") or 0) % 6, "ws": ws, "etkin": time.time()}
+                  "av": int(m.get("av") or 0) % 6, "ws": ws, "etkin": time.time(), "bagli_at": time.time()}
             anahtar = None
             if not p.get("anahtar_h"):              # ilk giriş (ya da anahtardan önceki kayıt): yalnız bu cihaza
                 anahtar = secrets.token_hex(32)
@@ -1621,8 +1702,8 @@ def make_app(veri: Path) -> web.Application:
             await room.broadcast()
         elif t == "final" and v:
             d = room.ses.durum(room.current)
-            if v.get("p2p"):                       # sunucuda şarkının sesi yok; final uygulamada kurulacak (plan §3.7)
-                await ws.send_json({"t": "error", "text": "Bu şarkının dublaj mp3'ü henüz yapılamıyor (ses yalnız oyuncularda)."})
+            if v.get("p2p"):                       # sunucuda şarkının sesi yok: oda sahibinin tarayıcısı üretir, P2P ile dağıtır
+                await final_p2p_iste(room, ws, pid)
             elif not d or d.get("durum") != "hazir":
                 await ws.send_json({"t": "error", "text": "Final için videonun ayrı sesi (müzik + vokal) hazır olmalı."})
             elif not v["takes"]:
@@ -1632,6 +1713,12 @@ def make_app(veri: Path) -> web.Application:
             else:
                 await room.say(f"{room.name(pid)} dublajın mp3'ünü hazırlıyor…")
                 asyncio.ensure_future(final_yap(room, room.current, pid))
+        elif t == "final_p2p" and v and v.get("p2p"):         # oda sahibi finali üretti (dosya P2P'de, sunucuda yok)
+            await final_p2p_kaydet(room, ws, pid, m)
+        elif t == "final_hata" and v and v.get("p2p"):        # oda sahibi üretemedi
+            ist = room.final_istek.get(room.current)
+            if ist and pid == ist["uretici"]:
+                await final_p2p_bitir(room, room.current, f"Final oluşturulamadı: {str(m.get('text') or '')[:120]}")
         elif t == "ses_tekrar" and v and not v.get("p2p"):
             if room.ses.iste(room.current, tekrar=True):
                 await room.broadcast()
@@ -1732,7 +1819,7 @@ def make_app(veri: Path) -> web.Application:
     app.router.add_post("/yonetim/oda/{kod}/davet", yonetim_davet)
     if p2p:                                  # sinyal WS'te (ws_handler); şarkı sesi sunucudan geçmez
         app.router.add_get("/o/{kod}/turn", turn_ucu)
-        app.router.add_get("/o/{kod}/{dosya:p2p\\.js|ses-oynatici\\.js}", p2p_js)
+        app.router.add_get("/o/{kod}/{dosya:p2p\\.js|ses-oynatici\\.js|final-p2p\\.js|lame\\.min\\.js}", p2p_js)
     return app
 
 

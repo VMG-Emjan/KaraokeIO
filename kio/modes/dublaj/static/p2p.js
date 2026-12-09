@@ -28,6 +28,9 @@
   const ES_ZAMAN = 3;                 // gönderen: aynı anda en çok bu kadar alıcı
   const EN_COK = 10 * 1024 * 1024;    // alıcı: şarkı başına en çok (tasarım D4)
   const PARCALAR = ['muzik', 'vokal'];
+  const EN_COK_FINAL = 20 * 1024 * 1024;   // odanın dublaj mp3'ü (oda sahibi üretir, id "final:<video>:<n>"): tek parça, en çok bu kadar
+  const TURLER = [PARCALAR, ['final']];    // bir manifestin parça kümesi: şarkı (müzik + vokal) ya da final
+  const adlari = (p) => { const k = Object.keys(p || {}); return TURLER.find(t => t.length === k.length && t.every(a => k.includes(a))) || null; };
   const ICE_BEKLE = 3000;             // ms: "disconnected" bu kadar sürerse restartIce
   const YENILE = 10000;               // ms: restartIce'tan sonra bağlanmadıysa bağlantı baştan
   const SURDUR = 1000;                // ms: kanal kapanınca bekleyen iş varsa yeniden bağlanma
@@ -44,15 +47,19 @@
 
   /* Değişmez manifest (D8): {id, sure, parcalar: {muzik: {boyut, sha256}, vokal: {...}}}. */
   async function manifest(id, sure, parcalar) {
-    const p = {};
-    for (const ad of PARCALAR) p[ad] = { boyut: parcalar[ad].byteLength, sha256: await ozet(parcalar[ad]) };
+    const p = {}, adlar = adlari(parcalar);
+    if (!adlar) throw hata('parcalar');
+    for (const ad of adlar) p[ad] = { boyut: parcalar[ad].byteLength, sha256: await ozet(parcalar[ad]) };
     return { id: String(id), sure: +sure || 0, parcalar: p };
   }
 
   function manifestGecerli(m, enCok) {
     if (!m || typeof m.id !== 'string' || !m.id || !m.parcalar) return false;
+    const adlar = adlari(m.parcalar);
+    if (!adlar) return false;
+    if (adlar[0] === 'final') enCok = EN_COK_FINAL;
     let top = 0;
-    for (const ad of PARCALAR) {
+    for (const ad of adlar) {
       const x = m.parcalar[ad];
       if (!x || !Number.isInteger(x.boyut) || x.boyut <= 0 || !HEX.test(x.sha256 || '')) return false;
       top += x.boyut;
@@ -259,7 +266,7 @@
 
     _talep(es, m) {
       const s = this.sunulan.get(m.id), buf = s && s.parcalar[m.parca];
-      if (!buf || !PARCALAR.includes(m.parca) || !Number.isInteger(m.no) || !Number.isInteger(m.bas) || m.bas < 0) {
+      if (!buf || !TURLER.flat().includes(m.parca) || !Number.isInteger(m.no) || !Number.isInteger(m.bas) || m.bas < 0) {
         return this._kanal(es, { k: 'yok', no: m.no });
       }
       for (const g of [...this.aktif, ...this.kuyruk]) if (g.es === es && g.id === m.id) this._durdur(g);   // aynı şarkının eski isteği
@@ -318,8 +325,9 @@
       if (!manifestGecerli(man, this.enCok)) return Promise.reject(hata('manifest'));
       const eski = this.isler.get(man.id);
       if (eski) return eski.soz;
-      const is = { id: man.id, kaynak, manifest: man, i: 0, alinan: { muzik: 0, vokal: 0 }, tampon: {}, durum: 'bekliyor', no: 0 };
-      for (const ad of PARCALAR) is.tampon[ad] = new Uint8Array(man.parcalar[ad].boyut);
+      const adlar = adlari(man.parcalar);
+      const is = { id: man.id, kaynak, manifest: man, adlar, i: 0, alinan: Object.fromEntries(adlar.map(a => [a, 0])), tampon: {}, durum: 'bekliyor', no: 0 };
+      for (const ad of adlar) is.tampon[ad] = new Uint8Array(man.parcalar[ad].boyut);
       is.soz = new Promise((tamam, ret) => { is.tamam = tamam; is.ret = ret; });
       this.isler.set(man.id, is);
       if (sure > 0) is.tSure = setTimeout(() => this._bitir(is, hata('zaman-asimi')), sure);
@@ -348,7 +356,7 @@
     iptal(id) { const is = this.isler.get(id); if (is) this._bitir(is, hata('iptal')); }
 
     _iste(is) {
-      const parca = PARCALAR[is.i];
+      const parca = is.adlar[is.i];
       // parçanın bütün baytları gelmiş ama "bitti" kaybolmuş (kanal koptu): yeniden istemek son bloğu tekrar getirir
       // (boyut blok katı değilse bozuk-blok); doğrudan özet denetimine geçilir
       if (is.alinan[parca] === is.manifest.parcalar[parca].boyut) { is.durum = 'iniyor'; return this._parcaBitti(is); }
@@ -366,7 +374,7 @@
       const es = this.esler.get(is.kaynak);
       if (err && es && is.durum === 'iniyor') this._kanal(es, { k: 'iptal', no: is.no });
       if (err) { is.tampon = null; is.ret(err); }
-      else is.tamam({ muzik: is.tampon.muzik.buffer, vokal: is.tampon.vokal.buffer });
+      else is.tamam(Object.fromEntries(is.adlar.map(a => [a, is.tampon[a].buffer])));
     }
 
     _ileti(es, veri) {
@@ -386,7 +394,7 @@
       const dv = new DataView(veri), no = dv.getUint32(0), blok = dv.getUint32(4);
       const is = [...this.isler.values()].find(x => x.kaynak === es.pid && x.no === no && x.durum === 'iniyor');
       if (!is) return;                                           // iptal edilmiş ya da eski aktarımın artığı
-      const ad = PARCALAR[is.i], boyut = is.manifest.parcalar[ad].boyut, L = veri.byteLength - BASLIK;
+      const ad = is.adlar[is.i], boyut = is.manifest.parcalar[ad].boyut, L = veri.byteLength - BASLIK;
       if (blok * VERI !== is.alinan[ad]) return this._bitir(is, hata('bozuk-blok'));
       if (is.alinan[ad] + L > boyut) return this._bitir(is, hata('boyut'));         // manifestteki boyutu aşan kesilir
       if (L !== VERI && is.alinan[ad] + L !== boyut) return this._bitir(is, hata('bozuk-blok'));
@@ -396,21 +404,21 @@
     }
 
     async _parcaBitti(is) {
-      const ad = PARCALAR[is.i], beklenen = is.manifest.parcalar[ad];
+      const ad = is.adlar[is.i], beklenen = is.manifest.parcalar[ad];
       if (is.alinan[ad] !== beklenen.boyut) return this._bitir(is, hata('eksik'));
       is.durum = 'denetleniyor';
       const tutuyor = (await ozet(is.tampon[ad])) === beklenen.sha256;
       if (this.isler.get(is.id) !== is) return;                  // bu arada iptal edildi
       if (!tutuyor) return this._bitir(is, hata('ozet'));
       is.i += 1;
-      if (is.i < PARCALAR.length) { is.durum = 'bekliyor'; return this._iste(is); }
+      if (is.i < is.adlar.length) { is.durum = 'bekliyor'; return this._iste(is); }
       this._olay('ilerleme', this._ilerleme(is));
       this._bitir(is, null);
     }
 
     _ilerleme(is, sira) {
-      const toplam = PARCALAR.reduce((t, ad) => t + is.manifest.parcalar[ad].boyut, 0);
-      const alinan = PARCALAR.reduce((t, ad) => t + is.alinan[ad], 0);
+      const toplam = is.adlar.reduce((t, ad) => t + is.manifest.parcalar[ad].boyut, 0);
+      const alinan = is.adlar.reduce((t, ad) => t + is.alinan[ad], 0);
       return { id: is.id, kaynak: is.kaynak, alinan, toplam, ...(sira ? { sira } : {}) };
     }
 

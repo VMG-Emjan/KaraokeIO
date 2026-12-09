@@ -24,7 +24,7 @@
     <span class="songname" id="video"></span>
     <span class="pill" id="oda"></span>
     <span class="pill" id="conn">bağlanıyor…</span>
-    <a class="btn sm" href="../">← Odaya dön</a>
+    <a class="btn sm" href="../" id="geri">← Odaya dön</a>
   </header>
   <main id="dn"></main>
   <!-- Hukuki Uyum K4: gizlilik bağlantısı -->
@@ -40,25 +40,27 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch { return 
 const me = { pid: store.get("kio-dub-pid"), name: store.get("kio-dub-name") || KIO.me.name || "Oyuncu", av: +(store.get("kio-dub-av") || 0) };
 if (!/^[0-9a-f]{32}$/.test(me.pid || "")) location.replace("../");
 let st = null, ws = null, toastT = 0;
+// Gömülü kip (odanın sayfası bu sayfayı iframe'de açar: index.html "Birlikte dinle"): kendi WS'i açılmaz, odanın bağlantısı
+// kullanılır (aynı kimlikle ikinci bağlantı odayı şaşırtmasın); P2P finalin mp3'ü odanın sayfasının belleğinden gelir.
+const K = (() => { try { return window.parent !== window && /[?&]gom=1/.test(location.search) && window.parent.kioDinleKoprusu || null; } catch { return null; } })();
+if (K) {
+  const asil = window.fetch.bind(window);
+  window.fetch = (u, o) => { const m = typeof u === "string" && u.match(/(?:^|\/)p2p:(\d+)$/); return m ? K.bayt(+m[1]).then(b => new Response(b)) : asil(u, o); };
+  document.getElementById("geri").hidden = true;   // kaplamanın kendi ✕ Kapat düğmesi var (dil düğmesi de o köşede)
+}
 const oyuncu = (pid) => (st && st.players.find(p => p.pid === pid)) || { name: "?", c: "", av: 0 };
 const kisi = (pid) => { const p = oyuncu(pid); return { name: p.name, c: p.c }; };
 const avHtml = (pid, boy) => { const p = oyuncu(pid);
   return `<span class="av ${boy}" style="--c:${p.c || "var(--paper-2)"}">${p.foto
     ? `<img src="../foto/${esc(pid)}.jpg?v=${esc(p.foto)}" alt="" draggable="false">` : KIO.avatar(p.av)}</span>`; };
-const send = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+const send = (m) => { if (K) return K.send(m); if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
 const dn = KIO.dinle($("dn"), { send, me, kisi, avHtml, taban: "../", finaller: () => (st && st.finaller) || [] });
 window.dnDebug = dn;
 function toast(t) {
   const el = $("toast"); el.textContent = t; el.hidden = false;
   clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3500);
 }
-function connect() {
-  ws = new WebSocket(new URL("../ws", location.href).href.replace(/^http/, "ws"));
-  ws.onopen = () => { $("conn").textContent = "bağlı"; $("conn").className = "pill ok";
-                      send({ t: "hello", pid: me.pid, name: me.name, av: me.av }); };
-  ws.onclose = () => { $("conn").textContent = "bağlantı koptu…"; $("conn").className = "pill err"; setTimeout(connect, 1500); };
-  ws.onmessage = (ev) => {
-    const m = JSON.parse(ev.data);
+function islem(m) {
     if (m.t === "state") {
       st = m;
       $("oda").textContent = m.oda ? `Oda ${m.oda}` : "";
@@ -68,9 +70,20 @@ function connect() {
     else if (m.t === "error") toast(m.text);
     else if (m.t === "chat" && m.sys && m.text.startsWith("🎧")) toast(m.text);
     dn.mesaj(m);
-  };
 }
-connect();
+function connect() {
+  ws = new WebSocket(new URL("../ws", location.href).href.replace(/^http/, "ws"));
+  ws.onopen = () => { $("conn").textContent = "bağlı"; $("conn").className = "pill ok";
+                      send({ t: "hello", pid: me.pid, name: me.name, av: me.av }); };
+  ws.onclose = () => { $("conn").textContent = "bağlantı koptu…"; $("conn").className = "pill err"; setTimeout(connect, 1500); };
+  ws.onmessage = (ev) => islem(JSON.parse(ev.data));
+}
+if (K) {
+  window.kioMesaj = islem;
+  $("conn").textContent = "bağlı"; $("conn").className = "pill ok";
+  if (K.durum()) islem(K.durum());
+  send({ t: "dinle_iste" });
+} else connect();
 </script>
 </body>
 </html>

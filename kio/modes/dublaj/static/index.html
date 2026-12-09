@@ -251,6 +251,10 @@ button.av { padding: 0; cursor: pointer; }   /* girişte ve profil penceresinde:
 .mk-ic { display: grid; gap: 10px; padding: 4px 14px 14px; }
 .fp-tumu { width: 100%; font-size: 19px; padding: 10px 14px; }
 .fp-geri { justify-self: center; }
+.dinle-kat { position: fixed; inset: 0; z-index: 90; background: var(--paper); display: grid; grid-template-rows: auto 1fr; }
+.dinle-kat[hidden] { display: none; }
+.dinle-kat .dk-ust { display: flex; justify-content: flex-end; padding: 6px 10px; border-bottom: var(--edge); }
+.dinle-kat iframe { width: 100%; height: 100%; border: 0; }
 .kv { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .kv small { font-weight: 600; color: var(--ink-2); }
 .kv input { flex: 1; min-width: 0; accent-color: var(--ink); }
@@ -587,6 +591,7 @@ button.av { padding: 0; cursor: pointer; }   /* girişte ve profil penceresinde:
     <section class="miksart" id="miksart" aria-label="Çıkacak videonun sesi" hidden></section>
     <section class="finpanel" id="finpanel" aria-label="İndirme" hidden></section>
   </main>
+  <div class="dinle-kat" id="dinle-kat" hidden><div class="dk-ust"><button class="btn sm" id="dinle-kapat" type="button">✕ Kapat</button></div></div>
 
   <div class="rightcol">
   <section class="oylama card" id="oylama" aria-live="polite" hidden></section>
@@ -721,7 +726,7 @@ let player = null, ytReady = false, playerReady = false, unlocked = false, loade
 // P2P şarkı çalarken player YouTube'un değil ses oynatıcının (ses-oynatici.js); YouTube'unki bunlarda bekler
 let ytPlayer = null, ytHazir = false, ytAcildi = false;
 // P2P şarkının bu sayfadaki durumu (yalnız KIO_P2P; aşağıda "P2P şarkı"): parçalar yalnız bellekte, diske yazılmaz
-const P2P = { betik: null, kuruluyor: false, pid: null, ag: null, oyn: null, run: null, yerel: {}, benim: new Set(), sunulan: new Set(),
+const P2P = { final: {}, finalUret: null, finalUretN: null, finalBetik: null, betik: null, kuruluyor: false, pid: null, ag: null, oyn: null, run: null, yerel: {}, benim: new Set(), sunulan: new Set(),
   alinan: {}, durum: {}, hata: {}, bekle: {}, ilerleme: {}, yollanan: {}, ret: {}, ekleniyor: {}, cozulen: null, cozuluyor: null, sozKey: null,
   // 2.6 / 2.7: sayfa yüklenişinin kimliği (yenilenince sunucu hazırlığı sıfırlar), sunucuya "sunabilir" denenler, süren
   // alımların kaynağı ve boyutu, atılanlar (bağlantı kurulmaz), sınama günlüğü
@@ -894,6 +899,7 @@ function syncClock() {
 }
 setInterval(() => { bestRtt = Infinity; syncClock(); }, 30000);
 function onMsg(m) {
+  dinleyeIlet(m);   // "Birlikte dinle" kaplaması açıksa aynı bağlantıdan gelen iletiler ona da gider
   if (m.t === 'pong') {
     const rtt = performance.now() - m.c;
     if (rtt < bestRtt) { bestRtt = rtt; clockOffset = m.s - (m.c + rtt / 2); }
@@ -943,6 +949,7 @@ function onMsg(m) {
   }
 }
 function onState() {
+  p2pFinalDurum();
   const ben = fotoSenk && st.players.find(p => p.pid === me.pid);
   if (ben) {   // bu cihazdaki foto (ya da fotosuzluk) esas: sunucudaki farklıysa yükle / kaldır
     fotoSenk = false;
@@ -1421,7 +1428,7 @@ $('#hypepanel').addEventListener('click', e => {
 
 /* ---- İndirme: her seslendiren ayrı kart (▶ Dinle, Hepsini indir, ok → bölümler: ▶ Dinle + İndir); en altta dublajın mp3'ü.
         Dinle yalnız bu cihazda, videoyla (bölümden 3 sn önce başlar); kişinin Dinle'si bölümlerini sırayla çalar ---- */
-let indirBekle = null;
+let indirBekle = null, indirGordu = false, indirNe = 'indir';   // indirNe: final gelince ne olsun ('indir' mp3 iner, 'dinle' birlikte dinleme açılır)
 const listeAcik = new Set();   // açık kişi kartları (pid)
 function renderIndirme() {
   const el = $('#finpanel');
@@ -1444,16 +1451,29 @@ function renderIndirme() {
         `<a class="btn sm" href="indir/bolum/${x.id}" download title="Bu bölümün kaydı (mp3)">İndir</a></div>`).join('') + '</div></div></div></div>';
   }).join('');
   if (yok) h += '<p class="small fp-not">Henüz seslendirilmiş bölüm yok.</p>';
-  const finalOlur = stemsOn() && !p2pCalan();   // P2P şarkının sesi sunucuda yok: mp3 uygulamada yapılacak (plan §3.7)
-  h += `<button class="btn sun fp-tumu" data-fp="indir" ${yap || yok || !finalOlur ? 'disabled' : ''}>${indirBekle !== null || yap ? 'Hazırlanıyor…' : '⬇ Dublajı indir (mp3)'}</button>` +
-    (p2pCalan() ? '<p class="small fp-not">Bu şarkının dublaj mp3\'ü henüz yapılamıyor (ses yalnız oyuncularda).</p>'
+  const finalOlur = p2pCalan() || stemsOn();   // P2P şarkının sesi sunucuda yok: oda sahibinin tarayıcısı üretir (p2pFinalUret)
+  const uret = indirBekle !== null || yap || P2P.finalUret || p2pFinalAliniyor();
+  const sonF = (st.finaller || []).slice(-1)[0];
+  h += `<button class="btn sun fp-tumu" data-fp="indir" ${yap || yok || !finalOlur || uret ? 'disabled' : ''}>${uret ? 'Hazırlanıyor…' + p2pFinalYazi() : '⬇ Dublajı indir (mp3)'}</button>` +
+    (p2pCalan() ? '<p class="small fp-not">Bu şarkının mp3\'ünü oda sahibinin bilgisayarı hazırlar (o odada değilse odada en uzun süredir bulunanın) ve sana doğrudan gönderir (sunucuya yüklenmez).</p>'
       : stemsOn() ? '' : '<p class="small fp-not">Dublajın mp3\'ü için videonun ayrı sesi gerekiyor.</p>') +
+    `<button class="btn go fp-tumu" data-fp="birlikte" ${yap || uret || !(sonF || (!yok && finalOlur)) ? 'disabled' : ''} title="${sonF ? 'Odadakilerle finali aynı anda dinle ve Hype bas' : 'Önce finalin dosyası hazırlanır, sonra birlikte dinleme açılır'}">🎧 Birlikte dinle</button>` +
     (siraL().length ? `<div class="hp-tel"><button class="btn go" data-fp="sonraki" id="fp-sonraki"></button></div>` : '') +
     `<button class="btn sm fp-geri" data-fp="geri">← Hype'a dön</button>`;
   if (ciz(el, h)) renderGecis();   // yeniden çizilen telefon kopyası düğmenin yazısını alsın
-  const son = (st.finaller || []).slice(-1)[0];   // İndir'e basan: yeni mp3 gelince iner
-  if (indirBekle !== null && son && son.n > indirBekle && !st.final) {
-    indirBekle = null;
+  const son = sonF;   // İndir'e basan: yeni mp3 gelince iner
+  if (indirBekle !== null) {   // istek sunucuda göründü ama final gelmeden bitti (üretilemedi): düğme takılı kalmasın
+    if (st.final) indirGordu = true;
+    else if (indirGordu && !(son && son.n > indirBekle)) { indirBekle = null; indirGordu = false; toast('Final hazırlanamadı (ayrıntı sohbette)'); return renderIndirme(); }
+  }
+  if (indirBekle !== null && son && son.n > indirBekle && !st.final && son.p2p) {   // P2P final: oda sahibinden gelir
+    indirBekle = null; indirGordu = false;
+    if (indirNe === 'dinle') dinleAc(); else p2pFinalIndir(son);
+    indirNe = 'indir';
+    renderIndirme();
+  } else if (indirBekle !== null && son && son.n > indirBekle && !st.final) {
+    indirBekle = null; indirGordu = false;
+    if (indirNe === 'dinle') { indirNe = 'indir'; dinleAc(); return renderIndirme(); }
     const a = document.createElement('a');
     const ad = ((st.video && st.video.title) || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
     a.href = son.url; a.download = `${ad ? `${ad} - ` : ''}dublaj ${son.n}.mp3`;   // telefonda indirilenlerde hangi video olduğu belli olsun
@@ -1461,6 +1481,111 @@ function renderIndirme() {
     renderIndirme();
   }
 }
+/* ---- P2P şarkının dublaj mp3'ü: oda sahibinin tarayıcısı üretir (final-p2p.js, kurallar final.py ile aynı), P2P ile
+        isteyene gider (sunucu yalnız isteği ve "hazır" kaydını tutar; mp3 sunucudan geçmez, diske yazılmaz). Alan her
+        mp3'ü kendi de sunar: oda sahibi çıkarsa öteki oyuncu kaynak olur ---- */
+function finalBetik() {
+  return P2P.finalBetik || (P2P.finalBetik = Promise.all(['lame.min.js', 'final-p2p.js'].map(src => new Promise((ok, no) => {
+    const x = document.createElement('script');
+    x.src = src; x.onload = ok; x.onerror = () => { P2P.finalBetik = null; no(new Error(src + ' yüklenemedi')); };
+    document.head.append(x);
+  }))));
+}
+const p2pFinalAliniyor = () => Object.values(P2P.final).some(e => e.soz);
+function p2pFinalYazi() {
+  if (P2P.finalUret) return ' ' + P2P.finalUret;
+  const e = Object.entries(P2P.final).find(([, x]) => x.soz), x = e && P2P.ilerleme[e[0]];
+  return x && x.toplam ? ` %${Math.round(100 * x.alinan / x.toplam)}` : '';
+}
+async function p2pFinalUret(ist) {   // yalnız hazırlayan oyuncuda (oda sahibi; o yoksa odada en uzun süredir bağlı olan)
+  const vid = st.video.id, id = `final:${vid}:${ist.n}`;
+  try {
+    await finalBetik();
+    const oyn = P2P.oyn;
+    if (!P2P.ag || !oyn || !oyn.buf || P2P.cozulen !== vid) throw new Error('şarkının sesi bu cihazda hazır değil');
+    P2P.finalUret = '%0'; renderIndirme();
+    const kayitlar = [];
+    for (const k of ist.kayitlar) {
+      const r = await fetch(k.url);
+      if (!r.ok) throw new Error('bir kayıt alınamadı');
+      kayitlar.push({ bayt: await r.arrayBuffer(), s: k.s, e: k.e, bas: k.bas, pid: k.pid });
+    }
+    const r = await KIOFinal.uret({ muzik: oyn.buf.muzik, vokal: oyn.buf.vokal, kayitlar, tarif: st.miks,
+      ilerleme: x => { P2P.finalUret = `%${Math.round(100 * x)}`; renderIndirme(); } });
+    const man = await KIOP2P.manifest(id, r.saniye, { final: r.mp3 });
+    P2P.final[id] = { bayt: r.mp3, id };
+    P2P.ag.sun(man, { final: r.mp3 });
+    send({ t: 'final_p2p', n: ist.n, man, saniye: r.saniye, kayit: r.kayit, kisma_db: r.kisma_db });
+  } catch (e) {
+    send({ t: 'final_hata', text: (e && e.message) || 'bilinmeyen hata' });
+  } finally { P2P.finalUret = null; renderIndirme(); }
+}
+function p2pFinalDurum() {   // her durum iletisinde: istek bana geldiyse üret; artık listede olmayan mp3'ü bırak
+  const ist = st.final_istek;
+  if (ist && p2pCalan() && ist.uretici === me.pid && P2P.finalUretN !== `${st.video.id}:${ist.n}`) { P2P.finalUretN = `${st.video.id}:${ist.n}`; p2pFinalUret(ist); }
+  const var_ = new Set(p2pCalan() ? (st.finaller || []).filter(f => f.p2p).map(f => f.man.id) : []);
+  for (const id of Object.keys(P2P.final)) if (!var_.has(id) && !P2P.final[id].soz && P2P.finalUret === null && !(ist && id.endsWith(`:${ist.n}`))) {
+    if (P2P.ag) P2P.ag.birak(id);
+    delete P2P.final[id]; delete P2P.ilerleme[id];
+  }
+}
+function p2pFinalBayt(f) {   // f: finaller girdisi (p2p) → Promise<ArrayBuffer>
+  const id = f.man.id, e = P2P.final[id] || (P2P.final[id] = { id });
+  if (e.bayt) return Promise.resolve(e.bayt);
+  if (e.soz) return e.soz;
+  e.soz = (async () => {
+    if (!P2P.ag) throw Object.assign(new Error('ağ yok'), { neden: 'P2P bağlantısı kurulmadı' });
+    const aday = [f.kaynak, ...st.players.filter(p => p.pid !== f.kaynak).map(p => p.pid)]
+      .filter(pid => pid !== me.pid && (st.players.find(p => p.pid === pid) || {}).online);
+    let son = Object.assign(new Error('kaynak yok'), { neden: 'dosyayı tutan oyuncu odada değil' });
+    for (const pid of aday) {
+      try {
+        const r = await P2P.ag.al(pid, f.man, { sure: 90000 });
+        e.bayt = r.final; P2P.ag.sun(f.man, { final: r.final });
+        p2pGunluk('final-al', { id, kaynak: pid });
+        return r.final;
+      } catch (err) { son = err; p2pGunluk('final-hata', { id, kaynak: pid, neden: err.neden || err.message }); }
+    }
+    p2pGunluk('final-yok', { id, aday: aday.length });
+    throw son;
+  })().finally(() => { delete e.soz; renderIndirme(); });
+  renderIndirme();
+  return e.soz;
+}
+function indirDosya(blob, n) {
+  const a = document.createElement('a'), url = URL.createObjectURL(blob);
+  const ad = ((st.video && st.video.title) || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  a.href = url; a.download = `${ad ? `${ad} - ` : ''}dublaj ${n}.mp3`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+async function p2pFinalIndir(f) {
+  try { indirDosya(new Blob([await p2pFinalBayt(f)], { type: 'audio/mpeg' }), f.n); }
+  catch (e) { toast('Final alınamadı: ' + ((e && e.neden) || (e && e.message) || 'hata')); }
+}
+/* ---- 🎧 Birlikte dinle: dinle/ sayfası bu sayfanın üstünde (iframe), aynı WS'i kullanır (dinle.html "gömülü" kip).
+        P2P finalin mp3'ü bellekten verilir (dinle.html fetch'i p2p:<n> adresini buraya yönlendirir) ---- */
+function dinleyeIlet(m) {
+  const fr = document.querySelector('#dinle-kat iframe');
+  try { if (fr && fr.contentWindow && fr.contentWindow.kioMesaj) fr.contentWindow.kioMesaj(m); } catch (e) { /* sayfa yükleniyor */ }
+}
+function dinleAc() {
+  const sonF = (st.finaller || []).slice(-1)[0];
+  if (!sonF) return toast('Önce bir final gerekiyor');
+  const n = sonF.n, f = sonF;   // her zaman en son final; zaten açıksa sunucu yalnız katılmamı sağlar
+  send({ t: 'dinle_ac', n });
+  if (f && f.p2p) p2pFinalBayt(f).catch(() => {});   // iframe istemeden önce getirmeye başla
+  const kat = $('#dinle-kat');
+  if (!kat.querySelector('iframe')) { const fr = document.createElement('iframe'); fr.src = 'dinle/?gom=1'; fr.title = 'Birlikte dinle'; kat.append(fr); }
+  kat.hidden = false;
+}
+function dinleKapat() { const kat = $('#dinle-kat'); kat.hidden = true; const fr = kat.querySelector('iframe'); if (fr) fr.remove(); }
+$('#dinle-kapat').onclick = dinleKapat;
+window.kioDinleKoprusu = {
+  send: m => send(m), durum: () => st, kapat: dinleKapat,
+  bayt: n => { const f = (st.finaller || []).find(x => x.n === n && x.p2p); return f ? p2pFinalBayt(f) : Promise.reject(new Error('final yok')); },
+};
+
 $('#finpanel').addEventListener('click', e => {
   const z = e.target.closest('.fp-zaman');
   if (z) {   // zamana tıkla: video odada oraya
@@ -1483,8 +1608,12 @@ $('#finpanel').addEventListener('click', e => {
   } else if (f === 'dinle-kisi') {
     const secler = kayitlilar().filter(x => kaydeden(x) === b.dataset.p).sort((x, y) => x.s - y.s);
     if (secler.length) startLocal('dinle', secler[0], secler.slice(1));
+  } else if (f === 'birlikte') {
+    if ((st.finaller || []).length) dinleAc();
+    else { indirNe = 'dinle'; indirBekle = 0; indirGordu = false; send({ t: 'final' }); renderIndirme(); }   // final yok: önce hazırlanır, gelince açılır
   } else if (f === 'indir') {
-    indirBekle = ((st.finaller || []).slice(-1)[0] || { n: 0 }).n;
+    indirNe = 'indir';
+    indirBekle = ((st.finaller || []).slice(-1)[0] || { n: 0 }).n; indirGordu = false;
     send({ t: 'final' });
     renderIndirme();
   }
@@ -1533,6 +1662,9 @@ function renderAyarlar() {
     (ALT && ALT.satirlar.some(l => l.o) ? ay('🔤 Altyazı yazısı', sec('yazi', yaziPref, [['latin', 'Latin'], ['orijinal', 'Orijinal']])) : '') +
     ay('🎙️ Gürültü engelleme', sec('gurultu', gurultuPref, [['yok', 'Yok'], ['tarayici', 'Tarayıcı'], ['rnnoise', 'RNNoise']]),
       bilgiBtn('Gürültü engelleme', 'Kayıt alırken ortam gürültüsü: Tarayıcı = cihazın kendi engellemesi, RNNoise = yapay zekâ ile (her cihazda aynı).', 'Şarkı söylüyorsan Yok.')) +
+    (st.p2p ? ay('🛡️ IP\'mi gizle', sec('ipgizle', ipGizle ? 'acik' : 'kapali', AK),   // P2P kararı (2026-12-07): isteğe bağlı, varsayılan kapalı
+      bilgiBtn('IP\'mi gizle', 'Açık: şarkı aktarımında bağlantın Cloudflare\'in aktarıcısından (TURN) geçer; odadakiler IP adresini görmez. Aktarım biraz yavaşlayabilir.',
+        'Kapalı: oyuncularla doğrudan bağlanırsın; odadakiler IP adresini görebilir.')) : '') +
     `</div><div class="grup"><h3>Oda (herkes için)</h3>` +
     ay('🎧 Başkalarının kayıtlarını duy', sec('kayit_duy', oda.kayit_duy !== false, EH),
       bilgiBtn('Başkalarının kayıtlarını duy', 'Hayır: herkes yalnız kendi kaydını duyar; başkalarının bölümünde yalnız müzik çalar.')) +
@@ -1591,6 +1723,7 @@ $('#ayarlar').addEventListener('click', e => {
   else if (g === 'muzik') { muzikPref = v; store.set('kio-dub-muzik', v); }
   else if (g === 'altyazi') { altyaziPref = v; store.set('kio-dub-altyazi', v); lastSub = -2; }
   else if (g === 'gurultu') { gurultuPref = v; store.set('kio-dub-gurultu', v); }
+  else if (g === 'ipgizle') ipGizleDegis(v === 'acik');
   else if (IZINLER.includes(g)) send({ t: 'ayar', k: g, v: v === 'true' });
   else if (g === 'sozler') { sozPref = v; store.set('kio-dub-sozler', v); renderLyrics(); }
   else if (g === 'yazi') { yaziPref = v; store.set('kio-dub-yazi', v); lastSub = lastLy = -2; renderLyrics(); }
@@ -1745,6 +1878,20 @@ function p2pDurum() {     // her durum iletisinde
   for (const id of Object.keys(P2P.yollanan)) if (((hz[id] || {})[me.pid] || 'bekliyor') === P2P.yollanan[id] || !hz[id]) delete P2P.yollanan[id];
   p2pDagit();
 }
+/* "IP'mi gizle" (P2P kararı, 2026-12-07): bu cihaz; açıksa bağlantılar yalnız aktarıcıdan (TURN, iceTransportPolicy relay).
+   Aktarıcı yoksa doğrudan bağlantıya düşülmez (söz IP'nin görünmemesi): aktarım kurulamaz, oyuncu uyarılır. */
+let ipGizle = store.get('kio-dub-ipgizle') === '1';
+function ipGizleUyar() {
+  if (ipGizle && P2P.ag && !P2P.turnVar) toast('IP gizleme açık ama aktarıcıya ulaşılamadı: şarkı alıp veremezsin. Kapatırsan doğrudan bağlanırsın.');
+}
+function ipGizleDegis(ac) {
+  ipGizle = ac;
+  if (ac) store.set('kio-dub-ipgizle', '1'); else store.del('kio-dub-ipgizle');
+  if (!P2P.ag) return;
+  P2P.ag.iceGuncelle(P2P.ice || [], ac);
+  for (const es of [...P2P.ag.esler.values()]) P2P.ag._yenile(es);   // kurulu bağlantılar yeni ayarla baştan (aktarım kaldığı bloktan sürer)
+  ipGizleUyar();
+}
 async function p2pKur() {
   if (P2P.ag || P2P.kuruluyor || !me.pid || P2P.pid !== me.pid || performance.now() < P2P.kurSonra) return;
   P2P.kuruluyor = true;
@@ -1753,7 +1900,9 @@ async function p2pKur() {
     const ice = await KIOP2P.turnAl('turn', me.pid, anahtar());
     P2P.ag = KIOP2P.ag({ ben: me.pid, yolla: m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); },
       iceServers: ice.iceServers || [], enCok: 2 * (st.p2p ? st.p2p.sinir.parca : 20 << 20) });
-    P2P.ag.on('ilerleme', x => { P2P.ilerleme[x.id] = x; renderP2P(); if (p2pCalan() && x.id === st.video.id) renderSes(); });
+    P2P.ice = ice.iceServers || []; P2P.turnVar = !!ice.turn;
+    if (ipGizle) { P2P.ag.iceGuncelle(P2P.ice, true); ipGizleUyar(); }   // henüz bağlantı yok: ilk bağlantıdan itibaren yalnız aktarıcı
+    P2P.ag.on('ilerleme', x => { P2P.ilerleme[x.id] = x; if (x.id.startsWith('final:')) return renderIndirme(); renderP2P(); if (p2pCalan() && x.id === st.video.id) renderSes(); });
     P2P.ag.on('gonderim', x => p2pGunluk('gonderim', x)).on('baglanti', x => p2pGunluk('baglanti', x));
     if (ice.ttl > 600) setTimeout(p2pTurnYenile, (ice.ttl - 300) * 1000);
     P2P.kurDene = 0; P2P.kurSonra = 0;
@@ -1777,12 +1926,14 @@ function p2pSinama() {   // yalnız sınama sunucusunda (KIO_P2P_SINAMA): şark�
     yavas: ms => { P2P.ag.gecikme = ms; },
     butce: b => { P2P_BUTCE = b; },                                                                  // WS kopması
     wsKopar: () => ws.close(), ws: () => ws.readyState, baglan: pid => { P2P.ag.baglan(pid); },
+    ag: () => P2P.ag,                                                                                // tools/test_ip_gizle.py
   };
 }
 async function p2pTurnYenile() {   // TURN kimliğinin süresi dolmadan (Cloudflare, 1 saat)
   if (!P2P.ag) return;
   const ice = await KIOP2P.turnAl('turn', me.pid, anahtar());
   if (ice.iceServers && ice.iceServers.length) P2P.ag.iceGuncelle(ice.iceServers);
+  if (ice.iceServers && ice.iceServers.length) { P2P.ice = ice.iceServers; P2P.turnVar = !!ice.turn; }
   if (ice.ttl > 600) setTimeout(p2pTurnYenile, (ice.ttl - 300) * 1000);
 }
 function p2pOyn() {
@@ -2033,6 +2184,7 @@ function p2pDebug() {     // kioDebug().p2p (tools/test_p2p_oda.py): konum, hede
     ag: P2P.ag ? P2P.ag.durum() : null, yt: !!ytPlayer, ytBetik: typeof YT !== 'undefined', kapak: !$('#kapak').hidden, actx: actx ? actx.state : null,
     oyn: o ? { id: o.id, caliyor: o.caliyor(), ps: o.getPlayerState(), konum: o.konum(), yeniden: o.yenidenSay, sonFark: o.sonFark, sure: o.sure } : null,
     run: P2P.run ? { m: P2P.run.mTarget, v: P2P.run.vTarget, o: P2P.run.oTarget } : null,
+    final: Object.fromEntries(Object.entries(P2P.final).map(([id, e]) => [id, e.bayt ? e.bayt.byteLength : 0])),   // test_p2p_final.py: bellekteki finaller
     hedef: roomVt(), mutlak: performance.timeOrigin + simdi, cikis: !!(actx && actx.getOutputTimestamp && actx.getOutputTimestamp().performanceTime > 0) };
 }
 
