@@ -113,20 +113,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # --- İmzalama (ileride: SignPath Foundation, başvuru sonra) ---
-      # SignPath imzasız dosyayı yukarıdaki artifact'tan alır (steps.yukle.outputs.artifact-id) ve imzalı
-      # kopyayı geri verir. Onaydan sonra buraya eklenecek, kabaca:
-      #   - uses: signpath/github-action-submit-signing-request@v1
-      #     with:
-      #       api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-      #       organization-id: <...>
-      #       project-slug: KaraokeIO
-      #       signing-policy-slug: release-signing
-      #       github-artifact-id: ${{ steps.yukle.outputs.artifact-id }}
-      #       wait-for-completion: true
-      #       output-artifact-directory: app/dist/imzali
-      # ve aşağıdaki Release adımı app/dist/imzali içindeki dosyayı yükler.
-
       - name: GitHub Release (yalnız etiketli koşu)
         if: github.ref_type == 'tag'
         env:

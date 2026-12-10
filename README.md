@@ -15,12 +15,11 @@ and in a room the song travels from device to device over WebRTC.
 [![Python 3.11](https://img.shields.io/badge/Python-3.11%20%28embedded%29-3776ab?style=flat-square&logo=python&logoColor=white)](app/derle.py)
 [![Demucs 4.0.1](https://img.shields.io/badge/Demucs-4.0.1%20htdemucs-f4c430?style=flat-square)](app/py/requirements.txt)
 [![Version 0.2.0](https://img.shields.io/badge/version-0.2.0%20%28no%20release%20yet%29-24292f?style=flat-square)](app/package.json)
-[![Code signing: SignPath, pending](https://img.shields.io/badge/code%20signing-SignPath%20%28pending%29-4493f8?style=flat-square)](CODE_SIGNING_POLICY.md)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 
 <sub>Every section: **English** first, then **Türkçe** · Her bölümde önce İngilizce, sonra Türkçe</sub>
 
-<a href="#download"><img alt="Download" src="https://img.shields.io/badge/Download-4493F8?style=for-the-badge" height="40"></a> <a href="#showcases"><img alt="Showcases" src="https://img.shields.io/badge/Showcases-24292f?style=for-the-badge" height="40"></a> <a href="#how-it-works"><img alt="How it works" src="https://img.shields.io/badge/How%20it%20works-24292f?style=for-the-badge" height="40"></a> <a href="CODE_SIGNING_POLICY.md"><img alt="Code signing policy" src="https://img.shields.io/badge/Code%20signing%20policy-24292f?style=for-the-badge" height="40"></a>
+<a href="#download"><img alt="Download" src="https://img.shields.io/badge/Download-4493F8?style=for-the-badge" height="40"></a> <a href="#showcases"><img alt="Showcases" src="https://img.shields.io/badge/Showcases-24292f?style=for-the-badge" height="40"></a> <a href="#how-it-works"><img alt="How it works" src="https://img.shields.io/badge/How%20it%20works-24292f?style=for-the-badge" height="40"></a> <a href="PRIVACY.md"><img alt="Privacy policy" src="https://img.shields.io/badge/Privacy%20policy-24292f?style=for-the-badge" height="40"></a>
 
 <br />
 
@@ -49,15 +48,11 @@ cihazdan cihaza gider, sunucu yalnız bağlantıyı kurar.
 ## Download / İndirme
 
 Installers are built by GitHub Actions and published on the Releases page (`KaraokeIO-Kurulum-<version>.exe`).
-They are not code-signed yet, so Windows SmartScreen may warn on first run.
+They are not code-signed, so Windows SmartScreen may warn on first run. What the app sends over the network:
+[privacy policy](PRIVACY.md).
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/) (application pending). See the
-[code signing policy](CODE_SIGNING_POLICY.md), which also covers what the app sends over the network.
-
-Kurulum dosyası GitHub Actions'ta derlenir ve Releases sayfasında yayınlanır. Henüz imzalı değil: Windows
-SmartScreen ilk açılışta uyarabilir. İmzalama SignPath Foundation'a başvuruldu; kurallar ve uygulamanın ağa ne
-gönderdiği: [imzalama politikası](CODE_SIGNING_POLICY.md).
+Kurulum dosyası GitHub Actions'ta derlenir ve Releases sayfasında yayınlanır. İmzalı değil: Windows
+SmartScreen ilk açılışta uyarabilir. Uygulamanın ağa ne gönderdiği: [gizlilik politikası](PRIVACY.md).
 
 <a id="showcases"></a>
 
@@ -215,8 +210,7 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
 
 ## Known limitations / Bilinen sınırlar
 
-- No release has been published yet. Version 0.2.0 is built by the workflow as an unsigned artifact; signing waits
-  for the SignPath Foundation.
+- No release has been published yet. Version 0.2.0 is built by the workflow as an unsigned artifact.
 - The installer is large: 436 MB, about 1.2 GB once installed (measured 2026-12-07), because it carries Python,
   PyTorch, FFmpeg and the model.
 - Without an NVIDIA GPU separation runs on the CPU: a 4-minute song took 275–354 s in the measurement, against ~10 s
@@ -227,7 +221,7 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
   tests are still open, and the TURN relay works only once the room server has its Cloudflare credentials.
 - Separation is not perfect: on dense mixes, backing vocals and reverb tails can stay audible in the music.
 
-- Henüz yayınlanmış sürüm yok. 0.2.0 iş akışında imzasız artifact olarak derleniyor; imza SignPath Foundation'ı bekliyor.
+- Henüz yayınlanmış sürüm yok. 0.2.0 iş akışında imzasız artifact olarak derleniyor.
 - Kurulum dosyası büyük: 436 MB, kurulunca yaklaşık 1,2 GB (2026-12-07 ölçümü); içinde Python, PyTorch, FFmpeg ve model var.
 - NVIDIA ekran kartı yoksa ayırma işlemcide yapılır: ölçümde 4 dakikalık şarkı 275–354 sn sürdü, RTX 4060'ta ~10 sn.
 - 20 dakikadan uzun dosya ayrılmaz; 10 dakikadan uzun şarkı odaya eklenemez.
@@ -257,7 +251,7 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
 
 | Page / Sayfa | Contents / İçerik |
 |---|---|
-| [Code signing policy](CODE_SIGNING_POLICY.md) | What is signed, team roles, release process, privacy policy / İmzalama, roller, sürüm, gizlilik |
+| [Privacy policy](PRIVACY.md) | What the app sends over the network / Uygulamanın ağa ne gönderdiği |
 | [Third-party notices](THIRD_PARTY_NOTICES.md) | Components in the installer and their licenses / Paketteki bileşenler ve lisansları |
 | [Legacy command-line toolchain](docs/legacy-toolchain.md) | `prepare.py`, local party mode, lyrics repair (Turkish) / Eski komut satırı araçları |
 | [Room server deployment](deploy/oyun/README.md) | Docker Compose deployment of the room site (Turkish) / Oda sunucusunun kurulumu |
