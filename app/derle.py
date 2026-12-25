@@ -24,6 +24,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -38,6 +39,7 @@ AGIRLIK_URL = f"https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/{AGIRLI
 TORCH_INDEX = "https://download.pytorch.org/whl/cpu"
 CLOUDFLARED_SURUM = "2026.12.2"            # sürüm değişince özet de değişir (GitHub sürüm sayfasında yazar)
 CLOUDFLARED_SHA256 = "6957105acaf646bd45a85f651057bde93738a7124dc41d6324f8abfe530a7264"
+DENEME, BEKLE = 5, 5                       # indirme: en çok 5 deneme, aralar 5, 10, 15, 20 sn
 UV_SURUM = "0.13.13"                       # PATH'te uv yoksa bu sürüm önbelleğe indirilir (sistem kurulmaz)
 UV_URL = f"https://github.com/astral-sh/uv/releases/download/{UV_SURUM}/uv-x86_64-pc-windows-msvc.zip"
 
@@ -56,8 +58,17 @@ def indir(url: str, hedef: Path) -> Path:
     hedef.parent.mkdir(parents=True, exist_ok=True)
     gecici = hedef.with_suffix(hedef.suffix + ".part")
     print(f"  indiriliyor: {url}")
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "KaraokeIO-derleme"}), timeout=120) as r, open(gecici, "wb") as f:
-        shutil.copyfileobj(r, f, 1 << 20)
+    for deneme in range(1, DENEME + 1):              # anlık kesinti (5xx, 429, kopma) derlemeyi düşürmesin; 404 gibi kalıcı hata hemen durur
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "KaraokeIO-derleme"}), timeout=120) as r, open(gecici, "wb") as f:
+                shutil.copyfileobj(r, f, 1 << 20)
+            break
+        except OSError as e:                         # URLError ve HTTPError de OSError
+            kod = getattr(e, "code", None)
+            if deneme == DENEME or (kod is not None and kod < 500 and kod != 429):
+                raise
+            print(f"  olmadı ({e}); {deneme * BEKLE} sn sonra yeniden", flush=True)
+            time.sleep(deneme * BEKLE)
     gecici.replace(hedef)
     return hedef
 
