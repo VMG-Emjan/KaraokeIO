@@ -22,7 +22,7 @@
     if (s.durum === 'hata') return 'Ayrılamadı: ' + (s.hata || '');
     if (s.durum === 'iptal') return 'İptal edildi';
     if (uzun(s)) return '10 dakikadan uzun; odaya eklenemez';
-    return [s.sanatci, fmt(s.sure), s.soz ? 'sözlü' : ''].filter(Boolean).join(' · ');
+    return [s.sanatci, fmt(s.sure), s.soz ? 'sözlü' : '', s.video ? 'görüntülü' : ''].filter(Boolean).join(' · ');
   }
 
   function oge(s) {

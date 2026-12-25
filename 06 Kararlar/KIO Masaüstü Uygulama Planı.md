@@ -169,7 +169,7 @@ Her aşama kendi sınamasıyla biter. Commit, push ve sunucuya gönderim her aş
 | 1 | **İlk denenebilir sürüm: ayırıcı** (sunucu yok) | Windows kurulum paketi. Dosya bırak → ayır (CPU ya da GPU) → vokal ve müzik sürgüleri, karaoke çal, sözler (LRC / SRT ya da LRCLIB) eşzamanlı, parçaları dışa aktar (wav / m4a). İlerleme çubuğu, iptal | Paket temiz bir Windows kullanıcısında kurulur, 3 farklı dosya ayrılır. Sınama: `app/py` birim sınamaları ve Playwright'ın Electron sürücüsüyle arayüz denemesi |
 | 2 | **Oda ve P2P** (yerel sunucuda) | `tools/party.py` ile: sinyal, şarkı kaydı, TURN ucu, `KIO.sesOynatici`, P2P aktarım, hazır %, eşzamanlı çalma, kayıt. YouTube yolu bu aşamada bayrakla yanında durur, silinmez | Bir uygulama ve iki pencere (biri tarayıcıdan, S2'ye göre) aynı odada: şarkı eklenir, parçalar P2P gider, üçü aynı anda çalar (fark < 50 ms), kayıt yapılır. `test_dublaj.py` şarkı kimliğiyle, yeni `test_sinyal.py`, öteki `--ws` sınamaları geçer |
 | 3 | **Final** | `OfflineAudioContext` ile yerel final, Birlikte dinle ve Hype, uygulamada final mp3 / mp4 | Sunucuda final dosyası oluşmuyor. Final Web Audio'da ve `final.py`'de aynı sesi veriyor (bugünkü karşılaştırma sınaması) |
-| 4 | **Görüntü** (S3'e göre) | Sözler ve görsel ekranı. S3 (a) ise bu aşamada kendi videosu: 480p önizleme P2P gider, `<video muted>` ses saatine bağlı oynar | 3 kişilik odada video ile ses kayması < 100 ms |
+| 4 | **Görüntü** (S3'e göre; **2026-12-25'te yapıldı**, [[KIO Oda ve P2P Tasarımı]] "Şarkının görüntüsü") | Sözler ve görsel ekranı. S3 (a) ise bu aşamada kendi videosu: 480p önizleme P2P gider, `<video muted>` ses saatine bağlı oynar | 3 kişilik odada video ile ses kayması < 100 ms |
 | 5 | **Sunucu temizliği** | YouTube oynatıcısı, `ses.py`, ses ve işçi uçları, işçi kabı kalkar. #35 yerine yeni madde, #33 sadeleşir, aydınlatma güncellenir (#34, altı yerde sürüm). S4'e göre `kio/download.py` | Bütün sınamalar geçer. Sunucuda ses yolu yok |
 | 6 | **Dağıtım ve açılış** | İmzalı kurulum paketi, otomatik güncelleme, `/dublaj/uygulama` sayfası, GPU paketi indirme. B6'nın yeni hali. İmzalama sertifikasının bedeli (yıllık ~10–400 $, türüne göre) o aşamada Güven'e sorulur | Güven'in onayıyla yayın |
 
@@ -266,7 +266,7 @@ Güven'in PC'sinde ölçüldü: RTX 4060 Laptop, Intel Iris Xe, 16 mantıksal ç
 ## 11. Aşama 1: ayırıcı (2026-11-30, kodlandı, GitHub'da)
 
 **Ne var:**
-- Windows uygulaması. Dosya sürüklenir ya da seçilir (mp3, wav, flac, m4a, ogg, mp4, mkv…; video gönderilmez, yalnız sesi ayrılır).
+- Windows uygulaması. Dosya sürüklenir ya da seçilir (mp3, wav, flac, m4a, ogg, mp4, mkv…; sesi ayrılır, videonun görüntüsü 2026-12-25'ten beri sessiz 480p kopya olarak yalnız odadakilere gider).
 - Ayırma htdemucs ile CPU'da ya da CUDA'da. Sıra var; ilerleme, kalan süre ve iptal gösteriliyor.
 - Kütüphane: dosyadaki etiket ve kapak okunur, kaynak dosya kopyalanmaz.
 - Çalar: vokal ve müzik sürgüleri, "Karaoke / Özgün / Yalnız vokal" düğmeleri.

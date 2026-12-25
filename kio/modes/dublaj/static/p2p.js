@@ -29,7 +29,9 @@
   const EN_COK = 10 * 1024 * 1024;    // alıcı: şarkı başına en çok (tasarım D4)
   const PARCALAR = ['muzik', 'vokal'];
   const EN_COK_FINAL = 20 * 1024 * 1024;   // odanın dublaj mp3'ü (oda sahibi üretir, id "final:<video>:<n>"): tek parça, en çok bu kadar
-  const TURLER = [PARCALAR, ['final']];    // bir manifestin parça kümesi: şarkı (müzik + vokal) ya da final
+  const TURLER = [PARCALAR, ['final'], ['video']];   // bir manifestin parça kümesi: şarkı (müzik + vokal), final ya da şarkının
+                                      // görüntüsü (sessiz 480p kopya, id "video:<şarkı>"; en çok EN_COK_FINAL kadar)
+  const VIDEO_ES = 2;                 // gönderen: aynı anda en çok bu kadar görüntü; ses giderken görüntü bekler
   const adlari = (p) => { const k = Object.keys(p || {}); return TURLER.find(t => t.length === k.length && t.every(a => k.includes(a))) || null; };
   const ICE_BEKLE = 3000;             // ms: "disconnected" bu kadar sürerse restartIce
   const YENILE = 10000;               // ms: restartIce'tan sonra bağlanmadıysa bağlantı baştan
@@ -57,7 +59,7 @@
     if (!m || typeof m.id !== 'string' || !m.id || !m.parcalar) return false;
     const adlar = adlari(m.parcalar);
     if (!adlar) return false;
-    if (adlar[0] === 'final') enCok = EN_COK_FINAL;
+    if (adlar[0] === 'final' || adlar[0] === 'video') enCok = EN_COK_FINAL;
     let top = 0;
     for (const ad of adlar) {
       const x = m.parcalar[ad];
@@ -275,13 +277,20 @@
     }
 
     _dagit() {
-      while (this.aktif.size < this.esZaman && this.kuyruk.length) {
-        const g = this.kuyruk.shift();
-        this.aktif.add(g);
-        this._gonder(g).finally(() => { this.aktif.delete(g); this._dagit(); });
+      const video = g => g.parca === 'video';
+      for (const v of [false, true]) {                             // görüntü sesin yerini tutmaz: ayrı sayılır
+        while ([...this.aktif].filter(g => video(g) === v).length < (v ? VIDEO_ES : this.esZaman)) {
+          const g = this.kuyruk.find(x => video(x) === v);
+          if (!g) break;
+          this.kuyruk = this.kuyruk.filter(x => x !== g);
+          this.aktif.add(g);
+          this._gonder(g).finally(() => { this.aktif.delete(g); this._dagit(); });
+        }
+        this.kuyruk.filter(g => video(g) === v).forEach((g, i) => this._kanal(g.es, { k: 'sirada', no: g.no, sira: i + 1 }));
       }
-      this.kuyruk.forEach((g, i) => this._kanal(g.es, { k: 'sirada', no: g.no, sira: i + 1 }));
     }
+
+    _sesGidiyor() { return [...this.aktif, ...this.kuyruk].some(g => g.parca !== 'video' && !g.dur); }
 
     async _gonder(g) {
       const { es, no, buf } = g, dc = es.dc, n = Math.ceil(buf.byteLength / VERI);
@@ -290,6 +299,7 @@
       let blok = g.bas;
       try {
         for (; blok < n; blok++) {
+          while (g.parca === 'video' && !g.dur && dc.readyState === 'open' && this._sesGidiyor()) await new Promise(ok => setTimeout(ok, 100));
           if (g.dur) return olay('durdu', blok);
           if (dc.readyState !== 'open') throw new Error('kanal kapalı');
           if (dc.bufferedAmount > UST) await this._bekle(g, dc);

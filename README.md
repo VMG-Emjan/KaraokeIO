@@ -81,12 +81,14 @@ Drop a song or a video on the window, or pick it with "Dosya seç". The local Py
 and length with FFprobe, runs Demucs htdemucs on the GPU when CUDA is available and on the CPU otherwise, and writes
 the vocal and music stems into your library (`%LOCALAPPDATA%\KaraokeIO\kutuphane`): FLAC for export, M4A for playback
 and rooms. Files are separated one at a time; the rest wait in the queue and can be cancelled. The source file is
-not copied, and a video is never sent anywhere: only its sound is decoded.
+not copied. If it is a video, a silent 480p copy is kept in your library and goes to the players only when you add the
+song to a room.
 
 Şarkıyı ya da videoyu pencereye bırak ya da "Dosya seç" ile seç. Yerel Python işlemi etiketleri, kapağı ve süreyi
 FFprobe ile okur; CUDA varsa GPU'da, yoksa işlemcide Demucs htdemucs çalıştırır ve vokal ile müziği kütüphanene
 (`%LOCALAPPDATA%\KaraokeIO\kutuphane`) yazar: dışa aktarma için FLAC, çalma ve oda için M4A. Dosyalar tek tek ayrılır,
-kalanlar sırada bekler ve iptal edilebilir. Kaynak dosya kopyalanmaz; video hiçbir yere gönderilmez, yalnız sesi çözülür.
+kalanlar sırada bekler ve iptal edilebilir. Kaynak dosya kopyalanmaz. Dosya videoysa
+kütüphanende sessiz 480p bir kopyası durur; yalnız şarkıyı bir odaya eklersen odadakilere gider.
 
 ### Sing with synced lyrics / Zamanlı sözlerle söyle
 

@@ -2,10 +2,11 @@
 Yalnız KIO_P2P=1 iken (server.py yönlendirir; bayrak yokken bu iletiler yok sayılır).
 
 Sıraya YouTube linki yerine şarkının değişmez manifesti girer: süre, iki parçanın (müzik, vokal) boyutu ve SHA-256'sı.
-Sesin kendisi sunucuya gelmez; oyuncular arasında WebRTC ile gider (static/p2p.js). Sunucu yalnız kimin neyi
-aldığını izler ve şarkıyı herkes hazır olunca açar.
+Şarkı videoysa manifestte ayrıca "video" vardır: odada gösterilen sessiz kopyanın boyutu ve SHA-256'sı. Görüntü hazırlığa
+girmez: şarkı onu beklemeden açılır, gelince görünür. Ses ve görüntü sunucuya gelmez; oyuncular arasında WebRTC ile gider
+(static/p2p.js). Sunucu yalnız kimin neyi aldığını izler ve şarkıyı herkes hazır olunca açar.
 
-    istemci → sunucu   {t: "sarki_ekle", man: {sure, parcalar: {muzik: {boyut, sha256}, vokal: {...}}}, ad, soz, istek}
+    istemci → sunucu   {t: "sarki_ekle", man: {sure, parcalar: {muzik: {boyut, sha256}, vokal: {...}}, video?}, ad, soz, istek}
     sunucu  → ekleyen  {t: "sarki_eklendi", istek, id}          (ekleyen parçaları bu kimlikle sunar: ag.sun)
     istemci → sunucu   {t: "hazirlik", id, durum}                (durum: SIRA'dan biri ya da "hata")
     sunucu  → istemci  {t: "hazirlik_ret", id, durum}            (geçiş reddedildi; durum sunucudaki)
@@ -91,7 +92,13 @@ def manifest(m) -> tuple[dict | None, str | None]:
         if x["boyut"] > PARCA_EN_COK:
             return None, f"Şarkının bir parçası en çok {PARCA_EN_COK >> 20} MB olabilir."
         p[ad] = {"boyut": x["boyut"], "sha256": x["sha256"]}
-    return {"sure": sure, "parcalar": p}, None
+    out = {"sure": sure, "parcalar": p}
+    if (v := m.get("video")) is not None:        # isteğe bağlı: görüntünün sessiz kopyası
+        if not isinstance(v, dict) or not isinstance(v.get("boyut"), int) or isinstance(v["boyut"], bool) \
+                or not 0 < v["boyut"] <= PARCA_EN_COK or not isinstance(v.get("sha256"), str) or not HEX_RE.match(v["sha256"]):
+            return None, "Şarkı bilgisi bozuk."
+        out["video"] = {"boyut": v["boyut"], "sha256": v["sha256"]}
+    return out, None
 
 
 def gecis_gecerli(once: str | None, sonra: str) -> bool:

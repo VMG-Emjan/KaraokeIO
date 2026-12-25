@@ -117,6 +117,15 @@ def sure_kanal(f: Path) -> tuple[float, int]:
     return float(d["format"]["duration"]), int(d["streams"][0]["channels"])
 
 
+def goruntu(f: Path) -> list:
+    """[kodek, en, boy, kare hızı, ses var mı]"""
+    p = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,avg_frame_rate", "-of", "json", str(f)],
+                       capture_output=True, text=True)
+    A = json.loads(p.stdout or "{}").get("streams") or []
+    v = next((x for x in A if x["codec_type"] == "video"), None)
+    return [v["codec_name"], v["width"], v["height"], round(eval(v["avg_frame_rate"])), any(x["codec_type"] == "audio" for x in A)] if v else []
+
+
 def uc_sinamasi(d: Path, o: dict) -> None:
     print("Yerel uç")
     kut = d / "kutuphane"
@@ -167,15 +176,27 @@ def uc_sinamasi(d: Path, o: dict) -> None:
         k, liste = uc.istek("/sarkilar")
         bak(k == 200 and [x["id"] for x in liste] == [kid], "kütüphane listesi")
 
-        # başka biçimler: sesli video (yalnız sesi ayrılır) ve flac
-        ff("-f", "lavfi", "-i", "color=c=green:s=320x240:d=8", "-f", "lavfi", "-i", "sine=f=440:d=8", "-c:v", "libx264",
+        # başka biçimler: sesli video (sesi ayrılır, görüntüsünden sessiz 480p kopya) ve flac
+        ff("-f", "lavfi", "-i", "testsrc2=s=1280x720:r=50:d=8", "-f", "lavfi", "-i", "sine=f=440:d=8", "-c:v", "libx264",
            "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(d / "klip.mp4"))
         ff("-f", "lavfi", "-i", "sine=f=550:d=8", "-ac", "2", "-ar", "48000", "-c:a", "flac", str(d / "parca.flac"))
         for ad in ("klip.mp4", "parca.flac"):
             k, b = uc.istek("/ekle", {"yol": str(d / ad)})
             s = uc.bekle(b["id"]) if k == 200 else b
             ok = s.get("durum") == "hazir" and abs(sure_kanal(kut / b["id"] / "muzik.m4a")[0] - 8) < 0.2
-            bak(ok and not any(f.suffix == ".mp4" for f in (kut / b["id"]).iterdir()), f"{ad} ayrıldı (video kopyalanmaz)")
+            bak(ok and not any(f.suffix == ".mp4" for f in (kut / b["id"]).iterdir()), f"{ad} ayrıldı (kaynak kopyalanmaz)")
+            gor = kut / b["id"] / "video.webm"
+            if ad == "klip.mp4":
+                bak(s.get("video") is True and goruntu(gor) == ["vp9", 854, 480, 30, False], f"görüntünün oda kopyası: {goruntu(gor)}")
+                gor.unlink()                             # görüntüsü alınmadan ayrılmış eski şarkı: yeniden eklenince yalnız görüntü hazırlanır
+                onceki = (kut / b["id"] / "vokal.flac").stat().st_mtime_ns
+                ilk = uc.istek("/ekle", {"yol": str(d / ad)})[1]
+                s = uc.bekle(b["id"])
+                bak(ilk["durum"] != "hazir" and s["durum"] == "hazir" and gor.exists() and (kut / b["id"] / "vokal.flac").stat().st_mtime_ns == onceki,
+                    "eski şarkı yeniden eklenince görüntüsü geldi, ses yeniden ayrılmadı")
+                bak(uc.istek("/ekle", {"yol": str(d / ad)})[1]["durum"] == "hazir", "görüntüsü olan şarkı yeniden işlenmez")
+            else:
+                bak(not gor.exists() and not s.get("video"), "ses dosyasında görüntü yok")
             uc.istek("/sil", {"id": b["id"]})
 
         k, b = uc.istek("/soz", {"id": kid, "yol": str(o["lrc"])})
@@ -264,16 +285,19 @@ def soz_sinamasi() -> None:
 
 
 def oda_kutuphanesi(kut: Path) -> tuple[str, str]:
-    """Sahte kütüphane: 20 sn'lik hazır şarkı (sözlü) ve 10 dk'dan uzun bir şarkı (bilgi.json'da 700 sn)."""
+    """Sahte kütüphane: 20 sn'lik hazır şarkı (sözlü, görüntülü) ve 10 dk'dan uzun bir şarkı (bilgi.json'da 700 sn)."""
     hazir, uzun = "0123456789abcdef", "fedcba9876543210"
     for kid, ad, sure in ((hazir, "Oda Şarkısı", 20), (uzun, "Uzun Şarkı", 700)):
         k = kut / kid
         k.mkdir(parents=True)
         ff("-f", "lavfi", "-i", "sine=f=440:d=20", "-ac", "2", "-c:a", "aac", "-b:a", "128k", str(k / "muzik.m4a"))
         ff("-f", "lavfi", "-i", "sine=f=660:d=20", "-ac", "1", "-c:a", "aac", "-b:a", "64k", str(k / "vokal.m4a"))
+        if kid == hazir:
+            ff("-f", "lavfi", "-i", "testsrc2=s=320x240:r=25:d=20", "-c:v", "libvpx-vp9", "-deadline", "realtime", "-cpu-used", "8", "-b:v", "300k",
+               "-pix_fmt", "yuv420p", str(k / "video.webm"))
         (k / "bilgi.json").write_text(json.dumps({"id": kid, "ad": ad, "sanatci": "KIO Sınama", "album": "", "sure": sure,
                                                   "dosya": "gizli-kaynak.mp3", "kapak": False, "soz": "dosya", "durum": "hazir",
-                                                  "hata": None, "eklendi": time.time()}, ensure_ascii=False), encoding="utf-8")
+                                                  "hata": None, "video": kid == hazir, "eklendi": time.time()}, ensure_ascii=False), encoding="utf-8")
         (k / "soz.json").write_text(json.dumps({"kaynak": "dosya", "satirlar": [{"s": i * 4 + 1, "e": i * 4 + 3, "t": f"satır {i}"} for i in range(3)]},
                                                ensure_ascii=False), encoding="utf-8")
     return hazir, uzun
@@ -302,7 +326,7 @@ def oda_sinamasi(d: Path, o: dict) -> None:
         r = subprocess.run(["node", "test/oda.test.js", kod, str(o["mp3"]), hazir, uzun], cwd=APP, env=ortam)
         bak(r.returncode == 0, "köprü sınaması (app/test/oda.test.js)")
     gunluk = "".join(p.read_text(encoding="utf-8") for p in (ddir / "log").glob("*.log"))
-    bak("/ses/" not in gunluk and not any(p.suffix == ".m4a" for p in ddir.rglob("*")), "sunucuda ses dosyası ve ses ucu yok")
+    bak("/ses/" not in gunluk and not any(p.suffix in (".m4a", ".webm") for p in ddir.rglob("*")), "sunucuda ses ve görüntü dosyası, ses ucu yok")
 
 
 def exe_ortam() -> dict:

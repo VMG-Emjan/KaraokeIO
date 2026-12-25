@@ -25,14 +25,14 @@ let hata = 0;
 const bak = (kosul, ad) => { console.log((kosul ? '  ✓ ' : '  ✗ ') + ad); if (!kosul) hata++; };
 const ozet = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const GIRIS = ([pid, ad]) => { localStorage.setItem('kio-dub-pid', pid); localStorage.setItem('kio-dub-name', ad); localStorage.setItem('kio-dub-av', '1');
-  sessionStorage.setItem('kio-dub-giris', '1'); localStorage.setItem('kio-aydinlatma', '2026-11-23'); localStorage.setItem('kio-mik-bilgi', '2026-11-23'); };
+  sessionStorage.setItem('kio-dub-giris', '1'); localStorage.setItem('kio-aydinlatma', '2026-12-07'); localStorage.setItem('kio-mik-bilgi', '2026-12-07'); };
 // Sayfada: köprüden şarkı iste, sonucu düz bilgiye çevir (tamponların boyutu ve SHA-256'sı)
 const ISTE = async () => {
   const v = await window.kioApp.odayaSarki();
   if (!v) return null;
   const hex = async (b) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((x) => x.toString(16).padStart(2, '0')).join('');
   return { anahtar: Object.keys(v).sort(), ad: v.ad, sure: v.sure, soz: v.soz, tampon: v.muzik instanceof ArrayBuffer && v.vokal instanceof ArrayBuffer,
-    muzik: v.muzik.byteLength, vokal: v.vokal.byteLength, muzikOzet: await hex(v.muzik), vokalOzet: await hex(v.vokal), json: JSON.stringify({ ad: v.ad, soz: v.soz }) };
+    video: v.video instanceof ArrayBuffer ? v.video.byteLength : null, muzik: v.muzik.byteLength, vokal: v.vokal.byteLength, muzikOzet: await hex(v.muzik), vokalOzet: await hex(v.vokal), json: JSON.stringify({ ad: v.ad, soz: v.soz }) };
 };
 
 async function secimPenceresi(app, tetik) {
@@ -72,8 +72,9 @@ async function kopru(app, oda) {
   await tikla(sec2, `.oge.hazir[data-id="${hazirId}"]`);
   const v = await sonuc;
   const dosya = (p) => path.join(KUT, hazirId, `${p}.m4a`);
-  bak(v && v.anahtar.join() === 'ad,muzik,soz,sure,vokal' && v.tampon, `dönen: ${v && v.anahtar.join(', ')} (ArrayBuffer)`);
+  bak(v && v.anahtar.join() === 'ad,muzik,soz,sure,video,vokal' && v.tampon, `dönen: ${v && v.anahtar.join(', ')} (ArrayBuffer)`);
   bak(v && v.muzik === fs.statSync(dosya('muzik')).size && v.vokal === fs.statSync(dosya('vokal')).size, `boyutlar dosyayla aynı (müzik ${v && v.muzik}, vokal ${v && v.vokal} bayt)`);
+  bak(v && v.video === fs.statSync(path.join(KUT, hazirId, 'video.webm')).size, `görüntünün sessiz kopyası geldi (${v && v.video} bayt)`);
   bak(v && v.muzikOzet === ozet(dosya('muzik')) && v.vokalOzet === ozet(dosya('vokal')), 'SHA-256 dosyayla aynı');
   bak(v && v.ad === 'KIO Sınama - Oda Şarkısı' && v.sure === 20 && v.soz && v.soz.satirlar.length === 3, `ad, süre, sözler: ${v && v.ad}, ${v && v.sure} sn, ${v && v.soz && v.soz.satirlar.length} satır`);
   const sizinti = [KUT, KUT.replace(/\\/g, '/'), 'gizli-kaynak', hazirId, '\\\\', 'C:'].filter((x) => v && v.json.includes(x));
@@ -87,6 +88,7 @@ async function kopru(app, oda) {
   const bekleYazi = await sec3.textContent('.durum.bekle');
   const v2 = await sonuc;
   const yeniId = crypto.createHash('sha256').update(fs.readFileSync(mp3)).digest('hex').slice(0, 16);
+  bak(v2 && !('video' in v2 && v2.video), 'görüntüsü olmayan şarkı görüntüsüz döner');
   bak(/Ayrılınca odaya eklenecek/.test(bekleYazi) && v2 && v2.vokal === fs.statSync(path.join(KUT, yeniId, 'vokal.m4a')).size && v2.ad === 'KIO Sınama - Deneme Şarkı',
     `ayrılmakta olan şarkı bekletildi ("${bekleYazi.split('·')[0].trim()}"), ${((Date.now() - t0) / 1000).toFixed(1)} sn sonra geldi`);
 }
@@ -105,6 +107,8 @@ async function ucUca(app, oda, alici) {
   const d = await alici.evaluate((i) => kioDebug().p2p.durum[i], id);
   bak(true, `tarayıcı şarkıyı P2P ile aldı, özet doğrulandı (${d}, ${((Date.now() - t0) / 1000).toFixed(1)} sn)`);
   await alici.waitForFunction((i) => kioDebug().p2p.video === i, id, { timeout: 15000 }).then(() => bak(true, 'şarkı odada açıldı (iki oyuncu)'), () => bak(false, 'şarkı odada açılmadı'));
+  await alici.waitForFunction((i) => { const g = kioDebug().p2p.goruntu; return g.id === i && g.gorunur && g.en === 320; }, id, { timeout: 20000 })
+    .then(() => bak(true, 'şarkının görüntüsü tarayıcıdaki oyuncuda göründü'), () => bak(false, 'görüntü gelmedi'));
   if (goruntu) await oda.screenshot({ path: path.join(goruntu, 'oda.png') });
 }
 

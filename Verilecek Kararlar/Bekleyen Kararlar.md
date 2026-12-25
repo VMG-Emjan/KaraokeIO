@@ -28,6 +28,7 @@ Her sorunun ilk seçeneği öneridir. Öneri thread'den değil yalnız yönlendi
 - Sunucu (OVH) için yurt dışı aktarım dayanağı, KVKK m.9: standart sözleşme ve Kurul'a bildirim tarihi (hukukçu):
 - **Yeni (7 Aralık 2026, P2P metni):** Cloudflare (STUN / TURN) için yurt dışı aktarım dayanağı, KVKK m.9: standart sözleşme ve Kurul'a bildirim tarihi. Cloudflare metinde "bizim adımıza işleyen" olarak geçiyor (hesap Emircan'ın); hukukçu doğrular:
 - **Yeni (7 Aralık 2026):** Masaüstü uygulamasının LRCLIB'e söz isteği (sanatçı, ad, süre ve kullanıcının IP'si; istek kullanıcının bilgisayarından gider) için ayrıca m.9 dayanağı gerekiyor mu (hukukçu):
+- **Yeni (25 Aralık 2026):** Gizlilik sayfası (Türkçe ve İngilizce) yalnız şarkının "ses dosyası"ndan söz ediyor; uygulamadan eklenen videonun sessiz kopyası da oyunculara doğrudan gidiyor. Canlıya çıkmadan önce metne eklenmeli (metin sürümü değişir, Değişmez #34): metin onayı Güven'in.
 - Ücretli hizmet sayfası (mesafeli satış, ön bilgilendirme, cayma hakkı): ücretli özellik gelince; şimdilik boş kalabilir.
 
 Sayfalardaki sarı boşluk sayısı (metin sürümü 2026-12-07): gizlilik 12 (Türkçe ve İngilizce aynı), koşullar 5. Dolanlar Türkçe ve İngilizce sayfaya birlikte yazılır.

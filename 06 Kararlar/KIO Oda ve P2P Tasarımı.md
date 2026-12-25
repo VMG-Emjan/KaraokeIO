@@ -299,3 +299,23 @@ Emircan (aynen): "Kicklenen kişi invite ile girebilsin sadece". Tasarım onayı
 - **İngilizcede dinle sayfası takılıyordu (eskiden var; düzeltildi, 2026-12-07):** `kio.js` çeviri gözlemcisi boş (`""`) `aria-label` / `title` / `placeholder` değerini çevrilmiş sayıp aynı değeri geri yazıyor, yazma yeni gözlem kaydı doğuruyor, sonsuz döngü; `kio-dinle.js` "Katıl"dan sonra `.dn-nokta`'ya `aria-label=""` yazdığı için dinle sayfası İngilizce arayüzde çöküyordu. Düzeltme gözlemcide: `v && cevir(v)` yerine `v ? cevir(v) : null` (`kio.js`, `izle`). `dugum` içindeki aynı kalıp (satır 208) değişmedi; yalnız ekleme anında bir kez boş değeri geri yazar, gözlemci bunu artık çevirmediği için döngü kalmaz. `test_p2p_final.py --en` örtü, Katıl ve ortak oynatmayı İngilizce arayüzde sınar.
 - Yeni metinlerin İngilizcesi `kio/party/static/kio-dil.js` sözlüğüne eklendi (dosyanın kendi kuralı: "yeni Türkçe metin eklenince buraya da eklenir"); yalnız satır ekleme, mevcut satır değişmedi.
 
+### Şarkının görüntüsü (2026-12-25; GitHub'da, canlıda değil)
+
+**İstek (Güven, aynen):** "Peki ben videoyu MP4 olarak indirmiştim. Görselleri niye gözükmüyor? Onu da ayarlayabilir miyiz?" Masaüstü planının Aşama 4'ü ve S3 (a). Yeni düğme ya da ayar yok.
+
+| Parça | Dosya | Ne yapar |
+|---|---|---|
+| Kopya | `app/py/kio_app/medya.py` `video_yap` | Ayırmadan sonra sessiz kopya: `video.webm`, VP9 (paketteki LGPL ffmpeg'de x264 yok), en çok 854x480 ve 30 kare, en çok 700 kb/sn; küçük karede ve uzun şarkıda düşer. 10 dk ve 20 MB sınırı. Üretilemezse şarkı görüntüsüz "hazır" olur |
+| Eski şarkı | `kutuphane.py` `_video_gerek`, `yalniz_video` | Kaynak saklanmadığı için görüntüsü alınmamış şarkıda aynı dosya yeniden eklenir: ses yeniden ayrılmaz, yalnız görüntü hazırlanır |
+| Köprü | `app/oda.js`, `preload-oda.js` | `odayaSarki()` sonucunda isteğe bağlı `video` (ArrayBuffer) |
+| Manifest | `sarki.py` `manifest` | İsteğe bağlı `video: {boyut, sha256}` (`parcalar`'ın dışında; en çok 20 MB). Hazırlığa (D5) girmez: şarkı görüntüyü beklemez |
+| Dağıtım | `static/p2p.js` | Yeni parça kümesi `{video}`, kimlik `video:<şarkı>`. Gönderen aynı anda en çok 2 görüntü yollar; ses giderken görüntü bekler |
+| Sayfa | `index.html` `p2pVideo*`, `#p2p-video` | Ses indikten sonra ekleyenden, olmazsa görüntüyü almış başka oyuncudan alınır; alan da sunar. `<video muted>` ses oynatıcının saatini izler (küçük kayma hızla, 0,4 sn'den büyüğü sarmayla kapanır). Görüntü gelince kapak kalkar, sözler altta kalır. Çalınamazsa kapak. Telefonda yalnız çalan şarkınınki alınır |
+
+**Sınama:** `python tools/test_p2p_video.py [--goster]` (3 gerçek oda sayfası, ~50 sn) GEÇTİ: kayma çalarken 26 ms, sarınca 30 ms (ölçüt < 100 ms). Paketli uygulama ve gerçek Cloudflare tüneliyle (aynı PC'de iki uç) Güven'in kendi videosu: iki tarafta 3 sn'de göründü, kayma en çok 29 ms.
+
+**Sınanmadı / sınırlar:**
+- Gerçek ikinci cihaz ve ağ, gerçek telefon (yalnız telefon boyutunda pencere), Safari, Firefox; 480p'den büyük ve uzun videonun odadaki aktarımı (dönüştürme 1080p60, 60 sn'de denendi: 6,4 sn).
+- "Dublajı indir" yalnız mp3 kalır.
+- `P2P_BUTCE` (64 MB) yalnız sesi sayar; görüntüler ayrıca bellekte durur (şarkı başına en çok 20 MB).
+- **Canlıya çıkmadan önce:** Gizlilik sayfası yalnız "ses dosyası"ndan söz ediyor; görüntünün de oyunculara gittiği yazılmalı (Bekleyen Kararlar 2.5).

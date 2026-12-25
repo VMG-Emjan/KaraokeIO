@@ -4,6 +4,7 @@
     vokal.m4a (64k mono), muzik.m4a (128k stereo)   çalma ve Aşama 2'de P2P
     kapak.jpg    dosyada gömülü kapak varsa
     soz.json     sözler (varsa)
+    video.webm   dosya videoysa odada gösterilecek sessiz 480p kopya (en çok 10 dk'lık şarkıda)
 Kaynak dosya kopyalanmaz. Ayırma tek tek yapılır (GPU / CPU'yu bir iş kullanır), kalanlar sırada bekler.
 """
 from __future__ import annotations
@@ -25,7 +26,7 @@ class Kutuphane:
         self.kok = kok or yollar.kutuphane()
         self.lrclib = lrclib
         self.isler: dict[str, dict] = {}      # kimlik → canlı iş durumu (sırada / ayrılıyor / kodlanıyor)
-        self.sira: list[tuple[str, Path]] = []
+        self.sira: list[tuple[str, Path, dict]] = []   # kimlik, kaynak dosya, medya.bilgi (yalniz_video: ses zaten hazır)
         self.kosul = threading.Condition()
         threading.Thread(target=self._dongu, daemon=True).start()
 
@@ -82,6 +83,9 @@ class Kutuphane:
         k = self.klasor(kid)
         if (k / "bilgi.json").exists():
             mevcut = self.bilgi(kid)
+            if mevcut.get("durum") == "hazir" and self._video_gerek(kid, b):   # görüntüsü alınmadan ayrılmış: yalnız görüntü
+                self._siraya(kid, yol, {**b, "yalniz_video": True})
+                return self.bilgi(kid)
             if mevcut.get("durum") in ("hazir", "sirada", "ayriliyor", "kodlaniyor"):
                 return mevcut
         k.mkdir(parents=True, exist_ok=True)
@@ -89,34 +93,56 @@ class Kutuphane:
         ad = b["ad"] or yol.stem
         self._bilgi_yaz(kid, id=kid, ad=ad, sanatci=b["sanatci"], album=b["album"], sure=round(b["sure"], 2),
                         dosya=yol.name, kapak=kapak, soz=None, durum="sirada", hata=None, eklendi=time.time())
+        self._siraya(kid, yol, b)
+        return self.bilgi(kid)
+
+    def _siraya(self, kid: str, yol: Path, b: dict) -> None:
         with self.kosul:
             self.isler[kid] = {"durum": "sirada", "yuzde": 0, "kalan_sn": None}
-            self.sira.append((kid, yol))
+            self.sira.append((kid, yol, b))
             self.kosul.notify()
-        return self.bilgi(kid)
+
+    def _video_gerek(self, kid: str, b: dict) -> bool:
+        return bool(b["video"]) and b["sure"] <= medya.VIDEO_EN_COK_SN and not (self.klasor(kid) / "video.webm").exists()
+
+    def _video(self, kid: str, yol: Path, b: dict, canli: dict) -> None:
+        """Görüntünün oda kopyası. Yapılamaması şarkıyı bozmaz: odada bugünkü gibi kapak ve sözler görünür."""
+        if self._video_gerek(kid, b):
+            var = medya.video_yap(yol, self.klasor(kid) / "video.webm", b["sure"], b["ses_bas"], b["piksel"], lambda: canli.get("iptal", False))
+            self._bilgi_yaz(kid, video=var)
 
     def iptal(self, kid: str) -> None:
         with self.kosul:
-            self.sira = [(k, y) for k, y in self.sira if k != kid]
+            hazirdi = any(k == kid and b.get("yalniz_video") for k, _, b in self.sira)
+            self.sira = [x for x in self.sira if x[0] != kid]
             if kid in self.isler:
                 self.isler[kid]["iptal"] = True
                 if self.isler[kid]["durum"] == "sirada":
                     self.isler.pop(kid)
-                    self._bilgi_yaz(kid, durum="iptal")
+                    if not hazirdi:                  # sırada yalnız görüntüsü bekleyen şarkı hazır kalır
+                        self._bilgi_yaz(kid, durum="iptal")
 
     def _dongu(self) -> None:
         while True:
             with self.kosul:
                 while not self.sira:
                     self.kosul.wait()
-                kid, yol = self.sira.pop(0)
-            self._isle(kid, yol)
+                kid, yol, b = self.sira.pop(0)
+            self._isle(kid, yol, b)
 
-    def _isle(self, kid: str, yol: Path) -> None:
+    def _isle(self, kid: str, yol: Path, kaynak: dict) -> None:
         canli = self.isler.get(kid)
         if canli is None:
             return
         k = self.klasor(kid)
+        if kaynak.get("yalniz_video"):
+            canli.update(durum="kodlaniyor", yuzde=95)
+            try:
+                self._video(kid, yol, kaynak, canli)
+            except Exception:
+                traceback.print_exc()
+            self.isler.pop(kid, None)
+            return
         try:
             canli.update(durum="ayriliyor", yuzde=0)
             x = medya.coz(yol)
@@ -128,6 +154,7 @@ class Kutuphane:
             for ad, sinyal, kanal in (("vokal", vokal, 1), ("muzik", muzik, 2)):
                 medya.yaz(sinyal, k / f"{ad}.flac", "flac", 2)
                 medya.yaz(sinyal, k / f"{ad}.m4a", "m4a", kanal)
+            self._video(kid, yol, kaynak, canli)
             b = self.bilgi(kid)
             sz = self.lrclib(b.get("sanatci", ""), b.get("ad", ""), float(b.get("sure") or 0))
             if sz and not (k / "soz.json").exists():

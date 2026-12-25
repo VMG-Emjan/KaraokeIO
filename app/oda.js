@@ -3,8 +3,8 @@
 //   kütüphanedeki dosyalara adresle ulaşamaz.
 // - Köprü (preload-oda.js) yalnız izinli kökende açılır: https://karaoke.vmnotebook.cloud ve geliştirmede KIO_SITE.
 //   Sayfa yalnız odayaSarki() ve surum() görür. odayaSarki(): şarkıyı kullanıcı ayrı, yerel bir pencerede seçer
-//   (kio://app/arayuz/sec.html; gerekirse ayırma bitene dek bekler); sayfaya yalnız ad, süre, sözler ve iki .m4a'nın
-//   içeriği gider. Dosya yolu, kütüphane klasörü ve kaynak dosyanın adı gitmez; sayfa şarkı ya da dosya adı veremez.
+//   (kio://app/arayuz/sec.html; gerekirse ayırma bitene dek bekler); sayfaya yalnız ad, süre, sözler, iki .m4a'nın ve
+//   (varsa) görüntünün sessiz kopyasının (video.webm) içeriği gider. Dosya yolu, kütüphane klasörü ve kaynak dosyanın adı gitmez; sayfa şarkı ya da dosya adı veremez.
 // - Ana süreç her köprü çağrısında göndereni yeniden denetler (oda penceresinin ana çerçevesi, izinli köken).
 const { app, BrowserWindow, ipcMain, session, shell, dialog } = require('electron');
 const path = require('path');
@@ -130,8 +130,13 @@ function kur({ sor, kutuphane, paketli, test, goster }) {
     if (muzik.length > EN_COK_PARCA || vokal.length > EN_COK_PARCA) throw new Error('Şarkı odaya eklemek için çok büyük.');
     let soz = null;
     try { soz = sozTemiz(JSON.parse(await fs.promises.readFile(path.join(k, 'soz.json'), 'utf8'))); } catch { soz = null; }
+    let video = null;                    // görüntü yoksa, okunamazsa ya da büyükse şarkı görüntüsüz gider
+    try {
+      const v = await fs.promises.readFile(path.join(k, 'video.webm'));
+      if (v.length && v.length <= EN_COK_PARCA) video = v;
+    } catch { /* görüntüsüz şarkı */ }
     const ad = [b.sanatci, b.ad].filter(Boolean).join(' - ') || 'Şarkı';
-    return { ad, sure: b.sure, soz, muzik, vokal };
+    return { ad, sure: b.sure, soz, muzik, vokal, ...(video ? { video } : {}) };
   }
 
   // ---- IPC ----

@@ -347,6 +347,8 @@ button.av { padding: 0; cursor: pointer; }   /* girişte ve profil penceresinde:
 .vbox #yt, .vbox iframe { position: absolute; left: 0; width: 100%; top: -22%; height: 144%; border: 0; }
 /* P2P şarkı: kapak + sözler (YouTube oynatıcısı yüklenmez) */
 .vbox.p2p #yt, .vbox.p2p iframe { display: none; }
+/* şarkının görüntüsü (sessiz kopya): kapağın altında; gelince kapak saydamlaşır, yalnız sözler kalır */
+#p2p-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--screen); }
 .kapak { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 14px; text-align: center; color: var(--on-ground);
   background: radial-gradient(circle at 30% 20%, rgba(255,79,163,.35), transparent 55%), radial-gradient(circle at 75% 80%, rgba(51,209,255,.3), transparent 55%), var(--screen); }
 .kp-ic { max-width: 92%; }
@@ -356,6 +358,10 @@ button.av { padding: 0; cursor: pointer; }   /* girişte ve profil penceresinde:
 .kp-su { font: 800 clamp(16px, 2.8vw, 26px)/1.35 var(--f-body); margin: 6px 0 0; min-height: 1.35em; }
 .kp-sonra { font: 700 clamp(13px, 2vw, 18px)/1.35 var(--f-body); opacity: .6; margin: 2px 0 0; min-height: 1.35em; }
 .kp-durum { display: inline-block; margin-top: 10px; background: var(--sun); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 14px; font: 400 16px var(--f-display); }
+.kapak.goruntu { background: none; place-items: end center; }
+.kapak.goruntu .kp-sanat, .kapak.goruntu .kp-ad, .kapak.goruntu .kp-kim { display: none; }
+.kapak.goruntu .kp-su, .kapak.goruntu .kp-sonra { min-height: 0; text-shadow: 0 0 4px #000, 0 1px 3px #000, 0 0 12px #000; }
+.kapak.goruntu .kp-sonra { opacity: .85; }
 .vbox.p2p .subs { display: none; }
 .sira .p2pmini { display: grid; place-items: center; font-size: 18px; color: var(--ink); }
 .sira .p2prozet { font-size: 11px; opacity: .75; margin-left: 4px; }
@@ -546,7 +552,8 @@ button.av { padding: 0; cursor: pointer; }   /* girişte ve profil penceresinde:
       <div id="yt"></div>
       <button class="shield" id="shield" aria-label="Oynat / durdur" hidden></button>
       <div class="empty" id="empty"><div><b>YouTube linkini yapıştır</b>Video buraya gömülür; indirilmez. Çekim'de herkes kendi cihazında oynatır, Hype'ta birlikte izlenir.</div></div>
-      <!-- P2P şarkı (KIO_P2P): YouTube yerine kapak + sözler; açılışta hazırlık durumu -->
+      <!-- P2P şarkı (KIO_P2P): YouTube yerine kapak + sözler; açılışta hazırlık durumu. Şarkı videoysa görüntüsü altta, sessiz -->
+      <video id="p2p-video" muted playsinline disablepictureinpicture preload="auto" tabindex="-1" aria-hidden="true" hidden></video>
       <div class="kapak" id="kapak" hidden><div class="kp-ic">
         <div class="kp-sanat" aria-hidden="true">♪</div><div class="kp-ad" id="kp-ad" data-cevirme></div><div class="kp-kim" id="kp-kim"></div>
         <p class="kp-su" id="kp-su"></p><p class="kp-sonra" id="kp-sonra"></p><div class="kp-durum" id="kp-durum" hidden></div></div></div>
@@ -731,6 +738,7 @@ const P2P = { final: {}, finalUret: null, finalUretN: null, finalBetik: null, be
   // 2.6 / 2.7: sayfa yüklenişinin kimliği (yenilenince sunucu hazırlığı sıfırlar), sunucuya "sunabilir" denenler, süren
   // alımların kaynağı ve boyutu, atılanlar (bağlantı kurulmaz), sınama günlüğü
   sayfa: Math.random().toString(36).slice(2, 14), sunYollanan: {}, alma: {}, atilan: new Set(), bellekUyar: new Set(), gunluk: [], saatVar: false, atildi: false,
+  video: {}, videoAlan: null, videoBekle: {}, videoSar: 0,   // şarkının görüntüsü: {bayt, url, bozuk}, süren alım {id, pid}, yeniden deneme, son sarma
   kurDene: 0, kurSonra: 0 };   // kütüphane yüklenemezse: deneme sayısı, bir sonraki denemenin en erken anı (p2pKur)
 let mode = 'sync';            // sync: odayı izler · local: kendi kaydın ya da provan
 let localJob = null;          // { kind: 'rec'|'dinle', sec, end, ... }
@@ -1975,6 +1983,7 @@ function p2pDagit() {
   }
   p2pCoz();
   p2pEsle();
+  p2pVideoDagit();
   renderP2P();
 }
 function p2pAl(id, s) {
@@ -1999,6 +2008,7 @@ function p2pVazgec(id) { delete P2P.alinan[id]; delete P2P.alma[id]; p2pDurumYaz
 function p2pUnut(id) {    // şarkı bitti / sıradan çıktı: parçalar bellekten gider (sunucuya "sunabilir: hayır" p2pEsle'de)
   P2P.ag.birak(id); P2P.ag.iptal(id); delete P2P.alma[id];
   delete P2P.yerel[id]; delete P2P.durum[id]; delete P2P.ilerleme[id]; P2P.benim.delete(id); P2P.sunulan.delete(id);
+  p2pVideoBirak(id);
   if (P2P.cozulen === id) { P2P.cozulen = null; if (P2P.oyn) P2P.oyn.bosalt(); }
 }
 // D4: yalnız açılan (yoksa çalan) şarkı çözülü durur; çözülünce cozuldu, oynatıcı hazır olunca hazir
@@ -2073,19 +2083,93 @@ function p2pEklendi(m) {
   if (m.t === 'error') b.no(new Error(m.text)); else b.ok(m.id);
 }
 // Şarkı ekle: manifest (boyut + SHA-256) sunucuya, parçalar bu sayfada kalır ve istenince P2P gider (ag.sun)
-async function p2pEkle({ ad, sure, soz, muzik, vokal }) {
+async function p2pEkle({ ad, sure, soz, muzik, vokal, video }) {
   if (!st.p2p || !P2P.ag) throw new Error('Şarkı paylaşımı hazır değil');
   if (!p2pYerAc(muzik.byteLength + vokal.byteLength, new Set(st.p2p.dagit), st.video ? st.video.id : null)) throw new Error(P2P_BELLEK);
+  if (video && !(video.byteLength > 0 && video.byteLength <= st.p2p.sinir.parca)) video = null;   // şarkı görüntüsüz de gider
+  const vman = video ? await KIOP2P.manifest('', sure, { video }) : null;
   const man = await KIOP2P.manifest('', sure, { muzik, vokal }), istek = Math.random().toString(36).slice(2, 12);
   const id = await new Promise((ok, no) => {
     P2P.ekleniyor[istek] = { ok, no };
-    send({ t: 'sarki_ekle', man: { sure: man.sure, parcalar: man.parcalar }, ad, soz: !!soz, istek });
+    send({ t: 'sarki_ekle', man: { sure: man.sure, parcalar: man.parcalar, ...(vman ? { video: vman.parcalar.video } : {}) }, ad, soz: !!soz, istek });
     setTimeout(() => { if (P2P.ekleniyor[istek]) { delete P2P.ekleniyor[istek]; no(new Error('Sunucu yanıt vermedi')); } }, 10000);
   });
   P2P.yerel[id] = { muzik, vokal }; P2P.benim.add(id); p2pDurumYaz(id, 'indi');
   P2P.ag.sun({ ...man, id }, P2P.yerel[id]); P2P.sunulan.add(id);
+  if (video) { p2pVideoKoy(id, video); P2P.ag.sun({ ...vman, id: `video:${id}` }, { video }); }
   return id;
 }
+/* Şarkının görüntüsü (ekleyen video dosyası seçtiyse): sessiz WebM, sesten sonra ve ayrı gelir; şarkı onu beklemez, gelmezse
+   kapak kalır. <video> şarkının saatini izler (ses oynatıcının duyulan konumu), kendi sesi yoktur. */
+const p2pVideoGerek = id => !!st.p2p && (P2P.benim.has(id) ? !!P2P.yerel[id]
+  : st.p2p.dagit.includes(id) && (!mobilMi() || id === (st.p2p.acilis ? st.p2p.acilis.id : st.video && st.video.id)));   // telefonda yalnız çalanınki
+function p2pVideoMan(id) {
+  const s = st.p2p && st.p2p.sarkilar[id];
+  return s && s.man.video ? { id: `video:${id}`, sure: s.man.sure, parcalar: { video: s.man.video } } : null;
+}
+function p2pVideoKoy(id, bayt) { P2P.video[id] = { bayt, url: URL.createObjectURL(new Blob([bayt], { type: 'video/webm' })) }; p2pVideoEsle(); }
+function p2pVideoBirak(id) {
+  if (P2P.ag) P2P.ag.birak(`video:${id}`);
+  const v = P2P.video[id];
+  delete P2P.video[id]; delete P2P.videoBekle[id]; delete P2P.ilerleme[`video:${id}`];
+  p2pVideoEsle();
+  if (v) URL.revokeObjectURL(v.url);
+}
+function p2pVideoDagit() {
+  const ag = P2P.ag;
+  for (const id of Object.keys(P2P.video)) {
+    if (!p2pVideoGerek(id)) p2pVideoBirak(id);
+    else if (!ag.sunulan.has(`video:${id}`) && p2pVideoMan(id)) ag.sun(p2pVideoMan(id), { video: P2P.video[id].bayt });
+  }
+  if (P2P.videoAlan) { if (!p2pVideoGerek(P2P.videoAlan.id)) ag.iptal(`video:${P2P.videoAlan.id}`); return; }
+  if (Object.keys(P2P.alinan).length) return;             // önce ses
+  const id = st.p2p.dagit.find(i => P2P.yerel[i] && !P2P.video[i] && p2pVideoGerek(i) && p2pVideoMan(i) && !((P2P.videoBekle[i] || 0) > performance.now()));
+  if (id) p2pVideoAl(id);
+}
+async function p2pVideoAl(id) {
+  const man = p2pVideoMan(id), s = st.p2p.sarkilar[id], ag = P2P.ag;
+  const alan = P2P.videoAlan = { id, pid: null };
+  try {
+    for (const pid of new Set([s.kim, s.kaynak, ...st.players.map(x => x.pid)])) {   // ekleyen, sonra görüntüyü almış olabilecekler
+      if (!pid || pid === me.pid || !kisiBagli(pid) || !p2pVideoGerek(id) || P2P.ag !== ag) continue;
+      alan.pid = pid;
+      try {
+        const r = await ag.al(pid, man, { sure: 240000 });
+        if (P2P.ag === ag && p2pVideoGerek(id)) { p2pVideoKoy(id, r.video); ag.sun(man, { video: r.video }); }
+        p2pGunluk('video-al', { id, kaynak: pid });
+        return;
+      } catch (e) { p2pGunluk('video-hata', { id, kaynak: pid, neden: e.neden || e.message }); }
+    }
+    P2P.videoBekle[id] = performance.now() + 15000; setTimeout(() => { if (st.p2p && P2P.ag) p2pDagit(); }, 15100);
+  } finally {
+    P2P.videoAlan = null;
+    if (st.p2p && P2P.ag) setTimeout(() => { if (st.p2p && P2P.ag) p2pDagit(); });
+  }
+}
+function p2pVideoEsle() {   // hangi görüntü, görünür mü, şarkıyla aynı yerde mi (250 ms'de bir ve değişince)
+  const el = $('#p2p-video'), o = P2P.oyn, id = p2pCalan() ? st.video.id : null, v = id && P2P.video[id], var_ = !!(v && !v.bozuk);
+  if ((el.dataset.id || '') !== (var_ ? id : '')) {
+    if (var_) { el.dataset.id = id; el.src = v.url; } else { delete el.dataset.id; el.removeAttribute('src'); el.load(); }
+    P2P.videoSar = 0;
+  }
+  el.hidden = !var_;
+  const goster = var_ && el.readyState >= 2 && !(st.p2p && st.p2p.acilis);
+  if ($('#kapak').classList.contains('goruntu') !== goster) { $('#kapak').classList.toggle('goruntu', goster); P2P.sozKey = null; }
+  if (!var_ || el.readyState < 1) return;
+  const hazir = o && P2P.cozulen === id, t = hazir ? Math.max(0, Math.min(o.konum(), el.duration || 0)) : 0;
+  const fark = el.currentTime - t, sar = x => { el.currentTime = x; P2P.videoSar = performance.now(); };
+  if (!hazir || !o.caliyor() || o.konum() < 0 || t >= (el.duration || 0) - 0.05) {
+    if (!el.paused) el.pause();
+    if (Math.abs(fark) > 0.05 && !el.seeking) sar(t);
+    return;
+  }
+  if (el.paused) { if (Math.abs(fark) > 0.1) sar(t); el.play().catch(() => {}); return; }
+  if (Math.abs(fark) > 0.4 && !el.seeking && performance.now() - P2P.videoSar > 1000) { el.playbackRate = 1; return sar(t + 0.1); }   // sarma zaman alır: biraz ileriye
+  el.playbackRate = Math.abs(fark) < 0.03 ? 1 : clamp(1 - fark, 0.85, 1.15);   // küçük kayma hızla kapanır (görüntü sessiz, duyulmaz)
+}
+setInterval(p2pVideoEsle, 250);
+$('#p2p-video').onloadeddata = p2pVideoEsle;
+$('#p2p-video').onerror = () => { const v = P2P.video[$('#p2p-video').dataset.id]; if (v) { v.bozuk = true; p2pVideoEsle(); } };   // bu tarayıcı çalamıyor: kapak
 $('#p2p-ekle').onclick = async () => {
   try { const v = await window.kioApp.odayaSarki(); if (v) await p2pEkle(v); }
   catch (e) { toast(`Şarkı eklenemedi: ${e.message || e}`); }
@@ -2127,7 +2211,7 @@ setInterval(() => { if (st.p2p && st.p2p.acilis) renderP2P(); }, 500);
 function kapakSoz() {     // kapakta o anki ve sonraki söz satırı (oda altyazısı; yoksa "Sözler yok")
   const L = ALT ? ALT.satirlar : [], t = curVt(), i = ALT ? lineAt(t) : -1;
   const sonra = i >= 0 ? L[i + 1] : L.find(l => l.s > t);
-  const su = !ALT ? 'Sözler yok' : i >= 0 ? alYazi(L[i]) : '', so = sonra ? alYazi(sonra) : '';
+  const su = !ALT ? ($('#kapak').classList.contains('goruntu') ? '' : 'Sözler yok') : i >= 0 ? alYazi(L[i]) : '', so = sonra ? alYazi(sonra) : '';
   if (P2P.sozKey === su + '\n' + so) return;
   P2P.sozKey = su + '\n' + so;
   $('#kp-su').textContent = su; $('#kp-sonra').textContent = so;
@@ -2164,10 +2248,12 @@ function p2pMerhaba() {     // her bağlanışta: sayfa kimliği (yenilendiyse s
 function p2pBirak(m) {      // sunucu: oyuncu gitti ya da atıldı → onunla P2P kapanır (ondan alınan iş yeni kaynak bekler)
   if (m.atildi) P2P.atilan.add(m.pid);
   if (P2P.ag && m.pid !== me.pid) P2P.ag.kapat(m.pid, true);
+  if (P2P.ag && P2P.videoAlan && P2P.videoAlan.pid === m.pid) P2P.ag.iptal(`video:${P2P.videoAlan.id}`);   // görüntü sıradaki oyuncudan
   p2pGunluk('birak', { pid: m.pid });
 }
 function p2pKapat() {       // oda kapandı / atıldım: aktarımlar durur, parçalar bellekten gider
   if (P2P.ag) P2P.ag.kapat();
+  for (const id of Object.keys(P2P.video)) p2pVideoBirak(id);
   P2P.ag = null; P2P.yerel = {}; P2P.alinan = {}; P2P.alma = {}; P2P.benim.clear(); P2P.sunulan.clear(); P2P.cozulen = null;
   if (P2P.oyn) P2P.oyn.bosalt();
 }
@@ -2177,6 +2263,11 @@ function p2pAtildi() {     // atıldım ya da engelliyim (atma.py; bayraktan ba�
   $('#s-room').hidden = true; $('#s-login').hidden = false; $('#atildi-not').hidden = false;
   toast('Bu odadan çıkarıldın; yalnız davetle girebilirsin.');
 }
+function p2pVideoDebug(o) {   // tools/test_p2p_video.py: görünüyor mu, şarkıdan kayması (sn; + ileride)
+  const el = $('#p2p-video');
+  return { id: el.dataset.id || null, gorunur: !el.hidden && $('#kapak').classList.contains('goruntu'), t: el.currentTime, caliyor: !el.paused, hiz: el.playbackRate,
+    en: el.videoWidth, fark: o && o.buf ? el.currentTime - o.konum() : null, elde: Object.keys(P2P.video), alan: P2P.videoAlan && P2P.videoAlan.id };
+}
 function p2pDebug() {     // kioDebug().p2p (tools/test_p2p_oda.py): konum, hedef ve mutlak zaman aynı anda
   const o = P2P.oyn, simdi = performance.now();
   return { calan: p2pCalan(), video: st.video ? st.video.id : null, cozulen: P2P.cozulen, durum: { ...P2P.durum }, hata: { ...P2P.hata }, benim: [...P2P.benim], yerel: Object.keys(P2P.yerel),
@@ -2185,6 +2276,7 @@ function p2pDebug() {     // kioDebug().p2p (tools/test_p2p_oda.py): konum, hede
     oyn: o ? { id: o.id, caliyor: o.caliyor(), ps: o.getPlayerState(), konum: o.konum(), yeniden: o.yenidenSay, sonFark: o.sonFark, sure: o.sure } : null,
     run: P2P.run ? { m: P2P.run.mTarget, v: P2P.run.vTarget, o: P2P.run.oTarget } : null,
     final: Object.fromEntries(Object.entries(P2P.final).map(([id, e]) => [id, e.bayt ? e.bayt.byteLength : 0])),   // test_p2p_final.py: bellekteki finaller
+    goruntu: p2pVideoDebug(o),
     hedef: roomVt(), mutlak: performance.timeOrigin + simdi, cikis: !!(actx && actx.getOutputTimestamp && actx.getOutputTimestamp().performanceTime > 0) };
 }
 
