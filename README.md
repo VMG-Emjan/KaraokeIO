@@ -206,7 +206,7 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
 ## Quality / Kalite
 
 - **Automated build and test:** [`.github/workflows/derle.yml`](.github/workflows/derle.yml) builds the installer on
-  `windows-latest` and tests the packaged app. The [last run](https://github.com/VMG-Emjan/KaraokeIO/actions/runs/51809084074)
+  `windows-latest` and tests the packaged app. The [last run](https://github.com/VMG-Emjan/KaraokeIO/actions/runs/51819558194)
   (2026-12-25, version 0.4.0) passed every check, 0 failed: a request without the token is refused, separation with the bundled
   Python, FFmpeg and model gives vocal + music that add up to the original, the source file is not copied, LRCLIB matching
   rules, Latin letters for Russian and Japanese, the Electron window, and the room bridge (a browser receives the song
@@ -218,7 +218,7 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
 - **Project notes:** invariants, bug log and test notes (Turkish) in `05 Kalite/`.
 
 - **Otomatik derleme ve sınama:** [`.github/workflows/derle.yml`](.github/workflows/derle.yml) kurulum dosyasını
-  `windows-latest`'te derler ve paketli uygulamayı sınar. [Son koşu](https://github.com/VMG-Emjan/KaraokeIO/actions/runs/51809084074)
+  `windows-latest`'te derler ve paketli uygulamayı sınar. [Son koşu](https://github.com/VMG-Emjan/KaraokeIO/actions/runs/51819558194)
   (2026-12-25, sürüm 0.4.0) bütün denetimleri geçti, 0 kaldı: belirteçsiz istek reddedilir, paketteki Python, FFmpeg ve modelle
   ayrılan vokal + müzik toplamı özgünle aynı, kaynak dosya kopyalanmaz, LRCLIB eşleşme kuralları, Rusça ve Japonca için Latin
   harfleri, Electron penceresi ve oda köprüsü (tarayıcı şarkıyı P2P ile alır, SHA-256 doğrulanır, sunucuda ses dosyası yok), ayrıca biri
