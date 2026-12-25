@@ -177,7 +177,7 @@ async function sarkiEkle(kim, alan, SAY) {
   } finally {
     for (const u of [A, B]) if (u) await u.app.close().catch(() => {});
     await bekle(500);
-    fs.rmSync(gecici, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+    await fs.promises.rm(gecici, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }).catch((e) => console.log(`  (geçici klasör silinemedi: ${e.code})`));   // rmSync, klasör hâlâ kullanımdayken node'u sessizce çökertiyor
   }
   console.log(hata ? `KALDI: ${hata}` : 'GEÇTİ');
   process.exit(hata ? 1 : 0);

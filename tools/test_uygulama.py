@@ -288,6 +288,41 @@ def soz_sinamasi() -> None:
     bak(o["latin_ja"]["t"].isascii() and o["latin_ja"].get("o") == "こんにちは世界", f"Japonca Latin harfleriyle: {o['latin_ja']['t']!r}")
 
 
+YARIS_KODU = r"""
+import sys, tempfile, threading, time, json
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from kio_app.kutuphane import Kutuphane
+kok = Path(tempfile.mkdtemp(prefix="kio-yaris-")); kid = "0123456789abcdef"; (kok / kid).mkdir()
+K = Kutuphane(kok, lrclib=lambda *a: None, sesten=lambda *a: None)
+K._bilgi_yaz(kid, id=kid, durum="hazir", ekleme=0, eklendi=1)
+hata, son, sayi = [], time.time() + 3, [0, 0]
+def yazan(alan):
+    n = 0
+    while time.time() < son:
+        n += 1
+        try: K._bilgi_yaz(kid, **{alan: n}); sayi[0] += 1
+        except Exception as e: hata.append(f"yazma {type(e).__name__}")
+    return n
+def okuyan():
+    while time.time() < son:
+        try:
+            if len(K.liste()) != 1: hata.append("listeden kayboldu")
+            sayi[1] += 1
+        except Exception as e: hata.append(f"okuma {type(e).__name__}")
+T = [threading.Thread(target=yazan, args=(a,)) for a in ("a", "b")] + [threading.Thread(target=okuyan) for _ in range(3)]
+[t.start() for t in T]; [t.join() for t in T]
+print(json.dumps({"hata": len(hata), "tur": sorted(set(hata)), "yazma": sayi[0], "okuma": sayi[1]}))
+"""
+
+
+def yaris_sinamasi() -> None:
+    """Windows açık dosyanın üstüne yazdırmaz: ekran listeyi okurken bilgi.json yazılınca şarkı "Ayrılamadı" oluyordu (2026-12-25)."""
+    p = subprocess.run([PY, "-I", "-c", YARIS_KODU, str(KOD)], capture_output=True, text=True, encoding="utf-8", env={**os.environ, "KIO_ORTAK": str(ORTAK), **EK_ORTAM})
+    o = json.loads(p.stdout.strip().splitlines()[-1]) if p.returncode == 0 else {"hata": p.stderr[-300:]}
+    bak(o["hata"] == 0 and o["yazma"] > 50 and o["okuma"] > 50, f"şarkı bilgisi aynı anda yazılıp okunabiliyor {o}")
+
+
 KONUSMA = ("The sun is shining over the river. We are walking home together. Tomorrow we will sing another song.",
            ("sun", "river", "walking", "home", "tomorrow", "sing", "song"))
 
@@ -380,7 +415,7 @@ def ev_sinamasi(d: Path, tunel: bool) -> None:
     ff("-f", "lavfi", "-i", "sine=f=300:d=4", "-ac", "1", str(d / "ev" / "kayit.wav"))
     r = subprocess.run(["node", "test/ev.test.js", str(d / "ev" / "kutA"), str(d / "ev" / "kutB"), hazir, str(d / "ev" / "kayit.wav"), *(["--tunel"] if tunel else [])],
                        cwd=APP, env={**os.environ, **exe_ortam()})
-    bak(r.returncode == 0, "ev odası sınaması (app/test/ev.test.js)")
+    bak(r.returncode == 0, f"ev odası sınaması (app/test/ev.test.js, çıkış {r.returncode})")
 
 
 def exe_ortam() -> dict:
@@ -396,6 +431,9 @@ def main() -> int:
     d = Path(tempfile.mkdtemp(prefix="kio-uygulama-"))
     try:
         o = ornekler(d)
+        if "--yalniz-yaris" in sys.argv:
+            yaris_sinamasi()
+            return son()
         if "--yalniz-soz" in sys.argv:
             sesten_sinamasi(d)
             return son()
@@ -407,6 +445,7 @@ def main() -> int:
             return son()
         uc_sinamasi(d, o)
         soz_sinamasi()
+        yaris_sinamasi()
         sesten_sinamasi(d)
         if "--arayuz" in sys.argv:
             print("Electron ekranı")

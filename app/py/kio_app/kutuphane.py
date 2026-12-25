@@ -29,6 +29,7 @@ class Kutuphane:
         self.isler: dict[str, dict] = {}      # kimlik → canlı iş durumu (sırada / ayrılıyor / kodlanıyor / sözler)
         self.sira: list[tuple[str, Path, dict]] = []   # kimlik, kaynak dosya, medya.bilgi (yalniz_video, yalniz_soz: ses zaten hazır)
         self.kosul = threading.Condition()
+        self.dosya = threading.RLock()        # bilgi.json: Windows okunan dosyanın üstüne yazdırmaz (ekran listeyi saniyede bir okur)
         threading.Thread(target=self._dongu, daemon=True).start()
 
     # ---- kütüphane ----
@@ -38,7 +39,8 @@ class Kutuphane:
         return self.kok / kid
 
     def bilgi(self, kid: str) -> dict:
-        b = json.loads((self.klasor(kid) / "bilgi.json").read_text(encoding="utf-8"))
+        with self.dosya:
+            b = json.loads((self.klasor(kid) / "bilgi.json").read_text(encoding="utf-8"))
         canli = self.isler.get(kid)
         if canli:
             b.update(canli)
@@ -46,11 +48,19 @@ class Kutuphane:
 
     def _bilgi_yaz(self, kid: str, **guncelle) -> dict:
         yol = self.klasor(kid) / "bilgi.json"
-        b = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
-        b.update(guncelle)
-        gecici = yol.with_suffix(".tmp")
-        gecici.write_text(json.dumps(b, ensure_ascii=False, indent=1), encoding="utf-8")
-        gecici.replace(yol)
+        with self.dosya:
+            b = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
+            b.update(guncelle)
+            gecici = yol.with_suffix(".tmp")
+            gecici.write_text(json.dumps(b, ensure_ascii=False, indent=1), encoding="utf-8")
+            for kalan in range(40, -1, -1):          # başka program (virüs tarayıcı) dosyayı tutuyorsa en çok 2 sn beklenir
+                try:
+                    gecici.replace(yol)
+                    break
+                except PermissionError:
+                    if not kalan:
+                        raise
+                    time.sleep(0.05)
         return b
 
     def liste(self) -> list[dict]:

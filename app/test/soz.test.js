@@ -21,6 +21,6 @@ const bak = (k, ad) => { console.log((k ? '  ✓ ' : '  ✗ ') + ad); if (!k) ha
       && await w.waitForFunction(() => document.querySelector('#sozYok').hidden && document.querySelector('#sozSonra').textContent.length > 3, null, { timeout: 5000 }).then(() => true, () => false), 'bitince sözler açık şarkıda kendiliğinden göründü');
   } catch (e) { bak(false, String(e).slice(0, 300)); }
   await app.close().catch(() => {});
-  fs.rmSync(veri, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  await fs.promises.rm(veri, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }).catch((e) => console.log(`  (geçici klasör silinemedi: ${e.code})`));   // rmSync, klasör hâlâ kullanımdayken node'u sessizce çökertiyor
   process.exit(hata ? 1 : 0);
 })();
