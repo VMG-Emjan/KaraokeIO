@@ -127,7 +127,7 @@ async function izinsiz(ana, oda) {
   const ortam = { ...process.env, KIO_TEST: '1', KIO_TEST_VERI: path.join(gecici, 'veri'), KIO_LRCLIB: '0' };
   const exe = process.env.KIO_TEST_EXE;
   if (exe) { delete ortam.KIO_APP_PY; ortam.PATH = `${process.env.SystemRoot}\\System32;${process.env.SystemRoot}`; }
-  const app = await electron.launch(exe ? { executablePath: exe, args: [], env: ortam } : { args: [path.join(__dirname, '..')], env: ortam });
+  const app = await electron.launch(exe ? { executablePath: exe, args: ['--mute-audio'], env: ortam } : { args: ['--mute-audio', path.join(__dirname, '..')], env: ortam });
   const tarayici = await chromium.launch({ executablePath: process.env.KIO_TEST_CHROME || undefined,
     args: ['--autoplay-policy=no-user-gesture-required', '--disable-features=WebRtcHideLocalIpsWithMdns,LocalNetworkAccessChecks'] });
   const hatalar = [];

@@ -205,21 +205,23 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
 ## Quality / Kalite
 
 - **Automated build and test:** [`.github/workflows/derle.yml`](.github/workflows/derle.yml) builds the installer on
-  `windows-latest` and tests the packaged app. The [last run](https://github.com/VMG-Emjan/KaraokeIO/actions/runs/47793362931)
-  (2026-12-07) passed all 134 checks, 0 failed: a request without the token is refused, separation with the bundled
+  `windows-latest` and tests the packaged app. The [last run](https://github.com/VMG-Emjan/KaraokeIO/actions/runs/51788151609)
+  (2026-12-25, version 0.3.0) passed every check, 0 failed: a request without the token is refused, separation with the bundled
   Python, FFmpeg and model gives vocal + music that add up to the original, the source file is not copied, LRCLIB matching
   rules, Latin letters for Russian and Japanese, the Electron window, and the room bridge (a browser receives the song
-  over P2P with the SHA-256 verified, and the server holds no audio file).
+  over P2P with the SHA-256 verified, and the server holds no audio file), and two copies of the app where one hosts the room
+  and the other joins with the link.
 - **Tests in the repository:** 20 Python test scripts in `tools/` (rooms, P2P, signalling, queue, voting, legal pages,
   retention and more) and 3 Electron tests in `app/test/`.
 - **License check in the build:** `app/derle.py` refuses an FFmpeg built with `--enable-gpl` or `--enable-nonfree`.
 - **Project notes:** invariants, bug log and test notes (Turkish) in `05 Kalite/`.
 
 - **Otomatik derleme ve sınama:** [`.github/workflows/derle.yml`](.github/workflows/derle.yml) kurulum dosyasını
-  `windows-latest`'te derler ve paketli uygulamayı sınar. [Son koşu](https://github.com/VMG-Emjan/KaraokeIO/actions/runs/47793362931)
-  (2026-12-07) 134 denetimin hepsini geçti, 0 kaldı: belirteçsiz istek reddedilir, paketteki Python, FFmpeg ve modelle
+  `windows-latest`'te derler ve paketli uygulamayı sınar. [Son koşu](https://github.com/VMG-Emjan/KaraokeIO/actions/runs/51788151609)
+  (2026-12-25, sürüm 0.3.0) bütün denetimleri geçti, 0 kaldı: belirteçsiz istek reddedilir, paketteki Python, FFmpeg ve modelle
   ayrılan vokal + müzik toplamı özgünle aynı, kaynak dosya kopyalanmaz, LRCLIB eşleşme kuralları, Rusça ve Japonca için Latin
-  harfleri, Electron penceresi ve oda köprüsü (tarayıcı şarkıyı P2P ile alır, SHA-256 doğrulanır, sunucuda ses dosyası yok).
+  harfleri, Electron penceresi ve oda köprüsü (tarayıcı şarkıyı P2P ile alır, SHA-256 doğrulanır, sunucuda ses dosyası yok), ayrıca biri
+  oda kuran öteki bağlantıyla katılan iki uygulama.
 - **Depodaki sınamalar:** `tools/` altında 20 Python sınama betiği (oda, P2P, sinyal, sıra, oylama, hukuk sayfaları,
   saklama ve öteki), `app/test/` altında 3 Electron sınaması.
 - **Derlemede lisans denetimi:** `app/derle.py`, `--enable-gpl` ya da `--enable-nonfree` ile derlenmiş FFmpeg'i kabul etmez.
@@ -228,7 +230,7 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
 ## Known limitations / Bilinen sınırlar
 
 - Only unsigned test releases so far.
-- The installer is large: 436 MB, about 1.2 GB once installed (measured 2026-12-07), because it carries Python,
+- The installer is large: 455 MB, about 1.3 GB once installed (measured 2026-12-25), because it carries Python,
   PyTorch, FFmpeg and the model.
 - Without an NVIDIA GPU separation runs on the CPU: a 4-minute song took 275–354 s in the measurement, against ~10 s
   on an RTX 4060.
@@ -241,7 +243,7 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
 - Separation is not perfect: on dense mixes, backing vocals and reverb tails can stay audible in the music.
 
 - Şimdilik yalnız imzasız deneme sürümleri var.
-- Kurulum dosyası büyük: 436 MB, kurulunca yaklaşık 1,2 GB (2026-12-07 ölçümü); içinde Python, PyTorch, FFmpeg ve model var.
+- Kurulum dosyası büyük: 455 MB, kurulunca yaklaşık 1,3 GB (2026-12-25 ölçümü); içinde Python, PyTorch, FFmpeg ve model var.
 - NVIDIA ekran kartı yoksa ayırma işlemcide yapılır: ölçümde 4 dakikalık şarkı 275–354 sn sürdü, RTX 4060'ta ~10 sn.
 - 20 dakikadan uzun dosya ayrılmaz; 10 dakikadan uzun şarkı odaya eklenemez.
 - Uygulama arayüzü şimdilik yalnız Türkçe.

@@ -19,7 +19,7 @@ async function uygulama(ad, kut, ek = {}) {
   const env = { ...process.env, KIO_TEST: '1', KIO_TEST_VERI: veri, KIO_KUTUPHANE: kut, KIO_LRCLIB: '0', KIO_P2P_SINAMA: '1', ...(TUNEL ? {} : { KIO_EV_TUNELSIZ: '1' }), ...ek };
   const exe = process.env.KIO_TEST_EXE;
   if (exe) { delete env.KIO_APP_PY; env.PATH = `${process.env.SystemRoot}\\System32;${process.env.SystemRoot}`; }
-  const app = await electron.launch(exe ? { executablePath: exe, args: [], env } : { args: [path.join(__dirname, '..')], env });
+  const app = await electron.launch(exe ? { executablePath: exe, args: ['--mute-audio'], env } : { args: ['--mute-audio', path.join(__dirname, '..')], env });
   const ana = await app.firstWindow();
   await ana.waitForSelector('#cihaz:not(:text("…"))', { timeout: 40000 });
   return { ad, app, ana, veri };
