@@ -104,6 +104,7 @@ function ipc() {
   h('sil', (id) => sor('/sil', { id }));
   h('sozDosya', (id, yol) => sor('/soz', { id, yol }));
   h('sozSil', (id) => sor('/soz-sil', { id }));
+  h('sozSesten', (id) => sor('/soz-sesten', { id }));
   h('dosyaSec', async () => {
     const r = await dialog.showOpenDialog(pencere, { title: 'Şarkı dosyası seç', properties: ['openFile', 'multiSelections'],
       filters: [{ name: 'Ses ve video', extensions: ['mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg', 'opus', 'wma', 'mp4', 'mkv', 'mov', 'webm', 'avi'] }] });
@@ -132,7 +133,7 @@ function ipc() {
   h('evAc', () => evOda.ac());
   h('evKapat', () => evOda.kapat());
   h('evDurum', () => evOda.durum());
-  h('evKopyala', () => evOda.kopyala());
+  h('evKopyala', (baglanti) => evOda.kopyala(baglanti));
   h('evGir', () => evOda.gir());
   h('katil', (metin) => odaKopru.katil(metin));
   if (TEST) {   // yalnız sınamada: sürükle-bırakın yerine; oda penceresini istenen adreste aç (izinsiz köken sınaması)

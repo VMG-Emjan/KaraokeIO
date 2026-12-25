@@ -13,14 +13,15 @@ const api = {
   sil: cagir('sil'),
   sozSec: cagir('sozSec'),
   sozSil: cagir('sozSil'),
+  sozSesten: cagir('sozSesten'),        // sözleri şarkının sesinden yaz (bu bilgisayarda)
   disaAktar: cagir('disaAktar'),
-  evAc: cagir('evAc'),             // odayı bu bilgisayarda aç (ev.js) → { durum, link, disari, hata }
+  evAc: cagir('evAc'),             // odayı bu bilgisayarda aç (ev.js) → { durum, kod, disari, hata }
   evKapat: cagir('evKapat'),
   evDurum: cagir('evDurum'),
   evKopyala: cagir('evKopyala'),
   evGir: cagir('evGir'),
   evDinle: (fn) => { ipcRenderer.on('ev', (_e, d) => fn(d)); },
-  katil: cagir('katil'),           // arkadaşın bağlantısı (oda.js davetCoz)
+  katil: cagir('katil'),           // arkadaşın kodu ya da bağlantısı (oda.js davetCoz)
   // Sürüklenen dosyalar: File → yol; yolu olmayan (sayfanın kendisinin ürettiği) File reddedilir.
   ekleDosyalar: async (dosyalar) => {
     const out = [];

@@ -6,6 +6,7 @@ body { height: 100vh; display: flex; flex-direction: column; gap: 12px; overflow
 .oda p { margin: 4px 0; }
 .oda .satir { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
 .oda .field { flex: 1 1 320px; min-width: 0; font-size: 14px; }
+.oda summary { cursor: pointer; font-weight: 800; }
 .oda .uyari { color: var(--alert); }
 .izgara { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 12px; }
 .sol { display: flex; flex-direction: column; gap: 12px; min-height: 0; }

@@ -3,7 +3,7 @@
     vokal.flac, muzik.flac   kayıpsız (dışa aktarma için)
     vokal.m4a (64k mono), muzik.m4a (128k stereo)   çalma ve Aşama 2'de P2P
     kapak.jpg    dosyada gömülü kapak varsa
-    soz.json     sözler (varsa)
+    soz.json     sözler (varsa; LRCLIB, kullanıcının dosyası ya da şarkının sesinden: dok.py)
     video.webm   dosya videoysa odada gösterilecek sessiz 480p kopya (en çok 10 dk'lık şarkıda)
 Kaynak dosya kopyalanmaz. Ayırma tek tek yapılır (GPU / CPU'yu bir iş kullanır), kalanlar sırada bekler.
 """
@@ -16,17 +16,18 @@ import time
 import traceback
 from pathlib import Path
 
-from . import ayir, medya, soz, yollar
+from . import ayir, dok, medya, soz, yollar
 
 PARCALAR = ("vokal", "muzik")
 
 
 class Kutuphane:
-    def __init__(self, kok: Path | None = None, lrclib=soz.lrclib):
+    def __init__(self, kok: Path | None = None, lrclib=soz.lrclib, sesten=dok.yaz):
         self.kok = kok or yollar.kutuphane()
         self.lrclib = lrclib
-        self.isler: dict[str, dict] = {}      # kimlik → canlı iş durumu (sırada / ayrılıyor / kodlanıyor)
-        self.sira: list[tuple[str, Path, dict]] = []   # kimlik, kaynak dosya, medya.bilgi (yalniz_video: ses zaten hazır)
+        self.sesten = sesten
+        self.isler: dict[str, dict] = {}      # kimlik → canlı iş durumu (sırada / ayrılıyor / kodlanıyor / sözler)
+        self.sira: list[tuple[str, Path, dict]] = []   # kimlik, kaynak dosya, medya.bilgi (yalniz_video, yalniz_soz: ses zaten hazır)
         self.kosul = threading.Condition()
         threading.Thread(target=self._dongu, daemon=True).start()
 
@@ -113,13 +114,13 @@ class Kutuphane:
 
     def iptal(self, kid: str) -> None:
         with self.kosul:
-            hazirdi = any(k == kid and b.get("yalniz_video") for k, _, b in self.sira)
+            hazirdi = any(k == kid and (b.get("yalniz_video") or b.get("yalniz_soz")) for k, _, b in self.sira)
             self.sira = [x for x in self.sira if x[0] != kid]
             if kid in self.isler:
                 self.isler[kid]["iptal"] = True
                 if self.isler[kid]["durum"] == "sirada":
                     self.isler.pop(kid)
-                    if not hazirdi:                  # sırada yalnız görüntüsü bekleyen şarkı hazır kalır
+                    if not hazirdi:                  # sırada yalnız görüntüsü ya da sözleri bekleyen şarkı hazır kalır
                         self._bilgi_yaz(kid, durum="iptal")
 
     def _dongu(self) -> None:
@@ -135,10 +136,13 @@ class Kutuphane:
         if canli is None:
             return
         k = self.klasor(kid)
-        if kaynak.get("yalniz_video"):
-            canli.update(durum="kodlaniyor", yuzde=95)
+        if kaynak.get("yalniz_video") or kaynak.get("yalniz_soz"):
             try:
-                self._video(kid, yol, kaynak, canli)
+                if kaynak.get("yalniz_soz"):
+                    self._sesten(kid, canli)
+                else:
+                    canli.update(durum="kodlaniyor", yuzde=95)
+                    self._video(kid, yol, kaynak, canli)
             except Exception:
                 traceback.print_exc()
             self.isler.pop(kid, None)
@@ -159,6 +163,11 @@ class Kutuphane:
             sz = self.lrclib(b.get("sanatci", ""), b.get("ad", ""), float(b.get("sure") or 0))
             if sz and not (k / "soz.json").exists():
                 self._soz_yaz(kid, soz.latinle(sz))
+            if not (k / "soz.json").exists():
+                try:
+                    self._sesten(kid, canli)             # iptal yalnız sözleri bırakır: şarkı ayrıldı, hazır
+                except Exception:
+                    traceback.print_exc()
             self.isler.pop(kid, None)
             self._bilgi_yaz(kid, durum="hazir", hata=None)
         except ayir.Iptal:
@@ -176,6 +185,27 @@ class Kutuphane:
     def _soz_yaz(self, kid: str, d: dict) -> None:
         (self.klasor(kid) / "soz.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
         self._bilgi_yaz(kid, soz=d.get("kaynak"))
+
+    def _sesten(self, kid: str, canli: dict) -> None:
+        """Sözleri vokalden yazar (dok.py). Olmazsa şarkı sözsüz kalır."""
+        canli.update(durum="sozler", yuzde=0, kalan_sn=None)
+        k = self.klasor(kid)
+        d = self.sesten(k / "vokal.m4a", float(self.bilgi(kid).get("sure") or 0), lambda y: canli.update(yuzde=y), lambda: canli.get("iptal", False))
+        if (k / "bilgi.json").exists() and not (k / "soz.json").exists():       # bu arada silinmiş ya da dosyadan eklenmiş olabilir
+            if d:
+                self._soz_yaz(kid, d)
+            elif not canli.get("iptal"):
+                self._bilgi_yaz(kid, sozsuz=True)
+
+    def soz_sesten(self, kid: str) -> dict:
+        """Hazır şarkının sözlerini sesinden yazmayı sıraya koyar (eskiden ayrılmış şarkılar)."""
+        b = self.bilgi(kid)
+        if b.get("durum") == "hazir" and not b.get("soz"):
+            if dok.model() is None:
+                raise ValueError("Sözleri sesten yazma bu kurulumda yok.")
+            self._bilgi_yaz(kid, sozsuz=False)
+            self._siraya(kid, self.klasor(kid) / "vokal.m4a", {"yalniz_soz": True})
+        return self.bilgi(kid)
 
     def soz_dosyasi(self, kid: str, yol: Path) -> dict:
         d = soz.latinle(soz.dosyadan(Path(yol)))

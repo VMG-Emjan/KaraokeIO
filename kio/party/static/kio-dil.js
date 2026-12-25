@@ -26,7 +26,7 @@ window.KIO_EN = (() => {
       "Paste a YouTube link, watch together, everyone dubs their own part. Wear headphones so the video's sound doesn't get into the mic.",
     "Başka oda": "Another room", "· Diğer modlar:": "· Other modes:",
     "· Dublaj": "· Dubbing", "Video yok": "No video", "YouTube linki yapıştır": "Paste a YouTube link", "YouTube linki": "YouTube link", "Aç": "Open",
-    "Oda bağlantısını kopyala": "Copy room link", "Ayarlar": "Settings", "Kısayollar (?)": "Shortcuts (?)", "Kısayollar": "Shortcuts",
+    "Oda kodunu kopyala": "Copy room code", "Oda kodu": "Room code", "Ayarlar": "Settings", "Kısayollar (?)": "Shortcuts (?)", "Kısayollar": "Shortcuts",
     // ---- oyuncular, sözler ----
     "Puan": "Score", "çıktı": "left", "♪ seslendiriyor": "♪ dubbing", "Profilini değiştir": "Change your profile",
     "Sözler": "Lyrics", "Şarkı sözleri": "Lyrics", "Sözleri gizle": "Hide lyrics", "Sözleri göster": "Show lyrics",
@@ -222,7 +222,11 @@ window.KIO_EN = (() => {
     "Bu video şu an açık.": "This video is open right now.", "Şarkıyı yalnız ekleyen çıkarır; uygunsuzsa oylama aç.": "Only whoever added the song can remove it; if it's inappropriate, start a vote.",
     "Şarkı artık sırada değil.": "The song isn't in the queue any more.", "🗳️ Oylama kapandı: şarkı artık sırada değil.": "🗳️ Vote closed: the song isn't in the queue any more.",
     // ---- P2P şarkı (Dublaj, KIO_P2P; 2026-12-03) ----
-    "🎵 Şarkı ekle": "🎵 Add song", "Uygulamadaki şarkılarından birini sıraya ekle": "Add one of your songs from the app to the queue",
+    "🎵 Dosya ekle": "🎵 Add file", "Bilgisayarındaki bir şarkıyı ya da videoyu sıraya ekle": "Add a song or video from your computer to the queue",
+    "Dosya eklemek için odaya KaraokeIO uygulamasından gir: \"Odaya katıl\"a bu odanın kodunu yapıştır.": "To add a file, join from the KaraokeIO app: paste this room's code into \"Odaya katıl\" (join).",
+    "Şarkının sözleri odaya gönderilemedi": "The song's lyrics couldn't be sent to the room",
+    "Sırada şarkı yok": "No song in the queue", "Kim nerede söyledi": "Who sang where",
+    "Yeni şarkı ekleyin. Sonra herkes \"⏭ Sıradaki şarkı\" deyince açılır.": "Add a new song. It opens when everyone presses \"⏭ Next song\".",
     "▶ Sesi açmak için bir kez dokun": "▶ Tap once to turn the sound on", "Sesi açmak için bir kez dokun": "Tap once to turn the sound on",
     "Sözler yok": "No lyrics", "Şarkı çözülüyor…": "Decoding the song…", "Şarkı bekleniyor…": "Waiting for the song…",
     "Şarkı bekleniyor: verebilecek kimse bağlı değil": "Waiting for the song: no one who can share it is connected",
@@ -311,7 +315,7 @@ window.KIO_EN = (() => {
     // giriş, oda
     [/^(\S+) kodlu açık bir oda yok\. Kod yanlış ya da oda kapanmış olabilir\.$/, "There's no open room with code $1. The code may be wrong or the room closed."],
     [/^Oda dolu \(en çok (\d+) kişi\)\. Yer açılınca girersin\.$/, "The room is full (at most $1 people). You'll get in when a spot opens."],
-    [/^Oda bağlantısı kopyalandı · kod (.*)$/, "Room link copied · code $1"],
+    [/^Oda kodu kopyalandı: (.*)$/, "Room code copied: $1"],
     [/^Açıklama: (.+)$/, (a) => `Info: ${S[a] || a}`],
     // oyuncular, bölümler
     [/^(sen · )?🔇 susturuldu · (\d+) bölüm$/, (ben, n) => `${ben ? "you · " : ""}🔇 muted · ${bolum(n)}`],

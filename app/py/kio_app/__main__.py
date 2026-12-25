@@ -9,6 +9,7 @@ Electron ana süreci tek istemcidir: sayfa bu uca doğrudan erişmez, köprü (p
     POST /sil       {id}
     POST /soz       {id, yol}      LRC / SRT / VTT dosyası
     POST /soz-sil   {id}
+    POST /soz-sesten {id}          sözleri şarkının sesinden yaz (dok.py; sıraya girer)
     POST /disa      {id, klasor, bicim}   wav / m4a / flac
     POST /kapat                    işlemi bitir
 Başlayınca stdout'a "PORT <n>" yazar.
@@ -23,7 +24,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import ayir, soz
+from . import ayir, dok, soz
 from .kutuphane import Kutuphane
 
 BELIRTEC = os.environ.get("KIO_BELIRTEC", "")
@@ -51,7 +52,7 @@ class Isleyici(BaseHTTPRequestHandler):
             return
         try:
             if self.path == "/durum":
-                return self._cevap(200, {**ayir.cihaz(), "python": sys.version.split()[0], "kutuphane": str(K.kok)})
+                return self._cevap(200, {**ayir.cihaz(), "python": sys.version.split()[0], "kutuphane": str(K.kok), "sesten": dok.model() is not None})
             if self.path == "/sarkilar":
                 return self._cevap(200, K.liste())
             if self.path.startswith("/sarki/"):
@@ -81,6 +82,8 @@ class Isleyici(BaseHTTPRequestHandler):
                 return self._cevap(200, K.soz_dosyasi(v["id"], Path(v["yol"])))
             if yol == "/soz-sil":
                 return self._cevap(200, K.soz_sil(v["id"]))
+            if yol == "/soz-sesten":
+                return self._cevap(200, K.soz_sesten(v["id"]))
             if yol == "/disa":
                 return self._cevap(200, {"dosyalar": K.disa_aktar(v["id"], Path(v["klasor"]), v.get("bicim", "wav"))})
             if yol == "/kapat":

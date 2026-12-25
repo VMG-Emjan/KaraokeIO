@@ -175,7 +175,7 @@ Emircan'ın aynı isteğiyle ("mobil sonraki aşamada olsun diğerlerini uygula"
 
 **Bilinen sorunlar / sonraki adımlara kalan:**
 - Ekleyen sayfayı yenilerse parçaları gider; sunamaz (yeniden sunma köprüyle, alternatif kaynak 2.6). Ekleyen açılış sırasında çıkarsa şarkı süre dolunca sessiz açılır ("ekleyen bağlı değil").
-- Sözler henüz P2P gitmiyor (`soz` yalnız var / yok bilgisi); kapak sözleri oda altyazısından (`.srt` / `.vtt` yükleme, sunucuda yalnız metin).
+- Sözler P2P gitmez, oda sunucusuna metin olarak gider (**2026-12-25'ten beri şarkıyla birlikte**): ekleyen `POST altyazi/<pid>?sarki=<sid>` ile yollar (yalnız ekleyen, en çok 1 MB, `A.dogrula`), odanın altyazısı olur, oda kapanınca silinir. Çevirisi yok, dil seçimi bu şarkılarda gizli.
 - ~~Final mp3, "Birlikte dinle" ve "Dublajı indir" P2P şarkıda yok~~ → **yapıldı (2026-12-07, aşağıda "P2P final")**.
 - YouTube'un `iframe_api` betiği sayfa açılışında yine istenir (bayrak açıkken de; oynatıcı kurulmaz). YouTube'suz sürümde kalkacak.
 - Manifest sınırı görevdeki gibi parça başına 20 MB; D4'teki şarkı başına 10 MB bütçesiyle çelişiyor. Sayfa, sunucunun kabul ettiğini reddetmesin diye `p2p.js`'e `enCok = 2 × 20 MB` veriyor. Hangisi esas, karar ister. **Karar (2026-12-07, Emircan: "uygun gördüğün gibi"):** 20 MB ve 10 dk esas, aynen kaldı.
@@ -200,7 +200,7 @@ Emircan'ın aynı isteğiyle. Yalnız `app/` ve `tools/test_uygulama.py` değiş
 **Sınanmadı:** gerçek siteyle (`https://karaoke.vmnotebook.cloud`, bayrak sunucuda kapalı); paketli uygulama (`dist/`, yeni dosyalar `package.json`'a eklendi, derlenmedi); dosya penceresiyle seçim (sınama kancayla); mikrofon izni ve kayıt uygulama penceresinde; seçim penceresinin görünür hâli yalnız ekran görüntüsüyle.
 
 **Bilinen / sayfa tarafına kalan (Güven'e):**
-- Sayfa `soz`'u yalnız var / yok olarak sunucuya bildiriyor; köprünün verdiği sözler kapakta görünmüyor ("Sözler yok"), oda altyazısından okunuyor. Sözlerin P2P gitmesi sayfa işi.
+- (Çözüldü, 2026-12-25) Köprünün verdiği sözler odada görünmüyordu ("Sözler yok"); artık `p2pSozYolla` odaya yolluyor.
 - Ekleyen oda sayfasını yenilerse parçalar gider; köprüde yeniden sunma (`kioApp.yenidenSun(id)` gibi) yok, çünkü sayfa kütüphane kimliğini bilmiyor. 2.6 ile birlikte karar ister.
 - Köprü 20 MB'a kadar parça veriyor (sunucunun sınırı); D4'ün 10 MB bütçesi kararı bekliyor. **Kapandı (2026-12-07):** 20 MB kaldı.
 
@@ -308,13 +308,13 @@ Emircan (aynen): "Kicklenen kişi invite ile girebilsin sadece". Tasarım onayı
 | Sunucu | `app/py/kio_app/oda_sunucu.py` | Ayrı Python işlemi: sitenin oda sunucusu (`kio/party` `make_app`, `KIO_P2P=1`) yalnız `127.0.0.1`'de boş bir portta. cloudflared geçici tüneli açar (hesap, modem ayarı gerekmez; adres her açılışta değişir), 1.1.1.1 ile adresin yayıldığını bekler, dışarıdan 200 aldığını doğrular. Durumu stdout'a JSON satırı yazar, stdin kapanınca biter |
 | Uyarlama | aynı dosya, `uyarla` / `bagla` | Site dosyaları değişmez; verilirken bağlantılar tünel adresine, sitenin sunucusunu anlatan cümleler ev odasının gerçeğine çevrilir (TR + EN), Gizlilik / Koşullar yerine "Bu oda hakkında". Bir metin bulunamazsa açılışta hata; `test_hukuk` bunu denetler |
 | Sınırlar | `bagla` | Başka `Host` 403; tünelden gelen oda kuramaz (403), `isci` ve `yonetim` uçları 404 |
-| Uygulama | `app/ev.js`, `app/oda.js`, `ayirici.*` | "Oda kur" paneli (hazırlanıyor, bağlantı + Kopyala, Odaya gir, Odayı kapat, hata) ve "Odaya katıl". Köprü izni o an açık tek kökene verilir: kendi odası `127.0.0.1:<port>` ya da yapıştırılan `https://….trycloudflare.com/dublaj/…`; başka adres reddedilir |
+| Uygulama | `app/ev.js`, `app/oda.js`, `ayirici.*` | "Oda kur" paneli (hazırlanıyor, oda kodu + Kopyala, Odaya gir, Odayı kapat, hata) ve "Odaya katıl". **Oda kodu** (0.4.0): `<tünelin adı>-<altı harflik kod>`; altı harf tek başına yetmez, çünkü tünel adresini bulduracak ortak bir sunucu yok. Köprü izni o an açık tek kökene verilir: kendi odası `127.0.0.1:<port>` ya da yapıştırılan kodun / `https://….trycloudflare.com/dublaj/…` bağlantısının kökeni; başka adres reddedilir |
 | Kapanış | `oda_sunucu.py`, `ev.js` | Oda verisi `<userData>/oda-verisi`: kapanışta silinir, çökmeden kalan sonraki açılışta. Tünel iş nesnesine bağlı, sunucuyla birlikte ölür |
 
 - **Boş oda** 6 saat açık kalır (sitede 5 dk): ev sahibi bağlantıyı gönderip beklerken kapanmasın.
 - **Sitenin odası** bağlantısı yapıştırılırsa açılır; ana ekranda siteye giden düğme artık yok.
 - **TURN yok:** yalnız STUN. İki tarafın NAT'ı da katıysa ses ve görüntü geçmez; oda, sohbet ve kayıt yine çalışır (tünelden gider). Çözüm gerekirse: ev sahibinin sunucusundan aktarma ya da TURN kimliği; ölçülmeden yapılmadı.
-- **2026-12-07 kararıyla ilişkisi:** "odaya yalnız uygulamadan girilir" kararı siteyi anlatıyor; ev odasına tarayıcıdan da girilir (arkadaşın kurması gerekmez).
+- **2026-12-07 kararıyla ilişkisi:** "odaya yalnız uygulamadan girilir" kararı siteyi anlatıyor; ev odasına tarayıcıdan da girilir ama dosya eklenemez (ayırma uygulamada yapılır).
 
 **Sınama:** `python tools/test_uygulama.py --exe <KaraokeIO.exe> --yalniz-ev [--tunel]`: iki ayrı uygulama; iki yönde şarkı, görüntü (kayma ≤ 23 ms), ses kaydı (paketteki ffmpeg ile), dışarıya kapalı uçlar, kapatma, çökme. Gerçek tünelle GEÇTİ: oda 8–28 sn'de açıldı, şarkı 1–3 sn'de geçti (aynı bilgisayar). **Sınanmadı:** ayrı ağlardaki iki bilgisayar.
 

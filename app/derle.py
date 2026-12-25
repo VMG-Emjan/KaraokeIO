@@ -10,7 +10,7 @@ app/derleme/ (resources altına girer):
     ortak/      kio/ paketinden gereken ortak kod: Latin harfleri ve oda sunucusu (kio/party, kio/modes; "Oda kur"), kio.css, yazı tipleri
     cloudflared/  ev odasını internete açan geçici tünel (Apache-2.0; sabit sürüm, SHA-256 denetlenir)
     ffmpeg/     ffmpeg ve ffprobe, LGPL derlemesi (BtbN, shared). GPL derleme kullanılmaz: uygulamayı GPL yapar
-    modeller/   htdemucs ağırlıkları (TORCH_HOME/hub/checkpoints)
+    modeller/   htdemucs ağırlıkları (TORCH_HOME/hub/checkpoints) ve whisper-small (sözleri sesten yazma, dok.py)
     LISANSLAR.txt  (LICENSE ve THIRD_PARTY_NOTICES.md kurulum klasörünün köküne: package.json extraFiles)
 Gereken: npm, internet (ilk derlemede); uv PATH'te yoksa sabit sürümü derleme önbelleğine iner
 (%LOCALAPPDATA%\\KaraokeIO-derleme). Depodaki .venv'e dokunmaz. Kurulum dosyası zip yüklü NSIS (package.json
@@ -36,6 +36,11 @@ ONBELLEK = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "KaraokeIO-derlem
 FFMPEG_URL = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip"
 AGIRLIK = "955717e8-8726e21a.th"          # htdemucs
 AGIRLIK_URL = f"https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/{AGIRLIK}"
+WHISPER_SURUM = "536b0662742c02347bc0e980a01041f333bce120"        # huggingface.co/Systran/faster-whisper-small (MIT)
+WHISPER = {"config.json": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+           "model.bin": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+           "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+           "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"}
 TORCH_INDEX = "https://download.pytorch.org/whl/cpu"
 CLOUDFLARED_SURUM = "2026.12.2"            # sürüm değişince özet de değişir (GitHub sürüm sayfasında yazar)
 CLOUDFLARED_SHA256 = "6957105acaf646bd45a85f651057bde93738a7124dc41d6324f8abfe530a7264"
@@ -107,7 +112,8 @@ def python_kur() -> None:
     py = hedef / "python.exe"
     calistir(uv, "pip", "install", "--python", py, "-r", APP / "py" / "requirements.txt",
              "--index-url", TORCH_INDEX, "--extra-index-url", "https://pypi.org/simple", "--index-strategy", "unsafe-best-match")
-    calistir(uv, "pip", "install", "--python", py, "--no-deps", "demucs==4.0.1")
+    calistir(uv, "pip", "install", "--python", py, "--no-deps", "demucs==4.0.1",
+             "faster-whisper==1.2.1", "ctranslate2==4.9.5", "tokenizers==0.23.3")      # av ve huggingface_hub bilerek yok (dok.py)
     ayikla(hedef)
     stdlib_zip(hedef)
 
@@ -127,6 +133,7 @@ AT_SITE = (
     "torch/_export/db", "torch/ao/pruning", "torch/ao/ns", "torch/share", "torch/bin", "torch/include",
     "torch/lib/libshm", "torch/lib/libshm_windows", "torch/lib/mimalloc-2.5",
     "numpy/f2py", "numpy/_pyinstaller",
+    "ctranslate2/cudnn64_9.dll", "faster_whisper/assets",      # NVIDIA dosyası (yalnız CPU kullanılır) ve sessizlik modeli
     "torch/utils/benchmark", "torch/utils/tensorboard", "torch/utils/hipify", "torch/utils/model_dump", "torch/utils/_sympy",
     *(f"torch/distributed/{a}" for a in ("checkpoint", "elastic", "fsdp", "tensor", "pipelining", "_shard", "optim", "nn",
                                          "_tools", "_transport", "_symmetric_memory", "_composable", "flight_recorder", "debug")),
@@ -257,6 +264,18 @@ def model_kur() -> None:
         sys.exit(f"ağırlık dosyasının özeti tutmuyor: {ozet[:8]}")
 
 
+def whisper_kur() -> None:
+    adim("Whisper small (sözleri sesten yazma)")
+    hedef = DERLEME / "modeller" / "whisper-small"
+    hedef.mkdir(parents=True)
+    for ad, ozet in WHISPER.items():
+        f = indir(f"https://huggingface.co/Systran/faster-whisper-small/resolve/{WHISPER_SURUM}/{ad}", ONBELLEK / f"whisper-small-{WHISPER_SURUM[:8]}" / ad)
+        if hashlib.sha256(f.read_bytes()).hexdigest() != ozet:
+            f.unlink()
+            sys.exit(f"Whisper dosyasının özeti tutmuyor: {ad}")
+        shutil.copy2(f, hedef / ad)
+
+
 def lisanslar() -> None:
     """Lisans metni ve üçüncü taraf listesi kurulum klasörünün köküne package.json extraFiles ile girer
     (LICENSE.txt, THIRD_PARTY_NOTICES.md); burada yalnız varlıkları denetlenir ve resources'a kısa bir yönlendirme yazılır."""
@@ -284,6 +303,7 @@ def main() -> None:
     ffmpeg_kur()
     cloudflared_kur()
     model_kur()
+    whisper_kur()
     lisanslar()
     adim("Boyutlar (MB)")
     for p in sorted(DERLEME.iterdir()):

@@ -16,6 +16,8 @@ Sınama şunlara bakar:
 - iptal, hata (ses yok / desteklenmeyen tür), silme
 - LRC / SRT dosyasından söz, LRCLIB eşleşmesi (sahte sorguyla), Latin harfleri (Değişmez #1)
 - dışa aktarma (wav, flac, m4a)
+- sözleri sesten yazma (Whisper; yalnız model varsa, paketlenmiş uygulamada zorunlu; --yalniz-soz): Windows'un konuşma
+  sesiyle dosyaya yazılmış üç cümle, hoparlörden çalınmaz
 """
 from __future__ import annotations
 
@@ -72,10 +74,12 @@ def ornekler(d: Path) -> dict:
 
 
 class Uc:
-    def __init__(self, kutuphane: Path):
+    def __init__(self, kutuphane: Path, whisper: str = "0"):
         self.belirtec = secrets.token_hex(24)
         ortam = {**os.environ, "KIO_BELIRTEC": self.belirtec, "KIO_KUTUPHANE": str(kutuphane), "KIO_ORTAK": str(ORTAK),
                  "KIO_LRCLIB": "0", "PYTHONIOENCODING": "utf-8", **EK_ORTAM}
+        if whisper is not None:
+            ortam["KIO_WHISPER"] = whisper
         kod = f"import sys, runpy; sys.path.insert(0, {str(KOD)!r}); runpy.run_module('kio_app', run_name='__main__')"
         self.p = subprocess.Popen([PY, "-I", "-c", kod], env=ortam, stdout=subprocess.PIPE, text=True)
         satir = self.p.stdout.readline()
@@ -284,6 +288,44 @@ def soz_sinamasi() -> None:
     bak(o["latin_ja"]["t"].isascii() and o["latin_ja"].get("o") == "こんにちは世界", f"Japonca Latin harfleriyle: {o['latin_ja']['t']!r}")
 
 
+KONUSMA = ("The sun is shining over the river. We are walking home together. Tomorrow we will sing another song.",
+           ("sun", "river", "walking", "home", "tomorrow", "sing", "song"))
+
+
+def sesten_sinamasi(d: Path) -> None:
+    print("Sözleri sesten yazma (Whisper)")
+    kut = d / "kutuphane-soz"
+    uc = Uc(kut, whisper=None)
+    try:
+        if not uc.istek("/durum")[1].get("sesten"):
+            return bak(not EXE, "model yok, atlandı" if not EXE else "pakette Whisper modeli yok")
+        ses = d / "konusma.wav"
+        subprocess.run(["powershell", "-NoProfile", "-Command", "Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+                        f"$s.SelectVoiceByHints('NotSet', 'NotSet', 0, 'en-US'); $s.SetOutputToWaveFile('{ses}'); $s.Speak('{KONUSMA[0]}'); $s.Dispose()"], check=True)
+        t0 = time.time()
+        kid = uc.istek("/ekle", {"yol": str(ses)})[1]["id"]
+        b = uc.bekle(kid, 150)
+        yol = kut / kid / "soz.json"
+        L = json.loads(yol.read_text(encoding="utf-8"))["satirlar"] if yol.exists() else []
+        metin = " ".join(x["t"] for x in L).lower()
+        var = [k for k in KONUSMA[1] if k in metin]
+        bak(b["durum"] == "hazir" and b["soz"] == "whisper" and len(var) >= 5, f"etiketsiz dosyanın sözleri sesinden yazıldı ({time.time() - t0:.0f} sn, {len(var)}/{len(KONUSMA[1])} kelime, {len(L)} satır)")
+        sure = b["sure"]
+        bak(bool(L) and all(0 <= x["s"] < x["e"] <= sure + 0.5 for x in L), "satır zamanları şarkının içinde")
+        uc.istek("/soz-sil", {"id": kid})
+        ilk = uc.istek("/soz-sesten", {"id": kid})[1]["durum"]
+        time.sleep(1.5)
+        t0 = time.time()
+        uc.istek("/iptal", {"id": kid})
+        b = uc.bekle(kid, 30)
+        bak(ilk != "hazir" and b["durum"] == "hazir" and not b.get("soz") and time.time() - t0 < 5 and (kut / kid / "vokal.m4a").exists(),
+            f"yazarken iptal: şarkı hazır kaldı, sözsüz ({time.time() - t0:.1f} sn)")
+    finally:
+        uc.kapat()
+    r = subprocess.run(["node", "test/soz.test.js", str(kut)], cwd=APP, env={**os.environ, **exe_ortam()})
+    bak(r.returncode == 0, "düğme sınaması (app/test/soz.test.js)")
+
+
 def oda_kutuphanesi(kut: Path) -> tuple[str, str]:
     """Sahte kütüphane: 20 sn'lik hazır şarkı (sözlü, görüntülü) ve 10 dk'dan uzun bir şarkı (bilgi.json'da 700 sn)."""
     hazir, uzun = "0123456789abcdef", "fedcba9876543210"
@@ -354,6 +396,9 @@ def main() -> int:
     d = Path(tempfile.mkdtemp(prefix="kio-uygulama-"))
     try:
         o = ornekler(d)
+        if "--yalniz-soz" in sys.argv:
+            sesten_sinamasi(d)
+            return son()
         if "--yalniz-ev" in sys.argv:
             ev_sinamasi(d, "--tunel" in sys.argv)
             return son()
@@ -362,9 +407,10 @@ def main() -> int:
             return son()
         uc_sinamasi(d, o)
         soz_sinamasi()
+        sesten_sinamasi(d)
         if "--arayuz" in sys.argv:
             print("Electron ekranı")
-            r = subprocess.run(["node", "test/arayuz.test.js", str(o["mp3"]), str(o["lrc"])], cwd=APP, env={**os.environ, **exe_ortam()})
+            r = subprocess.run(["node", "test/arayuz.test.js", str(o["mp3"]), str(o["lrc"])], cwd=APP, env={**os.environ, "KIO_WHISPER": "0", **exe_ortam()})
             bak(r.returncode == 0, "arayüz sınaması (app/test/arayuz.test.js)")
         if "--oda" in sys.argv:
             oda_sinamasi(d, o)

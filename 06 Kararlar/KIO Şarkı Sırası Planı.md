@@ -38,7 +38,7 @@ Proje: [[KaraokeIO]] · yol haritası [[KIO Plan]] (madde 19) · ilgili: [[KIO R
 2. **Eşitlik:** oyları eşit olan şarkılardan önce eklenen önde.
 3. **Hak:** sıradaki ve çalan şarkılar 3'e sayılır. Şarkı çalıp bitince (sıradakine geçilince) ya da ekleyen çıkarınca hak geri gelir.
 4. **Aynı video:** sırada ya da çalıyorsa tekrar eklenemez. Daha önce çalmışsa eklenebilir (kayıtları yerinde kalır).
-5. **Sıra boşken:** İndirme'de "⏭ Sıradaki şarkı" görünmez; oda son videoda kalır.
+5. **Sıra boşken:** İndirme'de "⏭ Sıradaki şarkı" düğmesi görünmez; oda son videoda kalır. 2026-12-25'ten beri kart gizlenmez, "Sırada şarkı yok" der ve uygulamada "🎵 Dosya ekle" düğmesi gösterir (nasıl geçileceği anlaşılmıyordu). Kart İndirme'de sağ sütunun en üstünde.
 6. **Ayrı ses:** sıraya eklenen her video için ayrı ses işçiye hemen gönderilir (`ses.iste`), sırası gelince hazır olur.
 7. **Uygunsuz şarkı:** ekleyen dışındakiler "🗳️ Sıradan çıkarılsın mı?" oylaması açabilir; [[KIO Raporlama ve Oylama Planı]]'ndaki kurallarla, yeni tür `sira`.
 8. **Görünüm:** sağ sütunda "Sıradakiler" kartı. Her satırda küçük resim, başlık, ekleyenin avatarı, 👍 sayısı; kendi şarkılarında ✕ işareti. Kart başlığında "senin hakkın 2/3" (2026-11-04, Emircan: "N hakkın kaldı" / "hakkın doldu" oldu, kural aynı).

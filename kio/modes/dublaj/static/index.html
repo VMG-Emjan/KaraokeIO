@@ -229,6 +229,19 @@ button.av { padding: 0; cursor: pointer; }   /* girişte ve profil penceresinde:
 /* Final'e geçiş (sohbetin altında): çevrimiçi herkes Hazır deyince oda Final ekranına geçer */
 .hazirkart { padding: 10px 12px 12px; display: grid; gap: 8px; }
 .hazirkart .small { margin: 0; }
+/* İndirme'de geçiş kartı sağ sütunun başında: sohbetin altında ekranın dışında kalıyor, sıradaki şarkıya nasıl geçileceği görünmüyordu (2026-12-25) */
+.room.asama2 .rightcol .hazirkart { order: -1; }
+/* Hype ve İndirme: kim hangi bölümü söyledi (kişi başına satır; dokununca oraya sarar) */
+.finserit { --ad: 118px; position: relative; display: grid; gap: 4px; padding: 8px 10px; border: var(--edge); border-radius: 12px; background: var(--paper-2); }
+.fs-satir { display: grid; grid-template-columns: var(--ad) minmax(0, 1fr); align-items: center; }
+.fs-ad { display: flex; align-items: center; gap: 6px; min-width: 0; padding-right: 8px; font: 800 13px var(--f-body); }
+.fs-ad b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-yol { position: relative; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 9%, transparent); cursor: pointer; }
+.fs-bolum { --c: var(--sun); position: absolute; top: 0; height: 26px; min-width: 6px; border: 2px solid var(--ink); border-radius: 7px; background: var(--c); }
+.fs-bolum.on { box-shadow: 0 0 0 2px var(--paper-2), 0 0 0 4px var(--ink); z-index: 1; }
+.fs-ust { position: absolute; top: 4px; bottom: 4px; left: calc(10px + var(--ad)); right: 10px; pointer-events: none; }
+.fs-ust i { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--alert); z-index: 2; }
+@media (max-width: 560px) { .finserit { --ad: 40px; } .fs-ad b { display: none; } }
 .hz-kim { display: flex; flex-wrap: wrap; gap: 6px; }
 .hz-kim .hk { position: relative; line-height: 0; }
 .hz-kim .hk:not(.ok) .av { opacity: .4; }
@@ -534,8 +547,8 @@ button.av { padding: 0; cursor: pointer; }   /* girişte ve profil penceresinde:
       <input class="field" id="link" placeholder="YouTube linki yapıştır" autocomplete="off" spellcheck="false" aria-label="YouTube linki">
       <button class="btn sun" title="Sıraya ekle (odada video yoksa hemen açılır)">+ Sıraya ekle</button>
     </form>
-    <button class="btn sun" id="p2p-ekle" title="Uygulamadaki şarkılarından birini sıraya ekle" hidden>🎵 Şarkı ekle</button>
-    <button class="btn sm" id="copy" title="Oda bağlantısını kopyala">🔗 <b id="odakod">…</b></button>
+    <button class="btn sun" id="p2p-ekle" title="Bilgisayarındaki bir şarkıyı ya da videoyu sıraya ekle" hidden>🎵 Dosya ekle</button>
+    <button class="btn sm" id="copy" title="Oda kodunu kopyala">📋 <b id="odakod">…</b></button>
     <button class="btn sm gear" id="ayar-btn" aria-expanded="false" aria-controls="ayarlar" title="Ayarlar" aria-label="Ayarlar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.5 7.5 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.2 7.2 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2.4h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.67 8.88a.5.5 0 0 0 .12.64l2.03 1.58a7.5 7.5 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.22.39.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></button>
     <button class="btn sm yardim-btn" id="yardim-btn" aria-expanded="false" aria-controls="kisayollar" title="Kısayollar (?)" aria-label="Kısayollar">?</button>
     <span data-kio-dil></span>
@@ -573,6 +586,7 @@ button.av { padding: 0; cursor: pointer; }   /* girişte ve profil penceresinde:
       <span class="time mono" id="time">0:00 / 0:00</span>
       <button class="btn sm" id="fromstart">Baştan izle</button>
     </div>
+    <section class="finserit" id="finserit" aria-label="Kim nerede söyledi" hidden></section>
     <div class="sesrow" id="sesrow" hidden></div>
     <div class="local" id="local" hidden><span id="local-text"></span><button class="btn sm red" id="local-dur" hidden>⏹ Durdur</button><button class="btn sm" id="local-stop">Vazgeç, odaya dön</button></div>
 
@@ -619,6 +633,7 @@ button.av { padding: 0; cursor: pointer; }   /* girişte ve profil penceresinde:
     <div class="hz-kim" id="hz-kim"></div>
     <button class="btn go" id="hazir-btn">✋ Hazırım</button>
     <p class="small" id="hz-not"></p>
+    <button class="btn go" id="hz-ekle" hidden>🎵 Dosya ekle</button>
     <button class="btn sm" id="hz-geri" hidden>← Çekime dön</button>
   </section>
   </div>
@@ -963,7 +978,7 @@ function onState() {
     fotoSenk = false;
     if ((ben.foto || '') !== (me.foto ? store.get('kio-dub-foto-h') || '?' : '')) fotoGonder();
   }
-  $('#odakod').textContent = st.oda || '…';
+  $('#odakod').textContent = window.KIO_EV ? 'Oda kodu' : st.oda || '…';   // ev odasında kod uzun (odaKodu), düğme onu kopyalar
   $('#vtitle').textContent = st.video ? st.video.title : 'Video yok';
   $('#empty').hidden = !!st.video;
   $('#vvol').hidden = !st.video;
@@ -1194,7 +1209,7 @@ const siraL = () => (st.sira && st.sira.liste) || [];
 const siraHak = pid => siraL().filter(x => x.kim === pid).length + ((st.sira || {}).calan_kim === pid ? 1 : 0);
 function renderSira() {
   const el = $('#sira'), L = siraL(), H = (st.sira || {}).hak || 3;
-  el.hidden = !st.video;
+  el.hidden = !st.video || (asamam() === 2 && !L.length);   // İndirme'de sıra boşsa geçiş kartı söyler (renderSiraBos)
   if (el.hidden) return;
   const oyla = st.players.filter(p => p.online).length >= 3;
   ciz(el, `<h3 class="ptitle">Sıradakiler <span>${H > siraHak(me.pid) ? `${H - siraHak(me.pid)} hakkın kaldı` : 'hakkın doldu'}</span></h3>` + (L.length
@@ -1288,15 +1303,48 @@ function renderAsama() {
   if ((k === 1) !== (oncekiAsama === 1)) setTimeout(renderLyrics);   // Hype'a girerken / çıkarken sözler paneli
   if (k !== 2 && localJob && localJob.kind === 'dinle' && oncekiAsama === 2) stopLocal(true);
   oncekiAsama = k;
-  renderGecis(); renderMiksKart(); renderHype(); renderIndirme();
+  renderGecis(); renderMiksKart(); renderHype(); renderIndirme(); renderFinSerit();
   renderSes();
 }
+
+/* ---- Hype ve İndirme: kim hangi bölümü söyledi (Güven, 2026-12-25). Çizelge gibi düzenlenmez; dokununca herkeste oraya sarar ---- */
+let finSure = 0;
+function renderFinSerit() {
+  const el = $('#finserit'), L = asamam() > 0 ? kayitlilar() : [];
+  el.hidden = !L.length;
+  if (el.hidden) return;
+  finSure = Math.max(duration || 0, ...L.map(x => x.e));
+  const y = t => `${(100 * t / finSure).toFixed(3)}%`;
+  ciz(el, [...new Set(L.map(kaydeden))].map(pid => {
+    const P = kisiP(pid);
+    return `<div class="fs-satir"><span class="fs-ad" title="${esc(P.name)}">${avHtml(P, 'sm')}<b data-cevirme>${esc(P.name)}</b></span><div class="fs-yol">` +
+      L.filter(x => kaydeden(x) === pid).map(x => `<span class="fs-bolum" data-s="${x.s}" data-e="${x.e}" style="--c:${P.c};left:${y(x.s)};width:${y(x.e - x.s)}" title="${esc(P.name)} ${fmt1(x.s)}–${fmt1(x.e)}"></span>`).join('') + '</div></div>';
+  }).join('') + '<div class="fs-ust"><i id="fs-cizgi"></i></div>');
+}
+function finTick(vt) {   // ekran döngüsünden: kırmızı çizgi ve o an söyleyen
+  const el = $('#finserit');
+  if (el.hidden) return;
+  if (duration > 0 && Math.abs(Math.max(duration, finSure) - finSure) > 0.5) renderFinSerit();   // süre sonradan öğrenildi
+  $('#fs-cizgi').style.left = `${(100 * Math.min(vt, finSure) / finSure).toFixed(3)}%`;
+  for (const b of el.querySelectorAll('.fs-bolum')) b.classList.toggle('on', vt >= +b.dataset.s && vt < +b.dataset.e);
+}
+$('#finserit').addEventListener('click', e => {
+  const yol = e.target.closest('.fs-yol'); if (!yol || !st.video) return;
+  if (!unlocked) return toast('Önce videonun üstüne bir kez dokun');
+  if (mode !== 'sync') stopLocal(true);
+  const b = e.target.closest('.fs-bolum'), r = yol.getBoundingClientRect();
+  roomCmd('seek', Math.max(0, b ? +b.dataset.s - 0.5 : finSure * (e.clientX - r.left) / r.width));
+});
 
 /* ---- sohbetin altındaki geçiş kartı: Çekim'de "Hype'a geçiş", Hype'ta "İndirme'ye geçiş" ---- */
 function renderGecis() {
   const el = $('#hazirkart'), k = asamam();
-  el.hidden = !st.video || (k >= 2 && !siraL().length);
+  const bos = k === 2 && !siraL().length;   // sıra boş: düğme yerine ne yapılacağı (sıradaki şarkı açılırken kart gizli)
+  el.hidden = !st.video || (bos && !!(st.p2p && st.p2p.acilis));
   if (el.hidden) return;
+  $('#hz-kim').hidden = $('#hazir-btn').hidden = bos;
+  $('#hz-ekle').hidden = !(bos && dosyaEklenir());
+  if (bos) return renderSiraBos();
   if (k === 2) return renderSiraGecis();
   const cev = st.players.filter(p => p.online), ist = new Set(st.istek || []), ben = ist.has(me.pid), sonraki = BOLUM_AD[k + 1];
   $('#hz-baslik').textContent = `${sonraki}'${k === 0 ? 'a' : 'ye'} geçiş`;
@@ -1316,7 +1364,14 @@ function renderGecis() {
   const hd = $('#hp-devam');   // telefonda Hype panelindeki kopyası
   if (hd) { hd.textContent = b.textContent; hd.className = b.className; hd.title = not.textContent; }
 }
-// İndirme: aynı kart "⏭ Sıradaki şarkı" olur (sıra boşsa gizli); çevrimiçi herkes basınca sıradaki herkeste açılır (sira.py)
+const dosyaEklenir = () => !!(st.p2p && P2P.ag && window.kioApp && typeof window.kioApp.odayaSarki === 'function');   // yalnız uygulamada
+const SIRA_BOS = "Yeni şarkı ekleyin. Sonra herkes \"⏭ Sıradaki şarkı\" deyince açılır.";
+function renderSiraBos() {
+  $('#hz-baslik').textContent = 'Sırada şarkı yok';
+  $('#hz-not').textContent = SIRA_BOS;
+  $('#hz-geri').hidden = true;
+}
+// İndirme: aynı kart "⏭ Sıradaki şarkı" olur (sıra boşsa renderSiraBos); çevrimiçi herkes basınca sıradaki herkeste açılır (sira.py)
 function renderSiraGecis() {
   const cev = st.players.filter(p => p.online), g = new Set(st.sira.gecen || []), ben = g.has(me.pid), kac = cev.filter(p => g.has(p.pid)).length;
   $('#hz-baslik').textContent = 'Sıradaki şarkı';
@@ -1334,6 +1389,7 @@ function renderSiraGecis() {
   if (fd) { fd.textContent = b.textContent; fd.className = b.className; fd.title = not.textContent; }
 }
 $('#hz-geri').onclick = () => send({ t: 'asama', yon: 'geri' });
+$('#hz-ekle').onclick = () => $('#p2p-ekle').click();
 let hazirSon = 0;   // hızlı çift dokunuş ileri + vazgeç göndermesin
 function hazirBas() {
   if (performance.now() - hazirSon < 800) return;
@@ -1466,7 +1522,7 @@ function renderIndirme() {
     (p2pCalan() ? '<p class="small fp-not">Bu şarkının mp3\'ünü oda sahibinin bilgisayarı hazırlar (o odada değilse odada en uzun süredir bulunanın) ve sana doğrudan gönderir (sunucuya yüklenmez).</p>'
       : stemsOn() ? '' : '<p class="small fp-not">Dublajın mp3\'ü için videonun ayrı sesi gerekiyor.</p>') +
     `<button class="btn go fp-tumu" data-fp="birlikte" ${yap || uret || !(sonF || (!yok && finalOlur)) ? 'disabled' : ''} title="${sonF ? 'Odadakilerle finali aynı anda dinle ve Hype bas' : 'Önce finalin dosyası hazırlanır, sonra birlikte dinleme açılır'}">🎧 Birlikte dinle</button>` +
-    (siraL().length ? `<div class="hp-tel"><button class="btn go" data-fp="sonraki" id="fp-sonraki"></button></div>` : '') +
+    `<div class="hp-tel">${siraL().length ? '<button class="btn go" data-fp="sonraki" id="fp-sonraki"></button>' : `<p class="small fp-not">${SIRA_BOS}</p>`}</div>` +
     `<button class="btn sm fp-geri" data-fp="geri">← Hype'a dön</button>`;
   if (ciz(el, h)) renderGecis();   // yeniden çizilen telefon kopyası düğmenin yazısını alsın
   const son = sonF;   // İndir'e basan: yeni mp3 gelince iner
@@ -1737,10 +1793,13 @@ $('#ayarlar').addEventListener('click', e => {
   else if (g === 'yazi') { yaziPref = v; store.set('kio-dub-yazi', v); lastSub = lastLy = -2; renderLyrics(); }
   renderSes(); renderAyarlar();
 });
+// Bağlantı değil yalnız kod kopyalanır (Güven, 2026-12-25). Uygulamanın ev odasında (KIO_EV, oda_sunucu.py koyar) kod tünelin adını
+// da taşır: arkadaş uygulamada "Odaya katıl"a yapıştırır. Sitede altı harflik kod giriş sayfasına yazılır.
+const odaKodu = () => window.KIO_EV ? `${window.KIO_EV}-${(st.oda || '').replace('-', '')}` : st.oda || '';
 $('#copy').onclick = async () => {
-  const url = location.origin + location.pathname;
-  try { await navigator.clipboard.writeText(url); toast(`Oda bağlantısı kopyalandı · kod ${st.oda || ''}`); }
-  catch { toast(url); }
+  const kod = odaKodu();
+  try { await navigator.clipboard.writeText(kod); toast(`Oda kodu kopyalandı: ${kod}`); }
+  catch { toast(kod); }
 };
 
 /* ---- YouTube oynatıcı ---- */
@@ -2097,7 +2156,16 @@ async function p2pEkle({ ad, sure, soz, muzik, vokal, video }) {
   P2P.yerel[id] = { muzik, vokal }; P2P.benim.add(id); p2pDurumYaz(id, 'indi');
   P2P.ag.sun({ ...man, id }, P2P.yerel[id]); P2P.sunulan.add(id);
   if (video) { p2pVideoKoy(id, video); P2P.ag.sun({ ...vman, id: `video:${id}` }, { video }); }
+  if (soz && Array.isArray(soz.satirlar)) p2pSozYolla(id, soz);
   return id;
+}
+// Şarkının sözleri (uygulama buldu ya da sesinden yazdı): odanın altyazısı olur, açılınca herkeste görünür. Gitmezse şarkı sözsüz sürer
+async function p2pSozYolla(id, soz) {
+  try {
+    const r = await fetch(`altyazi/${me.pid}?sarki=${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Anahtar': anahtar() },
+      body: JSON.stringify({ kaynak: soz.kaynak || 'dosya', muzik: true, satirlar: soz.satirlar }) });
+    if (!r.ok) throw new Error(r.status);
+  } catch { toast('Şarkının sözleri odaya gönderilemedi'); }
 }
 /* Şarkının görüntüsü (ekleyen video dosyası seçtiyse): sessiz WebM, sesten sonra ve ayrı gelir; şarkı onu beklemez, gelmezse
    kapak kalır. <video> şarkının saatini izler (ses oynatıcının duyulan konumu), kendi sesi yoktur. */
@@ -2171,6 +2239,7 @@ setInterval(p2pVideoEsle, 250);
 $('#p2p-video').onloadeddata = p2pVideoEsle;
 $('#p2p-video').onerror = () => { const v = P2P.video[$('#p2p-video').dataset.id]; if (v) { v.bozuk = true; p2pVideoEsle(); } };   // bu tarayıcı çalamıyor: kapak
 $('#p2p-ekle').onclick = async () => {
+  if (!dosyaEklenir()) return toast('Dosya eklemek için odaya KaraokeIO uygulamasından gir: "Odaya katıl"a bu odanın kodunu yapıştır.');
   try { const v = await window.kioApp.odayaSarki(); if (v) await p2pEkle(v); }
   catch (e) { toast(`Şarkı eklenemedi: ${e.message || e}`); }
 };
@@ -2190,9 +2259,10 @@ function p2pRozet(vid) {   // sıra kartında: dağıtılan şarkının bu cihaz
   const yazi = P2P.benim.has(vid) || ['indi', 'cozuldu', 'hazir'].includes(d) ? '✓' : d === 'iniyor' ? `⬇ %${x ? Math.floor(100 * x.alinan / x.toplam) : 0}` : d === 'hata' ? '⚠' : '…';
   return `<span class="p2prozet" title="Şarkının bu cihaza gelişi">${yazi}</span>`;
 }
-function renderP2P() {    // kapak (çalan P2P şarkı ya da açılış) ve "Şarkı ekle" düğmesi
+function renderP2P() {    // kapak (çalan P2P şarkı ya da açılış) ve "Dosya ekle" düğmesi
   const p = st.p2p, el = $('#kapak');
-  $('#p2p-ekle').hidden = !(p && P2P.ag && window.kioApp && typeof window.kioApp.odayaSarki === 'function');
+  $('#p2p-ekle').hidden = !(dosyaEklenir() || (p && window.KIO_EV));   // ev odasına tarayıcıdan girene nasıl ekleneceğini söyler
+  if (asamam() === 2) renderGecis();
   const a = p && p.acilis;
   el.hidden = !(a || p2pCalan());
   if (el.hidden) return;
@@ -2507,7 +2577,7 @@ function renderSes() {
   const cv = altDil ? (s.ceviri || {})[altDil] : null;
   if (!text && cv && cv.durum !== 'var') text = cv.durum === 'yok' ? 'Altyazı çevrilemedi, asıl dili gösteriliyor' : 'Altyazı çevriliyor…';
   const sol = ALT ? tog('altyazi', '💬', altyaziAcik(), 'Altyazıyı kapat', 'Altyazıyı aç') +
-    `<select class="altdil" data-altdil aria-label="Altyazı dili" title="Altyazı dili">${ALT_DILLER.map(([k, ad]) => `<option value="${k}">${ad}</option>`).join('')}</select>` +
+    (st.video && st.video.p2p ? '' : `<select class="altdil" data-altdil aria-label="Altyazı dili" title="Altyazı dili">${ALT_DILLER.map(([k, ad]) => `<option value="${k}">${ad}</option>`).join('')}</select>`) +   // uygulamadan eklenen şarkının çevirisi yok
     tog('sozler', '📜', sozluMu(), 'Sözleri gizle', 'Sözleri göster') : '';
   const html = (text ? `<span class="chip">${esc(text)}</span>` : '') + sol + btn;
   if (sesTutuyor) return;                       // sürgü sürüklenirken satır yeniden çizilmez
@@ -3403,6 +3473,7 @@ setInterval(() => {
   const key = act ? act.id : null;
   if (key !== lastAct) { lastAct = key; renderPlayers(); }
   hypeTick();   // Hype: şimdi kim seslendiriyor, düğmenin hakkı
+  finTick(vt);
 }, 200);
 addEventListener('resize', () => renderTimeline());
 window.kioMikBilgi = mikBilgi;   // sınama (test_dublaj.py mik_bilgi)

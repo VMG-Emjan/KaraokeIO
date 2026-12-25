@@ -13,8 +13,8 @@
   <span class="brand">Karaoke<b>IO</b></span>
   <span class="small">Ses ve vokal ayırıcı</span>
   <span class="bosluk"></span>
-  <button class="btn sun sm" id="odaKur" title="Odayı bu bilgisayarda aç, arkadaşlarını bağlantıyla çağır">🎤 Oda kur</button>
-  <button class="btn sm" id="odaKatil" title="Arkadaşının gönderdiği bağlantıyla odasına gir">🔗 Odaya katıl</button>
+  <button class="btn sun sm" id="odaKur" title="Odayı bu bilgisayarda aç, arkadaşlarını kodla çağır">🎤 Oda kur</button>
+  <button class="btn sm" id="odaKatil" title="Arkadaşının gönderdiği kodla odasına gir">🔑 Odaya katıl</button>
   <span class="pill" id="cihaz" title="Ayırmanın yapıldığı yer">…</span>
 </header>
 
@@ -26,12 +26,13 @@
   </div>
   <div id="odaAcik" hidden>
     <h2 class="ptitle">Odan açık</h2>
-    <p class="small"><b>1.</b> Bağlantıyı kopyala, arkadaşına gönder. Tarayıcıda (Chrome, Edge) ya da kendi KaraokeIO'sunda "Odaya katıl" ile açar.</p>
-    <div class="satir"><input class="field mono" id="odaLink" readonly aria-label="Oda bağlantısı"><button class="btn sun sm" id="odaKopyala">Kopyala</button></div>
-    <p class="small uyari" id="odaDisari" hidden>Bağlantı dışarıdan henüz açılmadı. Bir dakika bekle; arkadaşında yine açılmazsa odayı kapatıp yeniden kur.</p>
-    <p class="small"><b>2.</b> Odaya gir; şarkını orada "🎵 Şarkı ekle" ile sıraya koy.</p>
+    <p class="small"><b>1.</b> Oda kodunu kopyala, arkadaşına gönder. O da KaraokeIO'da "🔑 Odaya katıl"a basıp yapıştırsın.</p>
+    <div class="satir"><input class="field mono" id="odaLink" readonly aria-label="Oda kodu"><button class="btn sun sm" id="odaKopyala">Kopyala</button></div>
+    <p class="small uyari" id="odaDisari" hidden>Oda dışarıdan henüz açılmadı. Bir dakika bekle; arkadaşında yine açılmazsa odayı kapatıp yeniden kur.</p>
+    <p class="small"><b>2.</b> Odaya gir; şarkını orada "🎵 Dosya ekle" ile sıraya koy.</p>
     <div class="satir"><button class="btn go sm" id="odaGir">Odaya gir</button><button class="btn sm" id="odaKapat">Odayı kapat</button></div>
-    <p class="small">Oda bu bilgisayarda çalışır: KaraokeIO kapanınca oda da kapanır, içindekiler silinir. Bağlantıyı yalnız tanıdıklarına gönder.</p>
+    <p class="small">Oda bu bilgisayarda çalışır: KaraokeIO kapanınca oda da kapanır, içindekiler silinir. Kodu yalnız tanıdıklarına gönder.</p>
+    <details class="small"><summary>Arkadaşında KaraokeIO yok mu?</summary><p>Tarayıcıdan (Chrome, Edge) da girebilir ama kendi dosyasını ekleyemez. <button class="btn sm" id="odaTarayici">Tarayıcı bağlantısını kopyala</button></p></details>
   </div>
   <div id="odaHata" hidden>
     <h2 class="ptitle">Oda açılamadı</h2>
@@ -40,8 +41,8 @@
   </div>
   <form id="odaKatilForm" hidden>
     <h2 class="ptitle">Arkadaşının odasına katıl</h2>
-    <p class="small">Gönderdiği bağlantıyı yapıştır. Oda onun bilgisayarında çalışır: yalnız tanıdığın birinin bağlantısını aç.</p>
-    <div class="satir"><input class="field mono" id="katilLink" placeholder="https://….trycloudflare.com/dublaj/o/…" autocomplete="off" spellcheck="false" aria-label="Oda bağlantısı"><button class="btn go sm">Katıl</button><button type="button" class="btn sm" id="katilVazgec">Vazgeç</button></div>
+    <p class="small">Gönderdiği oda kodunu yapıştır. Oda onun bilgisayarında çalışır: yalnız tanıdığın birinin kodunu kullan.</p>
+    <div class="satir"><input class="field mono" id="katilLink" placeholder="kelime-kelime-kelime-kelime-K7QF3M" autocomplete="off" spellcheck="false" aria-label="Oda kodu"><button class="btn go sm">Katıl</button><button type="button" class="btn sm" id="katilVazgec">Vazgeç</button></div>
   </form>
 </section>
 
@@ -77,7 +78,7 @@
       <p class="soz once" id="sozOnce"></p>
       <p class="soz simdi" id="sozSimdi"></p>
       <p class="soz sonra" id="sozSonra"></p>
-      <p class="small sozyok" id="sozYok" hidden>Bu şarkının sözleri yok. LRC ya da SRT dosyası ekleyebilirsin.</p>
+      <p class="small sozyok" id="sozYok" hidden>Bu şarkının sözleri yok. "Sözleri sesten yaz"a basabilir ya da LRC / SRT dosyası ekleyebilirsin.</p>
     </div>
 
     <div class="zaman">
@@ -100,6 +101,7 @@
       <div class="grup">
         <h2 class="ptitle">Sözler</h2>
         <p class="small" id="sozKaynak"></p>
+        <button class="btn sm go" id="sozYaz" title="Sözler bu bilgisayarda, şarkının sesinden yazılır; ses hiçbir yere gitmez" hidden>📝 Sözleri sesten yaz</button>
         <button class="btn sm" id="sozEkle">Söz dosyası ekle</button>
         <button class="btn sm" id="sozKaldir" hidden>Sözleri kaldır</button>
       </div>

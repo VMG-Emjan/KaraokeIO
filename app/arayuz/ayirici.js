@@ -3,7 +3,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const fmt = (t) => { t = Math.max(0, t || 0); return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; };
-  const ACIK = new Set(['sirada', 'ayriliyor', 'kodlaniyor']);
+  const ACIK = new Set(['sirada', 'ayriliyor', 'kodlaniyor', 'sozler']);
   let sarkilar = [], seciliId = null, yokla = null;
 
   // ---- uyarı ----
@@ -19,6 +19,7 @@
     if (s.durum === 'sirada') return 'Sırada bekliyor';
     if (s.durum === 'ayriliyor') return `Vokal ayrılıyor… %${s.yuzde || 0}` + (s.kalan_sn != null ? ` · yaklaşık ${Math.max(1, Math.round(s.kalan_sn / 60))} dk kaldı` : '');
     if (s.durum === 'kodlaniyor') return 'Kaydediliyor…';
+    if (s.durum === 'sozler') return `Sözler yazılıyor… %${s.yuzde || 0}`;
     if (s.durum === 'hata') return 'Ayrılamadı: ' + (s.hata || '');
     if (s.durum === 'iptal') return 'İptal edildi';
     return [s.sanatci, fmt(s.sure)].filter(Boolean).join(' · ');
@@ -55,6 +56,7 @@
     if (!acik && yokla) { clearInterval(yokla); yokla = null; }
     const s = sarkilar.find((x) => x.id === seciliId);
     if (seciliId && !s) kapat();
+    else if (s && acikSoz !== `${s.id}|${s.soz || ''}|${ACIK.has(s.durum)}`) sozGuncel(s);   // sözler yazılmaya başladı ya da bitti
   }
 
   async function sil(s) {
@@ -146,9 +148,12 @@
   }
   function dongu() { ciz(); kare = requestAnimationFrame(dongu); }
 
-  const KAYNAK_AD = { lrclib: 'Sözler LRCLIB\'den (zamanlı).', dosya: 'Sözler eklediğin dosyadan.' };
+  const KAYNAK_AD = { lrclib: 'Sözler LRCLIB\'den (zamanlı).', dosya: 'Sözler eklediğin dosyadan.', whisper: 'Sözler şarkının sesinden yazıldı; yanlış kelime olabilir.' };
+  let sesten = false, acikSoz = '';   // sesten yazma bu kurulumda var mı; açık şarkının ekrandaki söz durumu
   function sozGuncel(b) {
-    $('sozKaynak').textContent = b.soz ? (KAYNAK_AD[b.soz] || 'Sözler var.') : 'Söz yok.';
+    acikSoz = `${b.id}|${b.soz || ''}|${ACIK.has(b.durum)}`;
+    $('sozKaynak').textContent = b.soz ? (KAYNAK_AD[b.soz] || 'Sözler var.') : ACIK.has(b.durum) ? 'Sözler yazılıyor…' : b.sozsuz ? 'Bu şarkıda anlaşılır söz bulunamadı.' : 'Söz yok.';
+    $('sozYaz').hidden = !sesten || !!b.soz || ACIK.has(b.durum);
     $('sozKaldir').hidden = !b.soz;
     if (!b.soz) { soz = null; $('sozYok').hidden = false; ciz(); return; }
     fetch(`../kutuphane/${b.id}/soz.json?t=${Date.now()}`).then((r) => r.json()).then((d) => { soz = d; $('sozYok').hidden = true; ciz(); }).catch(() => { soz = null; });
@@ -180,6 +185,7 @@
   function kapat() { durdur(); seciliId = null; tampon = { vokal: null, muzik: null }; $('calar').hidden = true; $('bosEkran').hidden = false; liste(); }
 
   $('sozEkle').onclick = async () => { try { const b = await kioApp.sozSec(seciliId); if (b) { sozGuncel(b); toast('Sözler eklendi.'); } } catch (e) { toast(hataMetni(e), true); } };
+  $('sozYaz').onclick = async () => { try { sozGuncel(await kioApp.sozSesten(seciliId)); yenile(); } catch (e) { toast(hataMetni(e), true); } };
   $('sozKaldir').onclick = async () => sozGuncel(await kioApp.sozSil(seciliId));
   let bicim = 'wav';
   for (const b of $('bicim').querySelectorAll('button')) b.onclick = () => { bicim = b.dataset.b; for (const x of $('bicim').children) x.classList.toggle('sel', x === b); };
@@ -187,7 +193,7 @@
     try { const v = await kioApp.disaAktar(seciliId, bicim); if (v) toast(`${v.dosyalar.length} dosya kaydedildi.`); } catch (e) { toast(hataMetni(e), true); }
   };
 
-  // ---- oda (bu bilgisayarda açılır ya da arkadaşın bağlantısı; şarkı odada "🎵 Şarkı ekle" ile sıraya girer) ----
+  // ---- oda (bu bilgisayarda açılır ya da arkadaşın koduyla girilir; şarkı odada "🎵 Dosya ekle" ile sıraya girer) ----
   let ev = { durum: 'kapali' }, katiliyor = false;
   function odaCiz() {
     $('odaPanel').hidden = !katiliyor && ev.durum === 'kapali';
@@ -195,7 +201,7 @@
     $('odaAciliyor').hidden = katiliyor || ev.durum !== 'aciliyor';
     $('odaAcik').hidden = katiliyor || ev.durum !== 'acik';
     $('odaHata').hidden = katiliyor || ev.durum !== 'hata';
-    $('odaLink').value = ev.link || '';
+    $('odaLink').value = ev.kod || '';
     $('odaDisari').hidden = ev.disari !== false;
     $('odaHataYazi').textContent = ev.hata || '';
     $('odaKur').textContent = ev.durum === 'acik' ? '🎤 Odan açık' : '🎤 Oda kur';
@@ -207,7 +213,8 @@
   kioApp.evDinle(evYaz);
   $('odaKur').onclick = evAc; $('odaYine').onclick = evAc;
   $('odaVazgec').onclick = evKapat; $('odaKapat').onclick = evKapat; $('odaHataKapat').onclick = evKapat;
-  $('odaKopyala').onclick = dene(async () => { await kioApp.evKopyala(); toast('Bağlantı kopyalandı. Arkadaşına gönder.'); });
+  $('odaKopyala').onclick = dene(async () => { await kioApp.evKopyala(); toast('Oda kodu kopyalandı. Arkadaşına gönder.'); });
+  $('odaTarayici').onclick = dene(async () => { await kioApp.evKopyala(true); toast('Tarayıcı bağlantısı kopyalandı. Arkadaşına gönder.'); });
   $('odaLink').onfocus = () => $('odaLink').select();
   $('odaGir').onclick = dene(() => kioApp.evGir());
   $('odaKatil').onclick = () => { katiliyor = true; odaCiz(); $('katilLink').focus(); };
@@ -216,6 +223,7 @@
 
   // ---- açılış ----
   kioApp.durum().then((d) => {
+    sesten = !!d.sesten;
     const c = $('cihaz');
     c.textContent = d.cihaz === 'cuda' ? `GPU: ${d.ad}` : 'CPU';
     c.title = d.cihaz === 'cuda' ? 'Ayırma ekran kartında yapılır (4 dakikalık şarkı ~10 sn).' : 'Ayırma işlemcide yapılır; 4 dakikalık şarkı birkaç dakika sürebilir.';

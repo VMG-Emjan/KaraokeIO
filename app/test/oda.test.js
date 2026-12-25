@@ -5,7 +5,7 @@
 // izinsiz kökeni, ör. http://localhost:8591), KIO_TEST_CHROME (alıcı tarayıcı; yoksa Playwright'ın kendi Chromium'u).
 // Bakılanlar: "Odaya katıl" penceresi siteyi açar; köprü yalnız odayaSarki + surum; Node ve kio:// yok; seçim
 // penceresi (vazgeç → null, uzun şarkı seçilemez, hazır şarkı → iki tampon, doğru boyut ve özet, yol yok; ayrılmakta
-// olan şarkı bekletilir); "🎵 Şarkı ekle" ile sıraya girer, Playwright tarayıcısı aynı odada P2P ile alır;
+// olan şarkı bekletilir); "🎵 Dosya ekle" ile sıraya girer, Playwright tarayıcısı aynı odada P2P ile alır;
 // izinsiz kökene geçiş engellenir, izinsiz kökende kioApp yok.
 // KIO_TEST_EXE: paketlenmiş uygulama (dist/win-unpacked/KaraokeIO.exe ya da kurulmuş KaraokeIO.exe); PATH yalnız Windows
 // klasörleri, uygulama kendi Python'u ve ffmpeg'iyle çalışmalı (arayuz.test.js'teki gibi).
@@ -94,9 +94,9 @@ async function kopru(app, oda) {
 }
 
 async function ucUca(app, oda, alici) {
-  // "🎵 Şarkı ekle" → seçim → sıraya girer; tarayıcıdaki oyuncu P2P ile alır
+  // "🎵 Dosya ekle" → seçim → sıraya girer; tarayıcıdaki oyuncu P2P ile alır
   await oda.waitForFunction(() => !document.querySelector('#p2p-ekle').hidden, null, { timeout: 20000 });
-  bak(true, '"🎵 Şarkı ekle" düğmesi uygulamada görünür');
+  bak(true, '"🎵 Dosya ekle" düğmesi uygulamada görünür');
   bak(await alici.evaluate(() => typeof window.kioApp === 'undefined' && document.querySelector('#p2p-ekle').hidden), 'tarayıcıda köprü ve düğme yok');
   const sec = await secimPenceresi(app, () => oda.click('#p2p-ekle'));
   await tikla(sec, `.oge.hazir[data-id="${hazirId}"]`);

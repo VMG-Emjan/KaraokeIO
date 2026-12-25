@@ -6,7 +6,7 @@
 
 **Split the vocals on your own computer, then sing or dub over the song with friends.**
 
-A Windows desktop app: Demucs separates vocal and music locally, synced lyrics come from LRCLIB or your own file,<br />
+A Windows desktop app: Demucs separates vocal and music locally, synced lyrics come from LRCLIB, your own file or the song itself,<br />
 and in a room the song travels from device to device over WebRTC.
 
 [![derle](https://github.com/VMG-Emjan/KaraokeIO/actions/workflows/derle.yml/badge.svg)](https://github.com/VMG-Emjan/KaraokeIO/actions/workflows/derle.yml)
@@ -14,7 +14,7 @@ and in a room the song travels from device to device over WebRTC.
 [![Electron 45.5.0](https://img.shields.io/badge/Electron-45.5.0-47848f?style=flat-square&logo=electron&logoColor=white)](app/package.json)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11%20%28embedded%29-3776ab?style=flat-square&logo=python&logoColor=white)](app/derle.py)
 [![Demucs 4.0.1](https://img.shields.io/badge/Demucs-4.0.1%20htdemucs-f4c430?style=flat-square)](app/py/requirements.txt)
-[![Version 0.3.0](https://img.shields.io/badge/version-0.3.0%20%28test%20release%29-24292f?style=flat-square)](app/package.json)
+[![Version 0.4.0](https://img.shields.io/badge/version-0.4.0%20%28test%20release%29-24292f?style=flat-square)](app/package.json)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 
 <sub>Every section: **English** first, then **Türkçe** · Her bölümde önce İngilizce, sonra Türkçe</sub>
@@ -36,12 +36,12 @@ and in a room the song travels from device to device over WebRTC.
 **English.** KaraokeIO is a desktop karaoke and dubbing app for Windows. Drop in a song or video and it splits
 the vocals from the music on your own computer (Demucs, no upload), shows synced lyrics, and lets you sing
 or dub over it. Friends can join a room and play together: the room runs on the computer of the person who opens
-it (no website needed), friends enter with a link, and songs go from device to device (WebRTC).
+it (no website needed), friends enter with a room code, and songs go from device to device (WebRTC).
 
 **Türkçe.** KaraokeIO, Windows için masaüstü karaoke ve dublaj uygulaması. Bir şarkı ya da video ekle; vokal ile
 müzik senin bilgisayarında ayrılır (Demucs, yükleme yok), sözler zamanlı görünür, üstüne söyler ya da
 seslendirirsin. Arkadaşlar bir odaya girip birlikte oynar: oda, kuranın bilgisayarında açılır (site gerekmez),
-arkadaşlar bağlantıyla girer, şarkı cihazdan cihaza gider (P2P, WebRTC).
+arkadaşlar oda koduyla girer, şarkı cihazdan cihaza gider (P2P, WebRTC).
 
 <a id="download"></a>
 
@@ -94,7 +94,7 @@ kütüphanende sessiz 480p bir kopyası durur; yalnız şarkıyı bir odaya ekle
 
 ### Sing with synced lyrics / Zamanlı sözlerle söyle
 
-<img src="docs/assets/readme/sozler.svg" alt="Where lyrics come from: LRCLIB after separation when the file has artist and title tags (only artist, title and duration are sent; a match needs the duration within 3 seconds and at least 8 lines), or your own LRC, SRT or VTT file; no match means no lyrics. Non-Latin lines get a Latin reading, for example Japanese to 'kore wa test no oto desu' and Russian to 'Privet mir'." width="800" />
+<img src="docs/assets/readme/sozler.svg" alt="Where lyrics come from: LRCLIB after separation when the file has artist and title tags (only artist, title and duration are sent; a match needs the duration within 3 seconds and at least 8 lines), or your own LRC, SRT or VTT file; when nothing matches, a Whisper model on your computer writes them from the vocal, and some words can be wrong. Non-Latin lines get a Latin reading, for example Japanese to 'kore wa test no oto desu' and Russian to 'Privet mir'." width="800" />
 
 <img src="docs/assets/readme/app-romanized.jpg" alt="The player on the Japanese-lyrics test song: the current line 'issho ni utaimashou' in yellow between the previous and the next line, all in Latin letters." width="800" />
 
@@ -111,15 +111,16 @@ da Arapça sözler Latin harfleriyle gösterilir; asıl satır da yanında sakla
 
 ### Play together in a room / Odada birlikte oyna
 
-<img src="docs/assets/readme/oda.svg" alt="Rooms: 'Oda kur' opens the room on your own computer and friends join with the link. A song picked from the library sends only a manifest (length, size, SHA-256) to the server, and the two stems go to the other players over WebRTC; each player checks the SHA-256; a room on your computer has no relay for strict NATs. Limits: song up to 10 minutes, each stem up to 20 MB, 6-character room code, an empty room closes after 6 hours. The room server does see nicknames, chat, the song's title and lyrics and the dubbing recordings, but not the song audio." width="800" />
+<img src="docs/assets/readme/oda.svg" alt="Rooms: 'Oda kur' opens the room on your own computer and friends join with the room code. A song picked from the library sends only a manifest (length, size, SHA-256) to the server, and the two stems go to the other players over WebRTC; each player checks the SHA-256; a room on your computer has no relay for strict NATs. Limits: song up to 10 minutes, each stem up to 20 MB, 6-character room code, an empty room closes after 6 hours. The room server does see nicknames, chat, the song's title and lyrics and the dubbing recordings, but not the song audio." width="800" />
 
 <img src="docs/assets/readme/app-picker.jpg" alt="The 'Odaya şarkı ekle' window: two ready test songs with lyrics, a 'Yeni dosya seç' button and 'Vazgeç'." width="380" /> <img src="docs/assets/readme/room-lobby.jpg" alt="The room site's lobby for the nickname 'Demo': an 'ODA KUR' button and a field to join with a code such as K7Q-F3M." width="410" />
 
 <sub>Left: the app's "add a song to the room" window. Right: the lobby of the room site (`kio/modes/dublaj/static/giris.html`), rendered offline; no room was opened. / Solda uygulamanın "Odaya şarkı ekle" penceresi; sağda oda sitesinin girişi, çevrimdışı açıldı, oda kurulmadı.</sub>
 
-**Oda kur** (open a room) starts the room on your own computer and shows a link. Send it to your friends and press
-"Odaya gir". They open the link in Chrome or Edge, or paste it into their own KaraokeIO with **Odaya katıl** (join).
-The link comes from a temporary Cloudflare tunnel, so there is nothing to set up on the modem or firewall; it changes
+**Oda kur** (open a room) starts the room on your own computer and shows a room code. Send it to your friends and press
+"Odaya gir". They paste it into their own KaraokeIO with **Odaya katıl** (join); both sides can then add their own files
+with "Dosya ekle". Someone without the app can join from Chrome or Edge with the browser link, but cannot add files.
+The code comes from a temporary Cloudflare tunnel, so there is nothing to set up on the modem or firewall; it changes
 every time, and the room and everything in it are deleted when you close the room or the app.
 
 The room opens in a separate app window with a narrow bridge: the page can only ask for a song (`odayaSarki`) and the app version, and it never sees file paths. In the Dublaj room players queue
@@ -127,9 +128,9 @@ songs, record their own sections with the microphone and listen to the dub toget
 reaches the other players directly; the room server tracks who has which part and opens the song when the players
 are ready.
 
-**Oda kur** odayı senin bilgisayarında açar ve bir bağlantı gösterir. Bağlantıyı arkadaşlarına gönder, "Odaya gir"e bas.
-Onlar bağlantıyı Chrome ya da Edge'de açar ya da kendi KaraokeIO'larında **Odaya katıl**'a yapıştırır. Bağlantı
-Cloudflare'in geçici tünelinden gelir: modemde ya da güvenlik duvarında ayar gerekmez; her açılışta değişir. Odayı ya da
+**Oda kur** odayı senin bilgisayarında açar ve bir oda kodu gösterir. Kodu arkadaşlarına gönder, "Odaya gir"e bas.
+Onlar kodu kendi KaraokeIO'larında **Odaya katıl**'a yapıştırır; "Dosya ekle" ile iki taraf da kendi dosyasını ekler.
+Uygulaması olmayan, tarayıcı bağlantısıyla Chrome ya da Edge'den girebilir ama dosya ekleyemez. Kod Cloudflare'in geçici tünelinden gelir: modemde ya da güvenlik duvarında ayar gerekmez; her açılışta değişir. Odayı ya da
 uygulamayı kapatınca oda ve içindekiler silinir.
 
 Oda, dar bir köprüyle ayrı bir uygulama penceresinde açılır: sayfa yalnız şarkı
@@ -146,7 +147,7 @@ KaraokeIO.exe (Electron 45)
   window (app/arayuz) ──preload bridge──► main.js ──HTTP 127.0.0.1, new token per launch──► Python 3.11 (app/py/kio_app)
                                                                                              ├─ FFmpeg (LGPL build)
                                                                                              ├─ Demucs htdemucs (PyTorch)
-                                                                                             └─ LRCLIB: artist, title, duration
+                                                                                             └─ LRCLIB: artist, title, duration; no match: Whisper small, local
   "Oda kur" ──► room server on this computer (app/py/kio_app/oda_sunucu.py: kio/modes/dublaj, aiohttp, 127.0.0.1)
                   └─ cloudflared: temporary https://….trycloudflare.com address for friends
   room window ──HTTP(S) + WebSocket (room, signalling)──► that room server (yours or your friend's)
@@ -210,7 +211,7 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
   Python, FFmpeg and model gives vocal + music that add up to the original, the source file is not copied, LRCLIB matching
   rules, Latin letters for Russian and Japanese, the Electron window, and the room bridge (a browser receives the song
   over P2P with the SHA-256 verified, and the server holds no audio file), and two copies of the app where one hosts the room
-  and the other joins with the link.
+  and the other joins with the room code.
 - **Tests in the repository:** 20 Python test scripts in `tools/` (rooms, P2P, signalling, queue, voting, legal pages,
   retention and more) and 3 Electron tests in `app/test/`.
 - **License check in the build:** `app/derle.py` refuses an FFmpeg built with `--enable-gpl` or `--enable-nonfree`.
@@ -221,7 +222,7 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
   (2026-12-25, sürüm 0.3.0) bütün denetimleri geçti, 0 kaldı: belirteçsiz istek reddedilir, paketteki Python, FFmpeg ve modelle
   ayrılan vokal + müzik toplamı özgünle aynı, kaynak dosya kopyalanmaz, LRCLIB eşleşme kuralları, Rusça ve Japonca için Latin
   harfleri, Electron penceresi ve oda köprüsü (tarayıcı şarkıyı P2P ile alır, SHA-256 doğrulanır, sunucuda ses dosyası yok), ayrıca biri
-  oda kuran öteki bağlantıyla katılan iki uygulama.
+  oda kuran öteki oda koduyla katılan iki uygulama.
 - **Depodaki sınamalar:** `tools/` altında 20 Python sınama betiği (oda, P2P, sinyal, sıra, oylama, hukuk sayfaları,
   saklama ve öteki), `app/test/` altında 3 Electron sınaması.
 - **Derlemede lisans denetimi:** `app/derle.py`, `--enable-gpl` ya da `--enable-nonfree` ile derlenmiş FFmpeg'i kabul etmez.
@@ -230,8 +231,10 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
 ## Known limitations / Bilinen sınırlar
 
 - Only unsigned test releases so far.
-- The installer is large: 455 MB, about 1.3 GB once installed (measured 2026-12-25), because it carries Python,
-  PyTorch, FFmpeg and the model.
+- The installer is large: about 0.9 GB, about 1.8 GB once installed, because it carries Python, PyTorch, FFmpeg, the
+  separation model and the Whisper model (0.46 GB).
+- Lyrics written from the audio contain wrong words, more so in sung Turkish than in clear English speech. On the CPU a
+  45-second song took 28 s and a 2-minute video 57 s (2026-12-25).
 - Without an NVIDIA GPU separation runs on the CPU: a 4-minute song took 275–354 s in the measurement, against ~10 s
   on an RTX 4060.
 - Files longer than 20 minutes are not separated; songs longer than 10 minutes cannot be added to a room.
@@ -243,7 +246,8 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
 - Separation is not perfect: on dense mixes, backing vocals and reverb tails can stay audible in the music.
 
 - Şimdilik yalnız imzasız deneme sürümleri var.
-- Kurulum dosyası büyük: 455 MB, kurulunca yaklaşık 1,3 GB (2026-12-25 ölçümü); içinde Python, PyTorch, FFmpeg ve model var.
+- Kurulum dosyası büyük: yaklaşık 0,9 GB, kurulunca yaklaşık 1,8 GB; içinde Python, PyTorch, FFmpeg, ayırma modeli ve Whisper modeli (0,46 GB) var.
+- Sesten yazılan sözlerde yanlış kelimeler olur; Türkçe şarkıda, net İngilizce konuşmadan daha çok. İşlemcide 45 sn'lik şarkı 28 sn, 2 dakikalık video 57 sn sürdü (2026-12-25).
 - NVIDIA ekran kartı yoksa ayırma işlemcide yapılır: ölçümde 4 dakikalık şarkı 275–354 sn sürdü, RTX 4060'ta ~10 sn.
 - 20 dakikadan uzun dosya ayrılmaz; 10 dakikadan uzun şarkı odaya eklenemez.
 - Uygulama arayüzü şimdilik yalnız Türkçe.

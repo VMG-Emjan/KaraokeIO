@@ -1317,29 +1317,45 @@ def make_app(veri: Path) -> web.Application:
             await r.broadcast()
         return web.json_response({"ok": True})
 
+    def oda_altyazi_yaz(room, vid: str, pid: str, d: dict) -> None:
+        yol = room.oda_altyazi_yolu(vid)
+        yol.parent.mkdir(parents=True, exist_ok=True)
+        tmp = yol.with_suffix(".tmp")
+        tmp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(yol)
+        room.altyazi_kim[vid] = pid
+        room.save()
+
     async def altyazi_yukle(request: web.Request) -> web.Response:
         """Odadan .srt / .vtt: bu odada o videonun altyazısı olur (YouTube'unkinin yerine). Hukuki Uyum K9 (2026-11-05):
         önceden ses deposuna yazılıp bütün odalara geçiyor ve süresiz kalıyordu; artık oda klasöründe, oda kapanınca silinir."""
-        room = oda(request)
-        if not room.current or request.match_info["pid"] not in room.players:
+        room, pid = oda(request), request.match_info["pid"]
+        sid = request.query.get("sarki", "")          # uygulamadan eklenen şarkının kendi sözleri (JSON; yalnız ekleyen, 2026-12-25)
+        x = sarki.satir(room, sid) if sid else None
+        if pid not in room.players or not (x["kim"] == pid if x else room.current and not sid):
             raise web.HTTPNotFound()
-        if not room.dogrula(request.match_info["pid"], request.headers.get("X-Anahtar")):
+        if not room.dogrula(pid, request.headers.get("X-Anahtar")):
             raise web.HTTPForbidden(text="kimlik doğrulanamadı")
         veri = await request.content.read((1 << 20) + 1)
         if len(veri) > 1 << 20:
             return web.json_response({"ok": False, "error": "altyazı dosyası en çok 1 MB"}, status=400)
+        if sid:
+            try:
+                d = A.dogrula(json.loads(veri))
+            except (ValueError, KeyError, TypeError, AttributeError) as err:
+                return web.json_response({"ok": False, "error": f"altyazı okunamadı: {err}"}, status=400)
+            if not sarki.satir(room, sid):            # okurken şarkı odadan çıktı
+                raise web.HTTPNotFound()
+            oda_altyazi_yaz(room, sid, pid, d)
+            if room.current == sid:
+                await room.broadcast()
+            return web.json_response({"ok": True, "satir": len(d["satirlar"])})
         try:
             eski = json.loads(ses.altyazi_yolu(room.current).read_text(encoding="utf-8")) if ses.altyazi_yolu(room.current).exists() else {}
             d = A.dogrula(A.srt_vtt_cevir(veri.decode("utf-8-sig", errors="replace"), muzik=bool(eski.get("muzik"))))
         except (ValueError, KeyError, TypeError) as err:
             return web.json_response({"ok": False, "error": f"altyazı okunamadı: {err}"}, status=400)
-        yol = room.oda_altyazi_yolu(room.current)
-        yol.parent.mkdir(parents=True, exist_ok=True)
-        tmp = yol.with_suffix(".tmp")
-        tmp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(yol)
-        room.altyazi_kim[room.current] = request.match_info["pid"]
-        room.save()
+        oda_altyazi_yaz(room, room.current, pid, d)
         await room.say(f"{room.name(request.match_info['pid'])} altyazı dosyası yükledi ({len(d['satirlar'])} satır; yalnız bu odada).")
         await room.broadcast()
         return web.json_response({"ok": True, "satir": len(d["satirlar"])})

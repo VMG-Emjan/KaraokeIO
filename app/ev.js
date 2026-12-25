@@ -8,6 +8,7 @@ const { app, clipboard } = require('electron');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { kodOn } = require('./oda');
 
 const ODA_YOL = /^\/dublaj\/o\/([A-Z0-9]{6})\/$/;
 
@@ -16,7 +17,7 @@ function kur({ python, pyKod, ortam, cloudflared, odaKopru, bildir, test }) {
   let islem = null, d = { durum: 'kapali' };
   fs.rm(VERI, { recursive: true, force: true }, () => {});
 
-  const gor = () => ({ durum: d.durum, link: d.link || null, disari: d.disari !== false, hata: d.hata || null });
+  const gor = () => ({ durum: d.durum, kod: d.link ? `${kodOn(d.adres)}-${d.kod}` : null, disari: d.disari !== false, hata: d.hata || null });
   function yaz(yeni) { d = yeni; bildir(gor()); }
 
   async function hazir(p, m) {
@@ -73,7 +74,12 @@ function kur({ python, pyKod, ortam, cloudflared, odaKopru, bildir, test }) {
     ac, durum: gor,
     kapat() { birak(); yaz({ durum: 'kapali' }); return gor(); },
     birak,
-    kopyala() { if (!d.link) throw new Error('Açık oda yok.'); if (!test) clipboard.writeText(d.link); return true; },
+    kopyala(baglanti) {                  // kod (uygulaması olan) ya da bağlantı (tarayıcıdan girecek)
+      if (!d.link) throw new Error('Açık oda yok.');
+      const metin = baglanti === true ? d.link : gor().kod;
+      if (!test) clipboard.writeText(metin);
+      return test ? metin : true;
+    },
     gir() { if (d.durum !== 'acik') throw new Error('Açık oda yok.'); odaKopru.izinVer(d.yerel); odaKopru.odaAc(`${d.yerel}/dublaj/o/${d.kod}/`, true); },
     gezindi(adres) {                     // ev sahibi "Başka oda" ile yeni oda kurarsa ekrandaki bağlantı ona geçer
       const u = new URL(adres), m = u.origin === d.yerel && u.pathname.match(ODA_YOL);

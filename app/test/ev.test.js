@@ -1,5 +1,5 @@
-// Ev odası (app/ev.js, py/kio_app/oda_sunucu.py): iki ayrı uygulama, site yok. Biri "Oda kur" der, öteki bağlantıyı
-// yapıştırıp katılır; iki yönde şarkı gider. tools/test_uygulama.py --ev çalıştırır.
+// Ev odası (app/ev.js, py/kio_app/oda_sunucu.py): iki ayrı uygulama, site yok. Biri "Oda kur" der, öteki oda kodunu
+// yapıştırıp katılır; iki yönde şarkı gider; kayıttan sonra Hype → İndirme → sıradaki şarkı → boş sıra. tools/test_uygulama.py --ev çalıştırır.
 //   node test/ev.test.js <kütüphane A> <kütüphane B> <hazır şarkı kimliği> <kayıt.wav> [--tunel]
 // --tunel: gerçek Cloudflare geçici tüneli (ağ gerekir); yoksa dış adres http://localhost:<port> (KIO_EV_TUNELSIZ=1).
 const { _electron: electron } = require('playwright');
@@ -58,13 +58,15 @@ async function sarkiEkle(kim, alan, SAY) {
     await A.ana.click('#odaKur');
     bak(await A.ana.waitForSelector('#odaAciliyor', { state: 'visible', timeout: 5000 }).then(() => true, () => false), '"Oda hazırlanıyor" yazısı');
     await A.ana.waitForSelector('#odaAcik, #odaHata', { state: 'visible', timeout: 120000 });
-    const link = await A.ana.inputValue('#odaLink'), kok = link ? new URL(link).origin : '';
+    const kod = await A.ana.inputValue('#odaLink'), link = await A.ana.evaluate(() => kioApp.evKopyala(true)).catch(() => ''), kok = link ? new URL(link).origin : '';
+    bak((TUNEL ? /^[a-z0-9]+(-[a-z0-9]+)+-[A-Z0-9]{6}$/ : /^localhost-\d+-[A-Z0-9]{6}$/).test(kod) && kod === await A.ana.evaluate(() => kioApp.evKopyala()) && !/https?:/.test(kod),
+      `kopyalanan yalnız kod: ${kod.replace(/^.*-/, '…-').replace(/[A-Z0-9]{6}$/, '<KOD>')}`);
     bak((TUNEL ? /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/dublaj\/o\/[A-Z0-9]{6}\/$/ : /^http:\/\/localhost:\d+\/dublaj\/o\/[A-Z0-9]{6}\/$/).test(link),
       `oda ${((Date.now() - t0) / 1000).toFixed(0)} sn'de açıldı, bağlantı: ${link.replace(/\/\/[^/]+\/(.*)o\/.*/, '//…/$1o/<KOD>/')} ${await A.ana.textContent('#odaHataYazi')}`);
     bak(!await A.ana.isVisible('#odaDisari'), 'bağlantı dışarıdan açılıyor');
     if (goruntu) await A.ana.screenshot({ path: path.join(goruntu, 'ev-ana.png') });
     await A.ana.click('#odaKopyala');
-    bak(await A.ana.waitForSelector('#toast:has-text("kopyalandı")', { timeout: 3000 }).then(() => true, () => false), 'Kopyala düğmesi');
+    bak(await A.ana.waitForSelector('#toast:has-text("Oda kodu kopyalandı")', { timeout: 3000 }).then(() => true, () => false), 'Kopyala düğmesi');
 
     // tünelden gelen yabancı
     const [kur, yon, isci, giz, kos, oda, yok] = await Promise.all([iste(`${kok}/dublaj/oda`, { method: 'POST' }), iste(`${kok}/dublaj/yonetim/odalar`), iste(`${kok}/dublaj/isci/is`),
@@ -81,13 +83,23 @@ async function sarkiEkle(kim, alan, SAY) {
     await B.ana.click('#odaKatil');
     await B.ana.fill('#katilLink', 'https://ornek.com/dublaj/o/ABCDEF/');
     await B.ana.click('#odaKatilForm button.go');
-    bak(await B.ana.waitForSelector('#toast:has-text("oda bağlantısı değil")', { timeout: 3000 }).then(() => true, () => false) && B.app.windows().length === 1, 'başka sitenin bağlantısı reddedilir');
-    await B.ana.fill('#katilLink', `  ${link} `);
+    bak(await B.ana.waitForSelector('#toast:has-text("oda kodu değil")', { timeout: 3000 }).then(() => true, () => false) && B.app.windows().length === 1, 'başka sitenin bağlantısı reddedilir');
+    await B.ana.fill('#katilLink', kod.slice(-6));
+    await B.ana.click('#odaKatilForm button.go'); await bekle(400);
+    bak(B.app.windows().length === 1, 'yalnız altı harf yetmez: kodun tamamı istenir');
+    await B.ana.fill('#katilLink', `  ${kod.toLowerCase()} `);
     await gir(B, '#odaKatilForm button.go', 'Arkadaş');
-    bak(B.oda.url().startsWith(kok) && await B.oda.evaluate(() => typeof kioApp.odayaSarki) === 'function', 'ikinci uygulama bağlantıyla odaya girdi, "Şarkı ekle" köprüsü açık');
+    bak(B.oda.url() === link && await B.oda.evaluate(() => typeof kioApp.odayaSarki) === 'function', 'ikinci uygulama kodla odaya girdi, "Dosya ekle" köprüsü açık');
+    await B.oda.evaluate(() => { window.kopya = null; navigator.clipboard.writeText = async (x) => { window.kopya = x; }; });
+    await B.oda.click('#copy');
+    bak(await B.oda.evaluate(() => window.kopya) === kod, 'odadaki 📋 Oda kodu düğmesi aynı kodu kopyalar');
 
     const [s1, sn1] = await sarkiEkle(A, B, 1);
     bak(true, `A → B: şarkı ${sn1} sn'de karşıya geçti`);
+    const alt = (u) => u.oda.waitForFunction(() => kioDebug().alt === 3 && kioDebug().altKaynak === 'dosya', null, { timeout: 10000 }).then(() => true, () => false);
+    bak(await alt(A) && await alt(B), 'şarkının sözleri de gitti: iki uygulamada 3 satır');
+    bak(await B.oda.evaluate(async (id) => { const an = JSON.parse(localStorage.getItem('kio-dub-anahtar') || '{}')[location.pathname.split('/o/')[1].split('/')[0]];
+      return (await fetch(`altyazi/${kioDebug().pid}?sarki=${id}`, { method: 'POST', headers: { 'X-Anahtar': an }, body: JSON.stringify({ satirlar: [{ s: 0, e: 1, t: 'x' }] }) })).status; }, s1) === 404, 'başkasının şarkısına söz yazılamaz');
     for (const u of [A, B]) await u.oda.mouse.click(5, 400);
     for (const u of [A, B]) await u.oda.waitForFunction((i) => { const g = kioDebug().p2p.goruntu; return g.id === i && g.gorunur && g.en > 0; }, s1, { timeout: 30000 });
     bak(true, 'görüntü iki uygulamada da göründü');
@@ -110,6 +122,31 @@ async function sarkiEkle(kim, alan, SAY) {
       return [r.status, r.ok ? '' : await r.text()]; }, [sid, wav]);
     const kayit = yuk[0] === 200 && await A.oda.waitForFunction(() => kioDebug().takes.length === 1, null, { timeout: 10000 }).then(() => true, () => false);
     bak(kayit, `B'nin ses kaydı A'da göründü (yükleme ${yuk.join(' ').slice(0, 120)})`);
+
+    // Hype ve İndirme: kim nerede söyledi; sıradaki şarkı; sıra boşken ne yapılacağı
+    const asama = async (n) => { for (const u of [A, B]) await u.oda.click('#hazir-btn'); for (const u of [A, B]) await u.oda.waitForFunction((k) => kioDebug().asama === k, n, { timeout: 10000 }); await bekle(900); };
+    const serit = (u) => u.oda.evaluate(() => { const el = document.querySelector('#finserit'), b = el.querySelector('.fs-bolum'); if (el.hidden || !b) return null;
+      const y = b.parentNode.getBoundingClientRect(), r = b.getBoundingClientRect(), D = Math.max(kioDebug().p2p.oyn ? +document.querySelector('#seek').max : 0, 6);
+      return { ad: el.querySelector('.fs-ad b').textContent, satir: el.querySelectorAll('.fs-satir').length, bas: (r.left - y.left) / y.width * D, son: (r.right - y.left) / y.width * D }; });
+    bak(await serit(A) === null, 'Çekim\'de final şeridi yok');
+    await asama(1);
+    const h = [await serit(A), await serit(B)];
+    bak(h.every((x) => x && x.satir === 1 && x.ad === 'Arkadaş' && Math.abs(x.bas - 2) < 0.3 && Math.abs(x.son - 6) < 0.3), `Hype'ta kişinin bölümü zaman çizgisinde (${h.map((x) => x && `${x.ad} ${x.bas.toFixed(1)}–${x.son.toFixed(1)}`)})`);
+    if (goruntu) await A.oda.screenshot({ path: path.join(goruntu, 'ev-hype.png') });
+    await A.oda.click('.fs-bolum');
+    bak(await B.oda.waitForFunction(() => +document.querySelector('#seek').value >= 1.3 && +document.querySelector('#seek').value < 6.5, null, { timeout: 8000 }).then(() => true, () => false), 'bölüme dokununca iki tarafta da oraya sarar');
+    await asama(2);
+    bak(!!await serit(A) && await A.oda.textContent('#hazir-btn') === '⏭ Sıradaki şarkı', 'İndirme\'de şerit ve "⏭ Sıradaki şarkı" düğmesi');
+    if (goruntu) await A.oda.screenshot({ path: path.join(goruntu, 'ev-indirme.png') });
+    const once = A.durum.video.id;
+    await asama(0);
+    await A.oda.waitForFunction((x) => kioDebug().p2p.oyn && kioDebug().p2p.oyn.id !== x || document.querySelector('#hz-baslik').textContent.startsWith('Hype'), once, { timeout: 40000 });
+    bak(A.durum.video.id !== once && !A.durum.sira.liste.length, 'herkes ⏭ deyince sıradaki şarkı açıldı, oda Çekim\'e döndü');
+    await asama(1); await asama(2);
+    const bos = await A.oda.evaluate(() => { const g = (s) => { const e = document.querySelector(s); return !e.hidden && e.offsetParent !== null; };
+      return { kart: g('#hazirkart'), baslik: document.querySelector('#hz-baslik').textContent, not: document.querySelector('#hz-not').textContent, ekle: g('#hz-ekle'), dugme: g('#hazir-btn') }; });
+    bak(bos.kart && bos.baslik === 'Sırada şarkı yok' && /Yeni şarkı ekleyin/.test(bos.not) && bos.ekle && !bos.dugme, `sıra boşken kutu: "${bos.baslik}", Dosya ekle düğmesi ${bos.ekle ? 'var' : 'yok'}`);
+    if (goruntu) await A.oda.screenshot({ path: path.join(goruntu, 'ev-bos.png') });
     bak(![...A.hatalar, ...B.hatalar].length, `sayfa hatası yok ${[...A.hatalar, ...B.hatalar].join(' | ').slice(0, 300)}`);
 
     // kapatma: bağlantı ölür, veri silinir
@@ -125,7 +162,7 @@ async function sarkiEkle(kim, alan, SAY) {
     // çökme: ana işlem öldürülünce sunucu ve tünel de kapanır
     await A.ana.click('#odaKur');
     await A.ana.waitForSelector('#odaAcik, #odaHata', { state: 'visible', timeout: 120000 });
-    const link2 = await A.ana.inputValue('#odaLink');
+    const link2 = await A.ana.evaluate(() => kioApp.evKopyala(true));
     const acikti = (await iste(link2)).kod === 200;
     process.kill(await A.app.evaluate(() => process.pid), 'SIGKILL');      // app.process() Windows'ta ana işlem değil, kabuk
     let son = 200;

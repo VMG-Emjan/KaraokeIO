@@ -36,14 +36,22 @@ function kokenler(paketli) {
   return k;
 }
 
-// Yapıştırılan oda bağlantısı → adres; oda bağlantısı değilse hata (yalnız site, KIO_SITE ve ev odası tünelleri)
+// Ev odasının kodu: tünelin adı + oda kodu (ör. bir-iki-uc-dort-K7QF3M). py/kio_app/oda_sunucu.py kod_on ile aynı kural
+const kodOn = (adres) => new URL(adres).host.replace(/\.trycloudflare\.com$/, '').replace(':', '-');
+
+// Yapıştırılan oda kodu ya da bağlantısı → adres; ikisi de değilse hata (yalnız site, KIO_SITE ve ev odası tünelleri)
 function davetCoz(metin, taban) {
   const ham = String(metin || '').trim();
   let u = null;
+  const k = ham.match(/^([a-z0-9]+(?:-[a-z0-9]+)+)-([a-z0-9]{6})$/i);
+  if (k) {
+    const on = k[1].toLowerCase(), t = taban.find((x) => kodOn(x) === on) || (TUNEL.test(`${on}.trycloudflare.com`) ? `https://${on}.trycloudflare.com` : null);
+    if (t) return `${t}/dublaj/o/${k[2].toUpperCase()}/`;
+  }
   try { u = new URL(/^[a-z]+:\/\//i.test(ham) ? ham : `https://${ham}`); } catch { /* aşağıda */ }
   if (u && (taban.includes(u.origin) || (u.protocol === 'https:' && !u.port && !u.username && TUNEL.test(u.hostname)))
       && /^\/dublaj(\/|$)/.test(u.pathname)) return u.href;
-  throw new Error('Bu bir oda bağlantısı değil. Arkadaşının gönderdiği bağlantının tamamını yapıştır (https://….trycloudflare.com/dublaj/o/…).');
+  throw new Error('Bu bir oda kodu değil. Arkadaşının gönderdiği kodun tamamını yapıştır (ör. kelime-kelime-kelime-kelime-K7QF3M).');
 }
 
 function kur({ sor, kutuphane, paketli, test, goster, gezindi }) {
@@ -207,4 +215,4 @@ function kur({ sor, kutuphane, paketli, test, goster, gezindi }) {
   return { odaAc, katil, izinVer, izinAl };
 }
 
-module.exports = { kur, kokenler, davetCoz, SITE };
+module.exports = { kur, kokenler, davetCoz, kodOn, SITE };

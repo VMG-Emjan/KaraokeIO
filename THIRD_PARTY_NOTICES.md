@@ -17,6 +17,10 @@ bileşenleri de içerir ya da indirir; her biri kendi lisansıyla gelir.
 | FFmpeg (`ffmpeg.exe`, `ffprobe.exe` and DLLs) | n8.1, BtbN `win64-lgpl-shared` build | LGPL-2.1-or-later | Build: https://github.com/BtbN/FFmpeg-Builds (release `latest`, file `ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip`). Source: https://ffmpeg.org/download.html and https://git.ffmpeg.org/ffmpeg.git (tag `n8.1`). Built without `--enable-gpl` / `--enable-nonfree` (`app/derle.py` checks this). License text: `resources/ffmpeg/LICENSE-ffmpeg.txt`. The DLLs are separate files and can be replaced |
 | Demucs | 4.0.1 | MIT (Meta Platforms, Inc.) | https://github.com/facebookresearch/demucs |
 | htdemucs model weights (`955717e8-8726e21a.th`) | Demucs v4 | MIT (released with Demucs) | https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th |
+| Whisper small model weights (lyrics from audio) | revision `536b0662`, converted by Systran | MIT (OpenAI; conversion MIT) | https://huggingface.co/Systran/faster-whisper-small, https://github.com/openai/whisper |
+| faster-whisper | 1.2.1, without its `av` and `onnxruntime` dependencies and the bundled Silero VAD model | MIT | https://github.com/SYSTRAN/faster-whisper |
+| CTranslate2 | 4.9.5, without NVIDIA's `cudnn64_9.dll` | MIT; bundled Intel OpenMP runtime (`libiomp5md.dll`), oneDNN Apache-2.0 | https://github.com/OpenNMT/CTranslate2 |
+| tokenizers | 0.23.3 | Apache-2.0 | https://github.com/huggingface/tokenizers |
 | PyTorch (CPU) | 2.15.0 | BSD-3-Clause (bundled parts: Apache-2.0, BSD-2-Clause, BSL-1.0, ISC, MIT, Zlib) | https://github.com/pytorch/pytorch |
 | torchaudio (CPU) | 2.11.1 | BSD-2-Clause | https://github.com/pytorch/audio |
 | NumPy | 2.4.6 | BSD-3-Clause (bundled OpenBLAS BSD-3-Clause; parts 0BSD, MIT, Zlib, CC0-1.0) | https://numpy.org |

@@ -291,7 +291,7 @@ Güven'in PC'sinde ölçüldü: RTX 4060 Laptop, Intel Iris Xe, 16 mantıksal ç
 - ffmpeg BtbN `n8.1` LGPL shared derlemesi. `derle.py`, derlemede `--enable-gpl` görürse durur.
 
 **Plandan sapmalar:**
-- **Whisper** (söz yokken vokalden) Aşama 1'e girmedi; Aşama 2'ye kaldı. Sözler şimdilik dosyadan ya da LRCLIB'den.
+- **Whisper** (söz yokken vokalden) Aşama 1'e girmedi; Aşama 2'ye kaldı. **Yapıldı (2026-12-25, 0.4.0):** `app/py/kio_app/dok.py`, faster-whisper `small` (MIT, int8, CPU), kurulumla gelir (0,46 GB). LRCLIB'de bulunamayınca kendiliğinden, eski şarkıda "📝 Sözleri sesten yaz" ile. Ayrı işlem: iptalde öldürülür. `large-v3-turbo` Türkçede biraz daha iyi ama 1,6 GB ve ~2,5 kat yavaş; `av` (GPL FFmpeg) ve `cudnn` pakete girmez.
 - **İngilizce ekran** yok. Ekran Türkçe; `kio-dil.js`'e satırlar Aşama 2'de, oyun sayfasıyla birlikte eklenir.
 - **GPU paketi indirme** Aşama 6'da kaldı (plandaki gibi). Paket CPU'lu torch'la geliyor. CUDA yolu depodaki `.venv` ile sınandı.
 - **Uygulama simgesi** yok (Electron'un simgesi). Aşama 6'da eklenir. **Eklendi (2026-12-07, §12).**

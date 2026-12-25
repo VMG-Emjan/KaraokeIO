@@ -105,7 +105,7 @@ Ayrıntı: `01 Genel Bakış/KIO Mimari.md`.
 
 ## 8. Şu anki durum (2026-10-16; ses işçisi 2026-10-27; yalnız Dublaj 2026-11-02; revizeler 2026-11-04; herkese açılış 2026-11-23; yalnız uygulama 2026-12-07; açık depo 2026-12-07)
 
-- **Ev odası (25 Aralık, Güven; uygulama 0.3.0):** "amacimiz web sitesini kullanmadan 2 bilgisayar arasinda bunu cozmek". Uygulamada "Oda kur" oda sunucusunu kuranın bilgisayarında açar, arkadaşlar Cloudflare geçici tünel bağlantısıyla (tarayıcı ya da uygulamadaki "Odaya katıl") girer; canlı site gerekmez, TURN yok. `app/ev.js`, `app/py/kio_app/oda_sunucu.py` → `06 Kararlar/KIO Oda ve P2P Tasarımı.md` "Ev odası". Kurulum dosyası imzasız deneme sürümü olarak GitHub Releases'ta.
+- **Ev odası (25 Aralık, Güven; uygulama 0.3.0):** "amacimiz web sitesini kullanmadan 2 bilgisayar arasinda bunu cozmek". Uygulamada "Oda kur" oda sunucusunu kuranın bilgisayarında açar, arkadaşlar Cloudflare geçici tüneli üzerinden oda koduyla (uygulamadaki "Odaya katıl"; 0.4.0) girer, tarayıcıdan giren dosya ekleyemez; canlı site gerekmez, TURN yok. `app/ev.js`, `app/py/kio_app/oda_sunucu.py` → `06 Kararlar/KIO Oda ve P2P Tasarımı.md` "Ev odası". Kurulum dosyası imzasız deneme sürümü olarak GitHub Releases'ta.
 
 - **Açık depo (7 Aralık, Emircan):** GPL-3.0-or-later, yeni temiz depo `VMG-Emjan/KaraokeIO`; kurulum dosyası GitHub Actions'ta derlenir (`.github/workflows/derle.yml`, `v*` etiketi); ilk geçen koşu 7 Aralık (imzasız 0.2.0, 434 MB, Release yok). İmzalama SignPath Foundation (Emircan başvuracak); `v0.2.0` etiketi SignPath onayından sonra (öneri, cevap bekleniyor) → [[KIO Karar Günlüğü]].
 

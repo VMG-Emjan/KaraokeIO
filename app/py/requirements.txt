@@ -1,7 +1,7 @@
 # KaraokeIO uygulamasının yerel Python ortamı (gömülü Python 3.11, uv ile kurulur; app/derle.py).
 # Depodaki .venv'e kurulmaz. Düz "pip install -r" yerine:
 #   uv pip install --python <ortam> -r app/py/requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
-#   uv pip install --python <ortam> --no-deps demucs==4.0.1
+#   uv pip install --python <ortam> --no-deps demucs==4.0.1 faster-whisper==1.2.1 ctranslate2==4.9.5 tokenizers==0.23.3
 # GPU paketi (isteğe bağlı, NVIDIA): torch'u https://download.pytorch.org/whl/cu126'dan yeniden kurar.
 torch==2.15.0
 torchaudio==2.11.1

@@ -35,8 +35,8 @@ ODA_BOS = 6 * 3600            # sn: bağlı kimse kalmayan oda bu kadar açık k
 TUNEL_BEKLE = 45              # sn: tünel adresi ve ilk bağlantı
 TUNEL_ADRES = re.compile(r"https://[a-z0-9]+(?:-[a-z0-9]+)+\.trycloudflare\.com")
 
-BAND = "Bu oda KaraokeIO'nun sitesinde değil, bağlantıyı gönderen kişinin bilgisayarında açık. Takma adın, istersen fotoğrafın ve ses kayıtların o bilgisayara gider ve odadakilere görünür; oda kapanınca silinir."
-BAND_EN = "This room is not on the KaraokeIO site: it runs on the computer of the person who sent the link. Your nickname, optional photo and voice recordings go to that computer and are visible to the room; they are deleted when the room closes."
+BAND = "Bu oda KaraokeIO'nun sitesinde değil, odayı kuran kişinin bilgisayarında açık. Takma adın, istersen fotoğrafın ve ses kayıtların o bilgisayara gider ve odadakilere görünür; oda kapanınca silinir."
+BAND_EN = "This room is not on the KaraokeIO site: it runs on the computer of the person who opened the room. Your nickname, optional photo and voice recordings go to that computer and are visible to the room; they are deleted when the room closes."
 KOSUL, KOSUL_EN = "Yalnız paylaşma hakkın olan şarkı, görüntü ve fotoğrafları ekle.", "Add only songs, video and photos you have the right to share."
 # Sitenin sunucusunu, 30 günlük rapor saklamayı ve yöneticileri anlatan cümleler: sitedeki metin → ev odasında doğrusu, İngilizcesi
 METIN = (
@@ -50,8 +50,8 @@ METIN = (
      "Rapor yalnız odayı açan kişinin bilgisayarında durur, oda kapanınca silinir; oylama odada yarıdan fazlası ve en az 2 Evet ile geçer.",
      "Reports stay only on the computer of the person who opened the room and are deleted when it closes; a vote passes with more than half of the room and at least 2 Yes."),
     ("Odayı kuran kodu ya da bağlantıyı paylaşır, ötekiler kodla katılır. Odada kimse kalmayınca oda birkaç dakika sonra kapanır.",
-     "Odayı kuran bağlantıyı paylaşır, ötekiler onunla katılır. Kuran KaraokeIO'yu kapatınca oda da kapanır.",
-     "The person who opened the room shares the link and the others join with it. The room closes when they close KaraokeIO."),
+     "Odayı kuran oda kodunu paylaşır, ötekiler onunla katılır. Kuran KaraokeIO'yu kapatınca oda da kapanır.",
+     "The person who opened the room shares the room code and the others join with it. The room closes when they close KaraokeIO."),
 )
 
 EV_BILGI = """<!doctype html>
@@ -60,7 +60,7 @@ EV_BILGI = """<!doctype html>
 <style>body{padding:16px}main{width:min(100%,720px);margin:0 auto 40px;display:grid;gap:16px}.card{padding:18px 20px}
 h1{margin:0 0 10px;font:400 26px/1.2 var(--f-display)}li{margin:0 0 8px;line-height:1.5}ul{margin:0;padding-left:22px}</style></head><body><main>
 <section class="card"><h1>Bu oda hakkında</h1><ul>
-<li>Oda KaraokeIO'nun sitesinde değil, bağlantıyı gönderen kişinin (ev sahibi) bilgisayarında çalışıyor. KaraokeIO'yu geliştirenler bu odayı ve içindekileri görmez.</li>
+<li>Oda KaraokeIO'nun sitesinde değil, odayı kuran kişinin (ev sahibi) bilgisayarında çalışıyor. KaraokeIO'yu geliştirenler bu odayı ve içindekileri görmez.</li>
 <li>Takma adın, fotoğrafın, ses kayıtların, mesajların, yüklediğin altyazı ve raporlar ev sahibinin bilgisayarına gider; ad, fotoğraf, kayıt ve mesajlar odadakilere görünür. IP adresin ve bağlantı günlüğü de oda açıkken o bilgisayarda durur.</li>
 <li>Ev sahibi odayı ya da uygulamayı kapatınca bunlar onun bilgisayarından silinir. İndirilen mp3'ler indirenin cihazında kalır.</li>
 <li>Oda bağlantısı Cloudflare'in geçici tünelinden (trycloudflare.com) geçer: Cloudflare IP adresini ve bu trafiği işler.</li>
@@ -68,7 +68,7 @@ h1{margin:0 0 10px;font:400 26px/1.2 var(--f-display)}li{margin:0 0 8px;line-hei
 <li>Odada YouTube videosu açılırsa tarayıcın YouTube'a (Google) bağlanır.</li>
 <li>Yalnız paylaşma hakkın olan şarkı, görüntü ve fotoğrafları ekle.</li></ul></section>
 <section class="card" lang="en"><h1>About this room</h1><ul>
-<li>This room is not on the KaraokeIO site: it runs on the computer of the person who sent you the link (the host). The KaraokeIO developers cannot see the room or its content.</li>
+<li>This room is not on the KaraokeIO site: it runs on the computer of the person who opened the room (the host). The KaraokeIO developers cannot see the room or its content.</li>
 <li>Your nickname, photo, voice recordings, messages, uploaded subtitles and reports go to the host's computer; name, photo, recordings and messages are visible to the room. Your IP address and a connection log are also kept there while the room is open.</li>
 <li>They are deleted from the host's computer when the host closes the room or the app. Downloaded mp3 files stay with whoever downloaded them.</li>
 <li>The room link goes through a temporary Cloudflare tunnel (trycloudflare.com): Cloudflare processes your IP address and this traffic.</li>
@@ -97,6 +97,11 @@ def _tek(metin: str, eski: str, yeni: str, adet: int = 1) -> str:
     return metin.replace(eski, yeni)
 
 
+def kod_on(adres: str) -> str:
+    """Oda kodunun başı: tünelin adı (app/oda.js kodOn ile aynı kural). Kod: <kelime-kelime-…>-<ODA KODU>."""
+    return adres.split("://", 1)[1].removesuffix(".trycloudflare.com").replace(":", "-")
+
+
 def uyarla(kio: Path, adres: str) -> dict[str, tuple[str, str]]:
     """Yol deseni → (içerik, tür). Sitenin dosyalarına dokunulmaz; metin değişirse açılışta hata verir (sessizce yanlış bilgi
     göstermez)."""
@@ -112,7 +117,8 @@ def uyarla(kio: Path, adres: str) -> dict[str, tuple[str, str]]:
             kalan -= {eski} if eski in t else set()
             t = t.replace(eski, yeni)
         if ad == "index.html":
-            t = _tek(t, "location.origin", json.dumps(adres), 2)          # 🔗 ve davet bağlantısı
+            t = _tek(t, "location.origin", json.dumps(adres))             # davet bağlantısı
+            t = _tek(t, "<head>\n", f"<head>\n<script>window.KIO_EV={json.dumps(kod_on(adres))}</script>\n")   # 📋 oda kodu
         out[yol] = (t, "text/html")
     if kalan:
         raise RuntimeError(f"Oda sayfası değişmiş, ev odasına uyarlanamayan metin: {sorted(kalan)}")

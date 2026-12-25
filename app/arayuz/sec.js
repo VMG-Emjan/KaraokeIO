@@ -3,7 +3,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const fmt = (t) => { t = Math.max(0, t || 0); return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; };
-  const ACIK = new Set(['sirada', 'ayriliyor', 'kodlaniyor']);
+  const ACIK = new Set(['sirada', 'ayriliyor', 'kodlaniyor', 'sozler']);
   const EN_COK_SN = 600;     // sunucunun sınırı (oda.js ile aynı)
   let sarkilar = [], bekleyen = null, yokla = null, gidiyor = false;
 
@@ -19,6 +19,7 @@
     if (s.durum === 'sirada') return 'Sırada bekliyor';
     if (s.durum === 'ayriliyor') return `Vokal ayrılıyor… %${s.yuzde || 0}`;
     if (s.durum === 'kodlaniyor') return 'Kaydediliyor…';
+    if (s.durum === 'sozler') return `Sözler yazılıyor… %${s.yuzde || 0}`;
     if (s.durum === 'hata') return 'Ayrılamadı: ' + (s.hata || '');
     if (s.durum === 'iptal') return 'İptal edildi';
     if (uzun(s)) return '10 dakikadan uzun; odaya eklenemez';
