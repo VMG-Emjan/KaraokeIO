@@ -1,7 +1,7 @@
 ---
 tags: [karaokeio, uygulama, plan, mimari]
-guncelleme: 2026-12-07
-durum: onaylı (2026-11-29, 8.0–8.5 hepsi (a)); Aşama 0 bitti (TURN hariç, §9); Aşama 1 kodlandı, sınandı ve GitHub'a gönderildi (§11, 2026-11-30); Aşama 2 (2.2–2.8, mobil hariç) GitHub'da; Aşama 1b paketleme 0.2.0 yerelde (§12, 2026-12-07, yayın yok)
+guncelleme: 2026-12-25
+durum: onaylı (2026-11-29, 8.0–8.5 hepsi (a)); Aşama 0 bitti (TURN hariç, §9); Aşama 1 kodlandı, sınandı ve GitHub'a gönderildi (§11, 2026-11-30); Aşama 2 (2.2–2.8, mobil hariç) GitHub'da; Aşama 1b paketleme 0.2.0 (§12, 2026-12-07); 0.3.0 ev odasıyla: oda uygulamanın içinde, site gerekmez ([[KIO Oda ve P2P Tasarımı]] "Ev odası", 2026-12-25)
 ---
 # KIO Masaüstü Uygulama Planı
 

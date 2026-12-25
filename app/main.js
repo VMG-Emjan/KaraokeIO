@@ -4,7 +4,8 @@
 // - kio://app/ protokolü yalnız dört klasörden dosya verir: arayüz, ortak görünüm (kio.css), yazı tipleri, kütüphane.
 //   Hepsi tek köken (kio://app): ayrı ana bilgisayar adları ayrı köken sayılır, fetch ve yazı tipi CORS'a takılır.
 // - İçinde YouTube ya da başka bir yerden indirme yoktur; dosyayı kullanıcı seçer ya da sürükler.
-// - "Odaya katıl / Oda kur": Dublaj sitesi ayrı bir uygulama penceresinde, dar köprüyle (Aşama 2; oda.js).
+// - "Oda kur": Dublaj odası bu bilgisayarda açılır (ev.js), arkadaşlar bağlantıyla girer. "Odaya katıl": arkadaşın
+//   bağlantısı. Oda ayrı bir uygulama penceresinde, dar köprüyle (Aşama 2; oda.js).
 const { app, BrowserWindow, ipcMain, dialog, protocol, net, shell } = require('electron');
 const { spawn } = require('child_process');
 const crypto = require('crypto');
@@ -12,12 +13,13 @@ const path = require('path');
 const fs = require('fs');
 const url = require('url');
 const oda = require('./oda');
+const ev = require('./ev');
 
 const PAKETLI = app.isPackaged;
 const KAYNAK = PAKETLI ? process.resourcesPath : path.resolve(__dirname, '..');   // geliştirmede depo kökü
 const TEST = process.env.KIO_TEST === '1';
 const belirtec = crypto.randomBytes(24).toString('hex');
-let yan = null, yanPort = null, kutuphaneKok = null, pencere = null, odaKopru = null;
+let yan = null, yanPort = null, kutuphaneKok = null, pencere = null, odaKopru = null, evOda = null;
 if (TEST && process.env.KIO_TEST_VERI) app.setPath('userData', process.env.KIO_TEST_VERI);   // sınama gerçek profili kirletmez
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'kio', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
@@ -127,7 +129,12 @@ function ipc() {
     if (!TEST && v.dosyalar.length) shell.showItemInFolder(v.dosyalar[0]);
     return v;
   });
-  h('odaAc', () => odaKopru.odaAc());
+  h('evAc', () => evOda.ac());
+  h('evKapat', () => evOda.kapat());
+  h('evDurum', () => evOda.durum());
+  h('evKopyala', () => evOda.kopyala());
+  h('evGir', () => evOda.gir());
+  h('katil', (metin) => odaKopru.katil(metin));
   if (TEST) {   // yalnız sınamada: sürükle-bırakın yerine; oda penceresini istenen adreste aç (izinsiz köken sınaması)
     h('testEkle', (yol) => sor('/ekle', { yol }));
     h('testSoz', (id, yol) => sor('/soz', { id, yol }));
@@ -145,7 +152,11 @@ app.whenReady().then(async () => {
     return app.quit();
   }
   protokol();
-  odaKopru = oda.kur({ sor, kutuphane: () => kutuphaneKok, paketli: PAKETLI, test: TEST, goster: process.env.KIO_TEST_GOSTER === '1' });
+  odaKopru = oda.kur({ sor, kutuphane: () => kutuphaneKok, paketli: PAKETLI, test: TEST, goster: process.env.KIO_TEST_GOSTER === '1',
+    gezindi: (adres) => evOda.gezindi(adres) });
+  evOda = ev.kur({ test: TEST, python: pythonYolu(), pyKod: PAKETLI ? path.join(KAYNAK, 'py') : path.join(__dirname, 'py'), ortam: yanOrtam(), odaKopru,
+    cloudflared: PAKETLI ? path.join(KAYNAK, 'cloudflared', 'cloudflared.exe') : (process.env.KIO_CLOUDFLARED || 'cloudflared'),
+    bildir: (d) => { if (pencere && !pencere.isDestroyed()) pencere.webContents.send('ev', d); } });
   ipc();
   pencere = new BrowserWindow({
     width: 1120, height: 780, minWidth: 760, minHeight: 560, backgroundColor: '#2A63D4', title: 'KaraokeIO',
@@ -161,6 +172,7 @@ app.whenReady().then(async () => {
 
 app.on('window-all-closed', () => app.quit());
 app.on('will-quit', () => {
+  if (evOda) evOda.birak();
   if (yan && yanPort) { fetch(`http://127.0.0.1:${yanPort}/kapat`, { method: 'POST', headers: { 'X-KIO-Belirtec': belirtec } }).catch(() => {}); }
   if (yan) setTimeout(() => { try { yan.kill(); } catch (e) {} }, 300);
 });

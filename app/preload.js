@@ -14,7 +14,13 @@ const api = {
   sozSec: cagir('sozSec'),
   sozSil: cagir('sozSil'),
   disaAktar: cagir('disaAktar'),
-  odaAc: cagir('odaAc'),     // Dublaj sitesi oda penceresinde (oda.js)
+  evAc: cagir('evAc'),             // odayı bu bilgisayarda aç (ev.js) → { durum, link, disari, hata }
+  evKapat: cagir('evKapat'),
+  evDurum: cagir('evDurum'),
+  evKopyala: cagir('evKopyala'),
+  evGir: cagir('evGir'),
+  evDinle: (fn) => { ipcRenderer.on('ev', (_e, d) => fn(d)); },
+  katil: cagir('katil'),           // arkadaşın bağlantısı (oda.js davetCoz)
   // Sürüklenen dosyalar: File → yol; yolu olmayan (sayfanın kendisinin ürettiği) File reddedilir.
   ekleDosyalar: async (dosyalar) => {
     const out = [];

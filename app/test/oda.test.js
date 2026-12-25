@@ -134,8 +134,9 @@ async function izinsiz(ana, oda) {
   try {
     const ana = await app.firstWindow();
     await ana.waitForSelector('#cihaz:not(:text("…"))', { timeout: 30000 });
-    bak(await ana.isVisible('#odaAc'), '"Odaya katıl / Oda kur" düğmesi');
-    const [oda] = await Promise.all([app.waitForEvent('window'), ana.click('#odaAc')]);
+    bak(await ana.isVisible('#odaKur') && await ana.isVisible('#odaKatil'), '"Oda kur" ve "Odaya katıl" düğmeleri');
+    await ana.click('#odaKatil'); await ana.fill('#katilLink', `${SITE}/dublaj/`);
+    const [oda] = await Promise.all([app.waitForEvent('window'), ana.click('#odaKatilForm button.go')]);
     oda.on('pageerror', (e) => hatalar.push(String(e)));
     await oda.waitForLoadState('domcontentloaded');
     bak(oda.url() === `${SITE}/dublaj/`, `oda penceresi siteyi açtı: ${oda.url()}`);

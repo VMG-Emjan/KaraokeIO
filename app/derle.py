@@ -7,7 +7,8 @@ app/derleme/ (resources altına girer):
     python/     gömülü Python 3.11 (uv'nin python-build-standalone kopyası) ve paketler (app/py/requirements.txt);
                 ayırmada yüklenmeyen paketler ayıklanır, standart kitaplık python311.zip'te (kurulum dosya sayısı, 1b)
     py/         kio_app (yerel işlem)
-    ortak/      kio/ paketinden gereken ortak kod (altyazi.py, romanize.py, transcribe.py), kio.css, yazı tipleri
+    ortak/      kio/ paketinden gereken ortak kod: Latin harfleri ve oda sunucusu (kio/party, kio/modes; "Oda kur"), kio.css, yazı tipleri
+    cloudflared/  ev odasını internete açan geçici tünel (Apache-2.0; sabit sürüm, SHA-256 denetlenir)
     ffmpeg/     ffmpeg ve ffprobe, LGPL derlemesi (BtbN, shared). GPL derleme kullanılmaz: uygulamayı GPL yapar
     modeller/   htdemucs ağırlıkları (TORCH_HOME/hub/checkpoints)
     LISANSLAR.txt  (LICENSE ve THIRD_PARTY_NOTICES.md kurulum klasörünün köküne: package.json extraFiles)
@@ -35,6 +36,8 @@ FFMPEG_URL = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffm
 AGIRLIK = "955717e8-8726e21a.th"          # htdemucs
 AGIRLIK_URL = f"https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/{AGIRLIK}"
 TORCH_INDEX = "https://download.pytorch.org/whl/cpu"
+CLOUDFLARED_SURUM = "2026.12.2"            # sürüm değişince özet de değişir (GitHub sürüm sayfasında yazar)
+CLOUDFLARED_SHA256 = "6957105acaf646bd45a85f651057bde93738a7124dc41d6324f8abfe530a7264"
 UV_SURUM = "0.13.13"                       # PATH'te uv yoksa bu sürüm önbelleğe indirilir (sistem kurulmaz)
 UV_URL = f"https://github.com/astral-sh/uv/releases/download/{UV_SURUM}/uv-x86_64-pc-windows-msvc.zip"
 
@@ -187,9 +190,12 @@ def kod_kopyala() -> None:
     adim("Uygulama kodu ve ortak kod")
     shutil.copytree(APP / "py" / "kio_app", DERLEME / "py" / "kio_app", ignore=shutil.ignore_patterns("__pycache__"))
     ortak = DERLEME / "ortak"
-    for dosya in ("kio/__init__.py", "kio/romanize.py", "kio/transcribe.py", "kio/modes/dublaj/altyazi.py"):
+    # kio/hesap: yalnız __init__ (üyelik kapalı; kio/party/server.py onu içe aktarır)
+    for dosya in ("kio/__init__.py", "kio/romanize.py", "kio/transcribe.py", "kio/oylama.py", "kio/rapor.py", "kio/dinleme.py", "kio/hesap/__init__.py"):
         (ortak / dosya).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(KOK / dosya, ortak / dosya)
+    for klasor in ("kio/party", "kio/modes"):
+        shutil.copytree(KOK / klasor, ortak / klasor, ignore=shutil.ignore_patterns("__pycache__"))
     (ortak / "static").mkdir(parents=True, exist_ok=True)
     shutil.copy2(KOK / "kio" / "party" / "static" / "kio.css", ortak / "static" / "kio.css")
     shutil.copytree(KOK / "kio" / "modes" / "dublaj" / "static" / "font", ortak / "font")
@@ -213,6 +219,21 @@ def ffmpeg_kur() -> None:
     print("  " + surum.splitlines()[0])
 
 
+def cloudflared_kur() -> None:
+    adim(f"cloudflared {CLOUDFLARED_SURUM}")
+    kok = f"https://github.com/cloudflare/cloudflared/releases/download/{CLOUDFLARED_SURUM}"
+    exe = indir(f"{kok}/cloudflared-windows-amd64.exe", ONBELLEK / f"cloudflared-{CLOUDFLARED_SURUM}.exe")
+    ozet = hashlib.sha256(exe.read_bytes()).hexdigest()
+    if ozet != CLOUDFLARED_SHA256:
+        exe.unlink()
+        sys.exit(f"cloudflared özeti tutmuyor: {ozet}")
+    lisans = indir(f"https://raw.githubusercontent.com/cloudflare/cloudflared/{CLOUDFLARED_SURUM}/LICENSE", ONBELLEK / f"cloudflared-{CLOUDFLARED_SURUM}-LICENSE.txt")
+    hedef = DERLEME / "cloudflared"
+    hedef.mkdir()
+    shutil.copy2(exe, hedef / "cloudflared.exe")
+    shutil.copy2(lisans, hedef / "LICENSE-cloudflared.txt")
+
+
 def model_kur() -> None:
     adim("htdemucs ağırlıkları")
     yerel = Path.home() / ".cache" / "torch" / "hub" / "checkpoints" / AGIRLIK
@@ -234,7 +255,7 @@ def lisanslar() -> None:
     (DERLEME / "LISANSLAR.txt").write_text(
         "KaraokeIO, GPL-3.0-or-later (kurulum klasöründe LICENSE.txt).\n"
         "Üçüncü taraf bileşenler ve lisansları: kurulum klasöründe THIRD_PARTY_NOTICES.md;\n"
-        "FFmpeg (LGPL-2.1+): ffmpeg/LICENSE-ffmpeg.txt; yazı tipleri (OFL 1.1): ortak/font/OFL-*.txt;\n"
+        "FFmpeg (LGPL-2.1+): ffmpeg/LICENSE-ffmpeg.txt; cloudflared (Apache-2.0): cloudflared/LICENSE-cloudflared.txt; yazı tipleri (OFL 1.1): ortak/font/OFL-*.txt;\n"
         "Python paketleri: python/Lib/site-packages/<paket>.dist-info/.\n",
         encoding="utf-8")
 
@@ -250,6 +271,7 @@ def main() -> None:
     python_kur()
     kod_kopyala()
     ffmpeg_kur()
+    cloudflared_kur()
     model_kur()
     lisanslar()
     adim("Boyutlar (MB)")

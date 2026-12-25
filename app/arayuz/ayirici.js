@@ -187,8 +187,32 @@
     try { const v = await kioApp.disaAktar(seciliId, bicim); if (v) toast(`${v.dosyalar.length} dosya kaydedildi.`); } catch (e) { toast(hataMetni(e), true); }
   };
 
-  // ---- oda (Dublaj sitesi ayrı pencerede; şarkıyı oradan "🎵 Şarkı ekle" ile sıraya koyarsın) ----
-  $('odaAc').onclick = () => kioApp.odaAc().catch((e) => toast(hataMetni(e), true));
+  // ---- oda (bu bilgisayarda açılır ya da arkadaşın bağlantısı; şarkı odada "🎵 Şarkı ekle" ile sıraya girer) ----
+  let ev = { durum: 'kapali' }, katiliyor = false;
+  function odaCiz() {
+    $('odaPanel').hidden = !katiliyor && ev.durum === 'kapali';
+    $('odaKatilForm').hidden = !katiliyor;
+    $('odaAciliyor').hidden = katiliyor || ev.durum !== 'aciliyor';
+    $('odaAcik').hidden = katiliyor || ev.durum !== 'acik';
+    $('odaHata').hidden = katiliyor || ev.durum !== 'hata';
+    $('odaLink').value = ev.link || '';
+    $('odaDisari').hidden = ev.disari !== false;
+    $('odaHataYazi').textContent = ev.hata || '';
+    $('odaKur').textContent = ev.durum === 'acik' ? '🎤 Odan açık' : '🎤 Oda kur';
+  }
+  const evYaz = (d) => { ev = d; odaCiz(); };
+  const dene = (fn) => async () => { try { await fn(); } catch (e) { toast(hataMetni(e), true); } };
+  const evAc = dene(async () => { katiliyor = false; odaCiz(); if (ev.durum === 'kapali' || ev.durum === 'hata') evYaz(await kioApp.evAc()); });
+  const evKapat = dene(async () => evYaz(await kioApp.evKapat()));
+  kioApp.evDinle(evYaz);
+  $('odaKur').onclick = evAc; $('odaYine').onclick = evAc;
+  $('odaVazgec').onclick = evKapat; $('odaKapat').onclick = evKapat; $('odaHataKapat').onclick = evKapat;
+  $('odaKopyala').onclick = dene(async () => { await kioApp.evKopyala(); toast('Bağlantı kopyalandı. Arkadaşına gönder.'); });
+  $('odaLink').onfocus = () => $('odaLink').select();
+  $('odaGir').onclick = dene(() => kioApp.evGir());
+  $('odaKatil').onclick = () => { katiliyor = true; odaCiz(); $('katilLink').focus(); };
+  $('katilVazgec').onclick = () => { katiliyor = false; odaCiz(); };
+  $('odaKatilForm').onsubmit = (e) => { e.preventDefault(); dene(async () => { await kioApp.katil($('katilLink').value); katiliyor = false; $('katilLink').value = ''; odaCiz(); })(); };
 
   // ---- açılış ----
   kioApp.durum().then((d) => {

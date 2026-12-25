@@ -86,7 +86,8 @@ jobs:
       - name: Paket içeriği
         run: |
           Get-ChildItem app/dist -File | Format-Table Name, @{n="MB"; e={[math]::Round($_.Length / 1MB, 1)}}
-          foreach ($f in "LICENSE.txt", "THIRD_PARTY_NOTICES.md", "LICENSE.electron.txt", "LICENSES.chromium.html") {
+          foreach ($f in "LICENSE.txt", "THIRD_PARTY_NOTICES.md", "LICENSE.electron.txt", "LICENSES.chromium.html",
+                         "resources/cloudflared/cloudflared.exe", "resources/cloudflared/LICENSE-cloudflared.txt") {
             if (-not (Test-Path "app/dist/win-unpacked/$f")) { Write-Error "kurulum klasöründe yok: $f"; exit 1 }
           }
 
@@ -103,6 +104,11 @@ jobs:
           python -m pip install --disable-pip-version-check -q aiohttp numpy psutil cryptography argon2-cffi
           Push-Location app; npx playwright install chromium; Pop-Location
           python tools/test_uygulama.py --exe app/dist/win-unpacked/KaraokeIO.exe --arayuz --oda
+
+      # Ev odası: iki ayrı uygulama, biri oda kurar öteki bağlantıyla katılır (tünelsiz; dış ağa bağlı değil).
+      - name: Sınama (ev odası, iki uygulama)
+        continue-on-error: true
+        run: python tools/test_uygulama.py --exe app/dist/win-unpacked/KaraokeIO.exe --yalniz-ev
 
       - name: İmzasız kurulum dosyası (artifact)
         id: yukle

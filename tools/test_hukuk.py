@@ -55,6 +55,22 @@ def sayfalar(base: str) -> str:
     return v
 
 
+def ev_odasi() -> str:
+    """Uygulamanın ev odası (app/py/kio_app/oda_sunucu.py) bandı, koşullar cümlesini ve bağlantıları verirken değiştirir: bu
+    metinler değiştiyse uyarla() hata verir ve uygulamada "Oda kur" çalışmaz."""
+    sys.path.insert(0, str(ROOT / "app" / "py"))
+    from kio_app import oda_sunucu as o
+    s = o.uyarla(ROOT / "kio", "https://bir-iki-uc.trycloudflare.com")
+    assert len(s) == 4
+    for yol in (r"/dublaj/o/[^/]+/", r"/dublaj/"):
+        t = s[yol][0]
+        kotu = [k for k in ("Sunucumuz", "kosullar", "30 gün", "sunucuya yüklenir", "sunucudan silinir", "yöneticilere") if k in t]
+        assert o.BAND in t and not kotu, f"ev odası sayfası eksik uyarlandı: {yol} {kotu}"
+    assert all(json.dumps(en, ensure_ascii=False) in s[r"/kio-dil\.js"][0] for en in (o.BAND_EN, o.KOSUL_EN, *(m[2] for m in o.METIN))), "ev odası metninin İngilizcesi eksik"
+    assert o.BAND_EN in s[r"/kio-dil\.js"][0] and 'class="bos"' not in o.EV_BILGI
+    return "ev odası sayfaları site metniyle uyumlu"
+
+
 def _akis(base, kod, oda, ddir, ac, kapa, shots: Path | None = None) -> None:
     from playwright.sync_api import sync_playwright
     surum = sayfalar(base)
@@ -182,6 +198,7 @@ def _akis(base, kod, oda, ddir, ac, kapa, shots: Path | None = None) -> None:
 
 
 def main() -> None:
+    print(ev_odasi())
     os.environ.setdefault("PYTHONIOENCODING", "utf-8")
     shots = Path(sys.argv[sys.argv.index("--shots") + 1]) if "--shots" in sys.argv else None
     if shots:

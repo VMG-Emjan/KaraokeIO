@@ -1,7 +1,8 @@
 // Oda penceresi ve uygulama köprüsü (KIO Masaüstü Uygulama Planı §2.1; KIO Oda ve P2P Tasarımı §7, "Uygulama köprüsü").
-// - Dublaj sitesini uygulamanın kendi penceresinde açar (ayrı oturum: persist:oda). kio:// o oturumda yok: site
+// - Dublaj odasını (bu bilgisayardaki ev odası: ev.js, arkadaşın ev odası ya da site) uygulamanın kendi penceresinde açar (ayrı oturum: persist:oda). kio:// o oturumda yok: site
 //   kütüphanedeki dosyalara adresle ulaşamaz.
-// - Köprü (preload-oda.js) yalnız izinli kökende açılır: https://karaoke.vmnotebook.cloud ve geliştirmede KIO_SITE.
+// - Köprü (preload-oda.js) yalnız izinli kökende açılır: site, geliştirmede KIO_SITE ve kullanıcının o an açtığı tek ev odası
+//   (kendi odası 127.0.0.1:<port>, arkadaşınınki yapıştırdığı https://….trycloudflare.com bağlantısı).
 //   Sayfa yalnız odayaSarki() ve surum() görür. odayaSarki(): şarkıyı kullanıcı ayrı, yerel bir pencerede seçer
 //   (kio://app/arayuz/sec.html; gerekirse ayırma bitene dek bekler); sayfaya yalnız ad, süre, sözler, iki .m4a'nın ve
 //   (varsa) görüntünün sessiz kopyasının (video.webm) içeriği gider. Dosya yolu, kütüphane klasörü ve kaynak dosyanın adı gitmez; sayfa şarkı ya da dosya adı veremez.
@@ -19,6 +20,8 @@ const DONGU = new Set(['127.0.0.1', 'localhost', '[::1]']);
 const HER_YERDE = new Set(['fullscreen', 'mediaKeySystem']);              // YouTube gömmesi
 const KOKENDE = new Set(['media', 'clipboard-sanitized-write']);          // mikrofon, "kodu kopyala"
 
+const TUNEL = /^[a-z0-9]+(?:-[a-z0-9]+)+\.trycloudflare\.com$/;         // ev odasının dış adresi
+
 const koken = (adres) => { try { return new URL(adres).origin; } catch { return ''; } };
 
 // İzinli kökenler: site ve KIO_SITE (geliştirmede; paketli uygulamada yalnız bu bilgisayardaki adres)
@@ -33,15 +36,27 @@ function kokenler(paketli) {
   return k;
 }
 
-function kur({ sor, kutuphane, paketli, test, goster }) {
-  const IZINLI = kokenler(paketli);
-  const BASLANGIC = `${IZINLI[IZINLI.length - 1]}/dublaj/`;
-  const izinliMi = (adres) => IZINLI.includes(koken(adres));
+// Yapıştırılan oda bağlantısı → adres; oda bağlantısı değilse hata (yalnız site, KIO_SITE ve ev odası tünelleri)
+function davetCoz(metin, taban) {
+  const ham = String(metin || '').trim();
+  let u = null;
+  try { u = new URL(/^[a-z]+:\/\//i.test(ham) ? ham : `https://${ham}`); } catch { /* aşağıda */ }
+  if (u && (taban.includes(u.origin) || (u.protocol === 'https:' && !u.port && !u.username && TUNEL.test(u.hostname)))
+      && /^\/dublaj(\/|$)/.test(u.pathname)) return u.href;
+  throw new Error('Bu bir oda bağlantısı değil. Arkadaşının gönderdiği bağlantının tamamını yapıştır (https://….trycloudflare.com/dublaj/o/…).');
+}
+
+function kur({ sor, kutuphane, paketli, test, goster, gezindi }) {
+  const TABAN = kokenler(paketli);
+  let konuk = null;                      // o an açık ev odasının kökeni
+  const izinliler = () => (konuk ? [...TABAN, konuk] : TABAN);
+  const izinliMi = (adres) => izinliler().includes(koken(adres));
   let oda = null, secim = null;
 
   // ---- oda penceresi ----
   function disariAc(adres) {             // site dışı bağlantı sistem tarayıcısında (sınamada açılmaz)
-    if (!test && /^https:\/\//.test(adres)) shell.openExternal(adres);
+    const yerel = izinliMi(adres) && DONGU.has(new URL(adres).hostname);    // ev odasının "Bu oda hakkında" sayfası
+    if (!test && (/^https:\/\//.test(adres) || yerel)) shell.openExternal(adres);
   }
 
   function korumalar(wc) {
@@ -64,22 +79,44 @@ function kur({ sor, kutuphane, paketli, test, goster }) {
     s.setPermissionCheckHandler((_wc, izin, kok) => ver(izin, kok));
   }
 
-  function odaAc(adres) {
-    if (!oda || oda.isDestroyed()) {
-      oda = new BrowserWindow({
-        width: 1280, height: 860, minWidth: 760, minHeight: 560, backgroundColor: '#2A63D4', title: 'KaraokeIO · Oda',
-        show: !test || goster,
-        webPreferences: { preload: path.join(__dirname, 'preload-oda.js'), contextIsolation: true, nodeIntegration: false, sandbox: true,
-          partition: OTURUM, additionalArguments: [`--kio-izinli=${IZINLI.join(',')}`, `--kio-surum=${app.getVersion()}`] },
-      });
-      oda.setMenuBarVisibility(false);
-      korumalar(oda.webContents);
-      oda.on('closed', () => { oda = null; if (secim) secim.pencere.close(); });
-    } else if (!adres) {
+  // Ev odasının kökenine izin (her seferinde tek köken). Köprü listesi pencereye açılışta verildiği için pencere yenilenir.
+  function izinVer(k) {
+    if (konuk === k || TABAN.includes(k)) return;
+    konuk = k;
+    if (oda && !oda.isDestroyed()) oda.destroy();
+    oda = null;
+  }
+  function izinAl(k) {                   // o oda kapandı: pencere de kapanır
+    if (!k || konuk !== k) return;
+    konuk = null;
+    if (oda && !oda.isDestroyed()) oda.destroy();
+    oda = null;
+  }
+  function katil(metin) {
+    const adres = davetCoz(metin, TABAN);
+    izinVer(koken(adres));
+    odaAc(adres);
+  }
+
+  // korunan: aynı odanın penceresi açıksa yeniden yüklemeden öne getir
+  function odaAc(adres, korunan) {
+    if (oda && !oda.isDestroyed() && korunan && koken(oda.webContents.getURL()) === koken(adres)) {
       oda.show(); oda.focus();
       return;
     }
-    oda.loadURL(adres || BASLANGIC);
+    if (!oda || oda.isDestroyed()) {
+      const w = oda = new BrowserWindow({
+        width: 1280, height: 860, minWidth: 760, minHeight: 560, backgroundColor: '#2A63D4', title: 'KaraokeIO · Oda',
+        show: !test || goster,
+        webPreferences: { preload: path.join(__dirname, 'preload-oda.js'), contextIsolation: true, nodeIntegration: false, sandbox: true,
+          partition: OTURUM, additionalArguments: [`--kio-izinli=${izinliler().join(',')}`, `--kio-surum=${app.getVersion()}`] },
+      });
+      oda.setMenuBarVisibility(false);
+      korumalar(oda.webContents);
+      w.webContents.on('did-navigate', (_e, a) => { if (gezindi) gezindi(a); });
+      w.on('closed', () => { if (oda === w) oda = null; if (secim) secim.pencere.close(); });
+    }
+    oda.loadURL(adres);
   }
 
   // Gönderen: oda penceresinin ana çerçevesi ve izinli köken (YouTube çerçevesi ya da başka sayfa değil)
@@ -167,7 +204,7 @@ function kur({ sor, kutuphane, paketli, test, goster }) {
   if (test) secten('sec:testEkle', (yol) => sor('/ekle', { yol }));     // yalnız sınamada: dosya penceresinin yerine
 
   izinler();
-  return { odaAc, IZINLI };
+  return { odaAc, katil, izinVer, izinAl };
 }
 
-module.exports = { kur, kokenler, SITE };
+module.exports = { kur, kokenler, davetCoz, SITE };

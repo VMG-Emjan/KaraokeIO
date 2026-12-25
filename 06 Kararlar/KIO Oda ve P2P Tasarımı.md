@@ -299,6 +299,25 @@ Emircan (aynen): "Kicklenen kişi invite ile girebilsin sadece". Tasarım onayı
 - **İngilizcede dinle sayfası takılıyordu (eskiden var; düzeltildi, 2026-12-07):** `kio.js` çeviri gözlemcisi boş (`""`) `aria-label` / `title` / `placeholder` değerini çevrilmiş sayıp aynı değeri geri yazıyor, yazma yeni gözlem kaydı doğuruyor, sonsuz döngü; `kio-dinle.js` "Katıl"dan sonra `.dn-nokta`'ya `aria-label=""` yazdığı için dinle sayfası İngilizce arayüzde çöküyordu. Düzeltme gözlemcide: `v && cevir(v)` yerine `v ? cevir(v) : null` (`kio.js`, `izle`). `dugum` içindeki aynı kalıp (satır 208) değişmedi; yalnız ekleme anında bir kez boş değeri geri yazar, gözlemci bunu artık çevirmediği için döngü kalmaz. `test_p2p_final.py --en` örtü, Katıl ve ortak oynatmayı İngilizce arayüzde sınar.
 - Yeni metinlerin İngilizcesi `kio/party/static/kio-dil.js` sözlüğüne eklendi (dosyanın kendi kuralı: "yeni Türkçe metin eklenince buraya da eklenir"); yalnız satır ekleme, mevcut satır değişmedi.
 
+### Ev odası: site olmadan iki bilgisayar (2026-12-25, uygulama 0.3.0)
+
+**İstek (Güven, aynen):** "amacimiz web sitesini kullanmadan 2 bilgisayar arasinda bunu cozmek zaaten". Oda, kuranın bilgisayarında açılır; canlı site ve sunucu işe karışmaz.
+
+| Parça | Dosya | Ne yapar |
+|---|---|---|
+| Sunucu | `app/py/kio_app/oda_sunucu.py` | Ayrı Python işlemi: sitenin oda sunucusu (`kio/party` `make_app`, `KIO_P2P=1`) yalnız `127.0.0.1`'de boş bir portta. cloudflared geçici tüneli açar (hesap, modem ayarı gerekmez; adres her açılışta değişir), 1.1.1.1 ile adresin yayıldığını bekler, dışarıdan 200 aldığını doğrular. Durumu stdout'a JSON satırı yazar, stdin kapanınca biter |
+| Uyarlama | aynı dosya, `uyarla` / `bagla` | Site dosyaları değişmez; verilirken bağlantılar tünel adresine, sitenin sunucusunu anlatan cümleler ev odasının gerçeğine çevrilir (TR + EN), Gizlilik / Koşullar yerine "Bu oda hakkında". Bir metin bulunamazsa açılışta hata; `test_hukuk` bunu denetler |
+| Sınırlar | `bagla` | Başka `Host` 403; tünelden gelen oda kuramaz (403), `isci` ve `yonetim` uçları 404 |
+| Uygulama | `app/ev.js`, `app/oda.js`, `ayirici.*` | "Oda kur" paneli (hazırlanıyor, bağlantı + Kopyala, Odaya gir, Odayı kapat, hata) ve "Odaya katıl". Köprü izni o an açık tek kökene verilir: kendi odası `127.0.0.1:<port>` ya da yapıştırılan `https://….trycloudflare.com/dublaj/…`; başka adres reddedilir |
+| Kapanış | `oda_sunucu.py`, `ev.js` | Oda verisi `<userData>/oda-verisi`: kapanışta silinir, çökmeden kalan sonraki açılışta. Tünel iş nesnesine bağlı, sunucuyla birlikte ölür |
+
+- **Boş oda** 6 saat açık kalır (sitede 5 dk): ev sahibi bağlantıyı gönderip beklerken kapanmasın.
+- **Sitenin odası** bağlantısı yapıştırılırsa açılır; ana ekranda siteye giden düğme artık yok.
+- **TURN yok:** yalnız STUN. İki tarafın NAT'ı da katıysa ses ve görüntü geçmez; oda, sohbet ve kayıt yine çalışır (tünelden gider). Çözüm gerekirse: ev sahibinin sunucusundan aktarma ya da TURN kimliği; ölçülmeden yapılmadı.
+- **2026-12-07 kararıyla ilişkisi:** "odaya yalnız uygulamadan girilir" kararı siteyi anlatıyor; ev odasına tarayıcıdan da girilir (arkadaşın kurması gerekmez).
+
+**Sınama:** `python tools/test_uygulama.py --exe <KaraokeIO.exe> --yalniz-ev [--tunel]`: iki ayrı uygulama; iki yönde şarkı, görüntü (kayma ≤ 23 ms), ses kaydı (paketteki ffmpeg ile), dışarıya kapalı uçlar, kapatma, çökme. Gerçek tünelle GEÇTİ: oda 8–28 sn'de açıldı, şarkı 1–3 sn'de geçti (aynı bilgisayar). **Sınanmadı:** ayrı ağlardaki iki bilgisayar.
+
 ### Şarkının görüntüsü (2026-12-25; GitHub'da, canlıda değil)
 
 **İstek (Güven, aynen):** "Peki ben videoyu MP4 olarak indirmiştim. Görselleri niye gözükmüyor? Onu da ayarlayabilir miyiz?" Masaüstü planının Aşama 4'ü ve S3 (a). Yeni düğme ya da ayar yok.

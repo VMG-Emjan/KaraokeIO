@@ -1,7 +1,7 @@
 {
   "name": "karaokeio",
   "productName": "KaraokeIO",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Ses ve vokal ayırıcı; üstünde karaoke ve dublaj oyunu",
   "author": "Güven (MyNameStartsWithG) & Emircan (VMG-Emjan)",
   "license": "GPL-3.0-or-later",
@@ -30,6 +30,7 @@
       "preload-oda.js",
       "preload-sec.js",
       "oda.js",
+      "ev.js",
       "arayuz/**",
       "package.json"
     ],

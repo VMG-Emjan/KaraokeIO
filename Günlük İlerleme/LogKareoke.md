@@ -5,6 +5,14 @@ tags: [karaokeio, gunluk]
 
 Yapılan her anlamlı adımın tarihli kaydı, **en yeni en üstte**. Plan, kararlar
 ve şu anki durum [[KIO Plan]]'da. Proje: [[KaraokeIO]].
+### 2026-12-25 · Güven (ev odası: site olmadan iki bilgisayar; uygulama 0.3.0)
+- Güven (aynen): "yeni kurulum dosyasini da yukleyelim, amacimiz web sitesini kullanmadan 2 bilgisayar arasinda bunu cozmek zaaten". Eski exe (0.2.0) odayı canlı sitede açıyordu, orada P2P yok.
+- **Yapılan:** oda sunucusu ve Cloudflare geçici tüneli uygulamanın içinde. Ana ekrandaki tek düğme ikiye ayrıldı: **🎤 Oda kur** (oda bu bilgisayarda açılır, bağlantı çıkar) ve **🔗 Odaya katıl** (arkadaşın bağlantısı). Yeni `app/ev.js`, `app/py/kio_app/oda_sunucu.py`, `app/test/ev.test.js`; `derle.py` pakete `kio/party`, `kio/modes`, aiohttp ve sabit sürüm cloudflared koyar. Ayrıntı: [[KIO Oda ve P2P Tasarımı]] "Ev odası".
+- **Site değişmedi:** `kio/` altında hiçbir dosyaya dokunulmadı; metinler (bant, kayıt uyarısı, rapor notu, Gizlilik / Koşullar bağlantıları) yalnız ev odasında verilirken uyarlanır. Site metni değişip uyarlama bozulursa `test_hukuk` kalır.
+- **Yolda bulunan iki hata (düzeltildi):** (1) Windows'ta bir iş parçacığı stdin'i okurken numpy yüklenmesi takılıyordu, oda "hazırlanıyor"da kalıyordu; stdin ayrı kopyadan okunuyor. (2) Uygulama çökerse Windows sunucuyu da hemen öldürüyor, oda verisi diskte kalıyordu; sonraki açılışta siliniyor.
+- **Sınama:** `test_uygulama --exe`: uç, `--arayuz`, `--yalniz-oda`, yeni `--yalniz-ev` (iki ayrı uygulama; tünelsiz ve `--tunel` ile gerçek Cloudflare tüneliyle), `test_hukuk`, `test_saklama`, `test_sunucu_ayar` GEÇTİ (kurulu uygulamanın yeni kodla güncellenmiş kopyasında).
+- **Sınanmadı:** ayrı ağlardaki iki gerçek bilgisayar. Ev odasında TURN yok: katı ağda (mobil veri, şirket / okul) oda açılır ama şarkı karşıya geçmeyebilir.
+- **Commit / push / yayın:** Güven'in yukarıdaki isteğiyle; imzasız "deneme sürümü" (karar 2026-12-07). **Sunucuya gönderim yok.**
 ### 2026-12-25 · Güven (elle yüklenen şarkı odada, videonun görüntüsü)
 - Güven (aynen): "Uygulamaya manuel yukleme yapinca onu oda da paylasamiyoruz buna cozum lazim". **Neden:** masaüstü kısayolu canlı siteyi açıyor, canlıdaki kod P2P'den eski. **Bu PC'deki çözüm (depoda değil):** masaüstünde "KaraokeIO Deneme Odası" kısayolu (`%LOCALAPPDATA%\KaraokeIO-deneme\baslat.ps1`): yerel sunucu `KIO_P2P=1` + Cloudflare geçici tüneli + uygulama. Canlı siteye dokunulmadı.
 - Güven (aynen): "Peki ben videoyu MP4 olarak indirmiştim. Görselleri niye gözükmüyor? Onu da ayarlayabilir miyiz?" Planı görüp "Onaylıyorum." dedi.

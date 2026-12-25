@@ -4,8 +4,8 @@
   <rect x="30" y="70" width="360" height="320" rx="10" fill="#1b263b"/>
   <rect x="410" y="70" width="360" height="320" rx="10" fill="#1b263b"/>
   <g fill="#cfe1f5" font-size="14">
-    <text x="50" y="105">"Odaya katıl / Oda kur" opens the room</text>
-    <text x="50" y="127">site in its own app window.</text>
+    <text x="50" y="105">"Oda kur" opens the room on your own</text>
+    <text x="50" y="127">computer; friends join with the link.</text>
     <text x="50" y="161">Pick a song from your library:</text>
   </g>
   <g fill="#4493f8" font-size="14" font-family="Consolas,monospace">
@@ -17,7 +17,7 @@
     <text x="50" y="271">Each player checks the SHA-256 of</text>
     <text x="50" y="293">every stem it receives.</text>
     <text x="50" y="327">No direct path (for example a strict NAT):</text>
-    <text x="50" y="349">relayed through Cloudflare TURN.</text>
+    <text x="50" y="349">songs may not get through (no relay yet).</text>
   </g>
   <g fill="#cfe1f5" font-size="14">
     <text x="430" y="105" font-weight="600">Limits (kio/modes/dublaj)</text>
@@ -26,10 +26,10 @@
     <text x="430" y="135">song</text><text x="530" y="135">≤ 10 min</text>
     <text x="430" y="157">each stem</text><text x="530" y="157">≤ 20 MB</text>
     <text x="430" y="179">room code</text><text x="530" y="179">6 characters</text>
-    <text x="430" y="201">empty room</text><text x="530" y="201">closes after 5 min</text>
+    <text x="430" y="201">empty room</text><text x="530" y="201">closes after 6 hours</text>
   </g>
   <g fill="#cfe1f5" font-size="14">
-    <text x="430" y="245" font-weight="600">What the room server does see</text>
+    <text x="430" y="245" font-weight="600">What the host's computer does see</text>
     <text x="430" y="271">nicknames, chat, the song's title and</text>
     <text x="430" y="293">lyrics, and the dubbing recordings,</text>
     <text x="430" y="315">which are deleted when the room closes.</text>

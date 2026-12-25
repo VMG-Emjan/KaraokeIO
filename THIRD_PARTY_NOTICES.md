@@ -43,6 +43,14 @@ bileşenleri de içerir ya da indirir; her biri kendi lisansıyla gelir.
 | jaconv | 0.5.0 | MIT | https://github.com/ikegami-yukino/jaconv |
 | mojimoji | 0.0.13 | Apache-2.0 | https://github.com/studio-ousia/mojimoji |
 | korean-romanizer | 0.28.0 | GPL-3.0-or-later | https://github.com/osori/korean-romanizer |
+| aiohttp (home room server) | 3.14.5 | Apache-2.0 AND MIT | https://github.com/aio-libs/aiohttp |
+| aiohappyeyeballs | 2.7.1 | PSF-2.0 | https://github.com/aio-libs/aiohappyeyeballs |
+| aiosignal, frozenlist, multidict, propcache, yarl | 1.4.0, 1.8.0, 7.3.0, 0.5.4, 1.25.1 | Apache-2.0 | https://github.com/aio-libs |
+| attrs | 26.1.0 | MIT | https://github.com/python-attrs/attrs |
+| idna | 3.22 | BSD-3-Clause | https://github.com/kjd/idna |
+| cloudflared (`cloudflared.exe`, home room tunnel) | 2026.12.2, unmodified official build | Apache-2.0 | https://github.com/cloudflare/cloudflared. License text: `resources/cloudflared/LICENSE-cloudflared.txt`. `app/derle.py` checks its SHA-256 |
+| RNNoise via `@sapphi-red/web-noise-suppressor` (room page) | 0.4.1 | MIT (wrapper); RNNoise BSD-3-Clause (Xiph.Org Foundation, Mozilla) | https://github.com/sapphi-red/web-noise-suppressor, https://github.com/xiph/rnnoise. In `resources/ortak/kio/modes/dublaj/static/rnnoise/` with its `LICENSE` |
+| lamejs (room page) | 1.2.1, unmodified | LGPL-3.0 (a JavaScript port of the LAME MP3 encoder) | https://github.com/zhuker/lamejs. `resources/ortak/kio/modes/dublaj/static/lame.min.js`, licence note in `lame-LICENSE.txt`; a separate file that can be replaced with another build |
 | Baloo 2 font | — | SIL Open Font License 1.1 | https://github.com/EkType/Baloo2. License: `kio/modes/dublaj/static/font/OFL-baloo-2.txt` |
 | Lilita One font | — | SIL Open Font License 1.1 | https://fonts.google.com/specimen/Lilita+One. License: `kio/modes/dublaj/static/font/OFL-lilita-one.txt` |
 | JetBrains Mono font | — | SIL Open Font License 1.1 | https://github.com/JetBrains/JetBrainsMono. License: `kio/modes/dublaj/static/font/OFL-jetbrains-mono.txt` |
@@ -51,7 +59,10 @@ The exact package versions come from `app/py/requirements.txt` (demucs is instal
 others above are its dependencies). Inside the installed app, each Python package keeps its own license
 file under `resources/python/Lib/site-packages/<package>.dist-info/`.
 
-## In this repository only (web room, not in the installer)
+## In this repository (web room)
+
+Since 0.3.0 the installer carries the room page and its server too ("Oda kur"), so RNNoise, lamejs and the fonts below are
+also in the installer; the server packages are not, except the ones listed above.
 
 | Component | License | Notes |
 |---|---|---|

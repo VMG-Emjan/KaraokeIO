@@ -329,6 +329,18 @@ def oda_sinamasi(d: Path, o: dict) -> None:
     bak("/ses/" not in gunluk and not any(p.suffix in (".m4a", ".webm") for p in ddir.rglob("*")), "sunucuda ses ve görüntü dosyası, ses ucu yok")
 
 
+def ev_sinamasi(d: Path, tunel: bool) -> None:
+    """Ev odası (app/ev.js, kio_app/oda_sunucu.py): iki ayrı uygulama, site yok; biri kurar, öteki bağlantıyla katılır."""
+    print("Ev odası (iki uygulama" + (", gerçek Cloudflare tüneli)" if tunel else ", tünelsiz)"))
+    (d / "ev").mkdir()
+    hazir, _ = oda_kutuphanesi(d / "ev" / "kutA")
+    shutil.copytree(d / "ev" / "kutA", d / "ev" / "kutB")
+    ff("-f", "lavfi", "-i", "sine=f=300:d=4", "-ac", "1", str(d / "ev" / "kayit.wav"))
+    r = subprocess.run(["node", "test/ev.test.js", str(d / "ev" / "kutA"), str(d / "ev" / "kutB"), hazir, str(d / "ev" / "kayit.wav"), *(["--tunel"] if tunel else [])],
+                       cwd=APP, env={**os.environ, **exe_ortam()})
+    bak(r.returncode == 0, "ev odası sınaması (app/test/ev.test.js)")
+
+
 def exe_ortam() -> dict:
     return {"KIO_TEST_EXE": str(Path(EXE).resolve())} if EXE else {}
 
@@ -342,6 +354,9 @@ def main() -> int:
     d = Path(tempfile.mkdtemp(prefix="kio-uygulama-"))
     try:
         o = ornekler(d)
+        if "--yalniz-ev" in sys.argv:
+            ev_sinamasi(d, "--tunel" in sys.argv)
+            return son()
         if "--yalniz-oda" in sys.argv:
             oda_sinamasi(d, o)
             return son()

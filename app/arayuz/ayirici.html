@@ -13,9 +13,37 @@
   <span class="brand">Karaoke<b>IO</b></span>
   <span class="small">Ses ve vokal ayırıcı</span>
   <span class="bosluk"></span>
-  <button class="btn sun sm" id="odaAc" title="Dublaj odası: arkadaşlarınla aynı şarkıyı söyle, şarkını sıraya ekle">🎤 Odaya katıl / Oda kur</button>
+  <button class="btn sun sm" id="odaKur" title="Odayı bu bilgisayarda aç, arkadaşlarını bağlantıyla çağır">🎤 Oda kur</button>
+  <button class="btn sm" id="odaKatil" title="Arkadaşının gönderdiği bağlantıyla odasına gir">🔗 Odaya katıl</button>
   <span class="pill" id="cihaz" title="Ayırmanın yapıldığı yer">…</span>
 </header>
+
+<section class="card pad oda" id="odaPanel" aria-live="polite" hidden>
+  <div id="odaAciliyor" hidden>
+    <h2 class="ptitle">Oda hazırlanıyor…</h2>
+    <p class="small">İnternet bağlantısı açılıyor; 10–30 saniye sürebilir.</p>
+    <div class="satir"><button class="btn sm" id="odaVazgec">Vazgeç</button></div>
+  </div>
+  <div id="odaAcik" hidden>
+    <h2 class="ptitle">Odan açık</h2>
+    <p class="small"><b>1.</b> Bağlantıyı kopyala, arkadaşına gönder. Tarayıcıda (Chrome, Edge) ya da kendi KaraokeIO'sunda "Odaya katıl" ile açar.</p>
+    <div class="satir"><input class="field mono" id="odaLink" readonly aria-label="Oda bağlantısı"><button class="btn sun sm" id="odaKopyala">Kopyala</button></div>
+    <p class="small uyari" id="odaDisari" hidden>Bağlantı dışarıdan henüz açılmadı. Bir dakika bekle; arkadaşında yine açılmazsa odayı kapatıp yeniden kur.</p>
+    <p class="small"><b>2.</b> Odaya gir; şarkını orada "🎵 Şarkı ekle" ile sıraya koy.</p>
+    <div class="satir"><button class="btn go sm" id="odaGir">Odaya gir</button><button class="btn sm" id="odaKapat">Odayı kapat</button></div>
+    <p class="small">Oda bu bilgisayarda çalışır: KaraokeIO kapanınca oda da kapanır, içindekiler silinir. Bağlantıyı yalnız tanıdıklarına gönder.</p>
+  </div>
+  <div id="odaHata" hidden>
+    <h2 class="ptitle">Oda açılamadı</h2>
+    <p class="small" id="odaHataYazi"></p>
+    <div class="satir"><button class="btn sun sm" id="odaYine">Yeniden dene</button><button class="btn sm" id="odaHataKapat">Kapat</button></div>
+  </div>
+  <form id="odaKatilForm" hidden>
+    <h2 class="ptitle">Arkadaşının odasına katıl</h2>
+    <p class="small">Gönderdiği bağlantıyı yapıştır. Oda onun bilgisayarında çalışır: yalnız tanıdığın birinin bağlantısını aç.</p>
+    <div class="satir"><input class="field mono" id="katilLink" placeholder="https://….trycloudflare.com/dublaj/o/…" autocomplete="off" spellcheck="false" aria-label="Oda bağlantısı"><button class="btn go sm">Katıl</button><button type="button" class="btn sm" id="katilVazgec">Vazgeç</button></div>
+  </form>
+</section>
 
 <main class="izgara">
   <section class="sol">

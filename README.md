@@ -14,7 +14,7 @@ and in a room the song travels from device to device over WebRTC.
 [![Electron 45.5.0](https://img.shields.io/badge/Electron-45.5.0-47848f?style=flat-square&logo=electron&logoColor=white)](app/package.json)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11%20%28embedded%29-3776ab?style=flat-square&logo=python&logoColor=white)](app/derle.py)
 [![Demucs 4.0.1](https://img.shields.io/badge/Demucs-4.0.1%20htdemucs-f4c430?style=flat-square)](app/py/requirements.txt)
-[![Version 0.2.0](https://img.shields.io/badge/version-0.2.0%20%28no%20release%20yet%29-24292f?style=flat-square)](app/package.json)
+[![Version 0.3.0](https://img.shields.io/badge/version-0.3.0%20%28test%20release%29-24292f?style=flat-square)](app/package.json)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 
 <sub>Every section: **English** first, then **Türkçe** · Her bölümde önce İngilizce, sonra Türkçe</sub>
@@ -35,24 +35,26 @@ and in a room the song travels from device to device over WebRTC.
 
 **English.** KaraokeIO is a desktop karaoke and dubbing app for Windows. Drop in a song or video and it splits
 the vocals from the music on your own computer (Demucs, no upload), shows synced lyrics, and lets you sing
-or dub over it. Friends can join a room and play together peer-to-peer (WebRTC): songs go from device to
-device, the server only relays signalling.
+or dub over it. Friends can join a room and play together: the room runs on the computer of the person who opens
+it (no website needed), friends enter with a link, and songs go from device to device (WebRTC).
 
 **Türkçe.** KaraokeIO, Windows için masaüstü karaoke ve dublaj uygulaması. Bir şarkı ya da video ekle; vokal ile
 müzik senin bilgisayarında ayrılır (Demucs, yükleme yok), sözler zamanlı görünür, üstüne söyler ya da
-seslendirirsin. Arkadaşlar bir odaya girip birlikte oynar; oda eşler arası (P2P, WebRTC) çalışır: şarkı
-cihazdan cihaza gider, sunucu yalnız bağlantıyı kurar.
+seslendirirsin. Arkadaşlar bir odaya girip birlikte oynar: oda, kuranın bilgisayarında açılır (site gerekmez),
+arkadaşlar bağlantıyla girer, şarkı cihazdan cihaza gider (P2P, WebRTC).
 
 <a id="download"></a>
 
 ## Download / İndirme
 
-Installers are built by GitHub Actions and published on the Releases page (`KaraokeIO-Kurulum-<version>.exe`).
-They are not code-signed, so Windows SmartScreen may warn on first run. What the app sends over the network:
+Installers are built by GitHub Actions and published on the
+[Releases page](https://github.com/VMG-Emjan/KaraokeIO/releases) as test releases
+(`KaraokeIO-Kurulum-<version>.exe`). They are not code-signed, so Windows SmartScreen may warn on first run. What the app sends over the network:
 [privacy policy](PRIVACY.md).
 
-Kurulum dosyası GitHub Actions'ta derlenir ve Releases sayfasında yayınlanır. İmzalı değil: Windows
-SmartScreen ilk açılışta uyarabilir. Uygulamanın ağa ne gönderdiği: [gizlilik politikası](PRIVACY.md).
+Kurulum dosyası GitHub Actions'ta derlenir ve
+[Releases sayfasında](https://github.com/VMG-Emjan/KaraokeIO/releases) deneme sürümü olarak yayınlanır. İmzalı değil:
+Windows SmartScreen ilk açılışta uyarabilir. Uygulamanın ağa ne gönderdiği: [gizlilik politikası](PRIVACY.md).
 
 <a id="showcases"></a>
 
@@ -109,19 +111,28 @@ da Arapça sözler Latin harfleriyle gösterilir; asıl satır da yanında sakla
 
 ### Play together in a room / Odada birlikte oyna
 
-<img src="docs/assets/readme/oda.svg" alt="Rooms: 'Odaya katıl / Oda kur' opens the room site in its own app window. A song picked from the library sends only a manifest (length, size, SHA-256) to the server, and the two stems go to the other players over WebRTC; each player checks the SHA-256; without a direct path the data is relayed through Cloudflare TURN. Limits: song up to 10 minutes, each stem up to 20 MB, 6-character room code, an empty room closes after 5 minutes. The room server does see nicknames, chat, the song's title and lyrics and the dubbing recordings, but not the song audio." width="800" />
+<img src="docs/assets/readme/oda.svg" alt="Rooms: 'Oda kur' opens the room on your own computer and friends join with the link. A song picked from the library sends only a manifest (length, size, SHA-256) to the server, and the two stems go to the other players over WebRTC; each player checks the SHA-256; a room on your computer has no relay for strict NATs. Limits: song up to 10 minutes, each stem up to 20 MB, 6-character room code, an empty room closes after 6 hours. The room server does see nicknames, chat, the song's title and lyrics and the dubbing recordings, but not the song audio." width="800" />
 
 <img src="docs/assets/readme/app-picker.jpg" alt="The 'Odaya şarkı ekle' window: two ready test songs with lyrics, a 'Yeni dosya seç' button and 'Vazgeç'." width="380" /> <img src="docs/assets/readme/room-lobby.jpg" alt="The room site's lobby for the nickname 'Demo': an 'ODA KUR' button and a field to join with a code such as K7Q-F3M." width="410" />
 
 <sub>Left: the app's "add a song to the room" window. Right: the lobby of the room site (`kio/modes/dublaj/static/giris.html`), rendered offline; no room was opened. / Solda uygulamanın "Odaya şarkı ekle" penceresi; sağda oda sitesinin girişi, çevrimdışı açıldı, oda kurulmadı.</sub>
 
-"Odaya katıl / Oda kur" opens the room site in a separate app window with a narrow bridge: the page can only ask
-for a song (`odayaSarki`) and the app version, and it never sees file paths. In the Dublaj room players queue
+**Oda kur** (open a room) starts the room on your own computer and shows a link. Send it to your friends and press
+"Odaya gir". They open the link in Chrome or Edge, or paste it into their own KaraokeIO with **Odaya katıl** (join).
+The link comes from a temporary Cloudflare tunnel, so there is nothing to set up on the modem or firewall; it changes
+every time, and the room and everything in it are deleted when you close the room or the app.
+
+The room opens in a separate app window with a narrow bridge: the page can only ask for a song (`odayaSarki`) and the app version, and it never sees file paths. In the Dublaj room players queue
 songs, record their own sections with the microphone and listen to the dub together. A song added from the app
 reaches the other players directly; the room server tracks who has which part and opens the song when the players
 are ready.
 
-"Odaya katıl / Oda kur" oda sitesini dar bir köprüyle ayrı bir uygulama penceresinde açar: sayfa yalnız şarkı
+**Oda kur** odayı senin bilgisayarında açar ve bir bağlantı gösterir. Bağlantıyı arkadaşlarına gönder, "Odaya gir"e bas.
+Onlar bağlantıyı Chrome ya da Edge'de açar ya da kendi KaraokeIO'larında **Odaya katıl**'a yapıştırır. Bağlantı
+Cloudflare'in geçici tünelinden gelir: modemde ya da güvenlik duvarında ayar gerekmez; her açılışta değişir. Odayı ya da
+uygulamayı kapatınca oda ve içindekiler silinir.
+
+Oda, dar bir köprüyle ayrı bir uygulama penceresinde açılır: sayfa yalnız şarkı
 (`odayaSarki`) ve uygulama sürümünü isteyebilir, dosya yolu görmez. Dublaj odasında oyuncular şarkıyı sıraya koyar,
 kendi bölümlerini mikrofonla seslendirir ve dublajı birlikte izler. Uygulamadan eklenen şarkı öteki oyunculara
 doğrudan gider; oda sunucusu kimde hangi parçanın olduğunu izler ve oyuncular hazır olunca şarkıyı açar.
@@ -136,20 +147,23 @@ KaraokeIO.exe (Electron 45)
                                                                                              ├─ FFmpeg (LGPL build)
                                                                                              ├─ Demucs htdemucs (PyTorch)
                                                                                              └─ LRCLIB: artist, title, duration
-  room window ──HTTPS + WebSocket (room, signalling)──► room server (kio/modes/dublaj, aiohttp)
-       └──────── song stems over WebRTC (TURN relay when needed) ────────► other players
+  "Oda kur" ──► room server on this computer (app/py/kio_app/oda_sunucu.py: kio/modes/dublaj, aiohttp, 127.0.0.1)
+                  └─ cloudflared: temporary https://….trycloudflare.com address for friends
+  room window ──HTTP(S) + WebSocket (room, signalling)──► that room server (yours or your friend's)
+       └──────── song stems and video over WebRTC ────────► other players
 ```
 
 The window never talks to Python directly: its requests go through the preload bridge to the main process, which
 calls the local process on `127.0.0.1` with a token created at each launch. The page runs with context isolation,
 the sandbox and a `'self'` Content Security Policy; the `kio://app/` protocol serves only four folders (interface,
 shared style, fonts, library). The installer ships its own Python 3.11, the CPU build of PyTorch, an LGPL build of
-FFmpeg and the htdemucs weights, so nothing has to be installed first.
+FFmpeg, the htdemucs weights and cloudflared, so nothing has to be installed first.
 
 Pencere Python'la doğrudan konuşmaz: istekleri köprüden ana sürece, oradan her açılışta üretilen belirteçle
 `127.0.0.1`'deki yerel işleme gider. Sayfa bağlam yalıtımı, kum havuzu ve `'self'` içerik güvenliği politikasıyla
 çalışır; `kio://app/` yalnız dört klasörden (arayüz, ortak görünüm, yazı tipleri, kütüphane) dosya verir. Kurulum
-paketi kendi Python 3.11'ini, PyTorch'un CPU sürümünü, FFmpeg'in LGPL derlemesini ve htdemucs ağırlıklarını taşır;
+paketi kendi Python 3.11'ini, PyTorch'un CPU sürümünü, FFmpeg'in LGPL derlemesini, htdemucs ağırlıklarını ve
+cloudflared'ı taşır;
 önceden bir şey kurmak gerekmez.
 
 ## Build from source / Kaynaktan derleme
@@ -166,12 +180,12 @@ python app\derle.py            # -> app\dist\KaraokeIO-Kurulum-<version>.exe and
 ```
 
 `app/derle.py` downloads an embedded Python 3.11 (python-build-standalone via uv), installs the CPU build of
-PyTorch and Demucs from `app/py/requirements.txt`, adds an LGPL build of FFmpeg and the htdemucs weights, then
+PyTorch and Demucs from `app/py/requirements.txt`, adds an LGPL build of FFmpeg, cloudflared and the htdemucs weights, then
 runs electron-builder. Downloads are cached in `%LOCALAPPDATA%\KaraokeIO-derleme`. It never touches a
 system Python or a `.venv` in the repository.
 
 `app/derle.py` gömülü Python 3.11'i (uv ile python-build-standalone) indirir, `app/py/requirements.txt`'ten
-PyTorch'un CPU sürümünü ve Demucs'u kurar, FFmpeg'in LGPL derlemesini ve htdemucs ağırlıklarını ekler, sonra
+PyTorch'un CPU sürümünü ve Demucs'u kurar, FFmpeg'in LGPL derlemesini, cloudflared'ı ve htdemucs ağırlıklarını ekler, sonra
 electron-builder'ı çalıştırır. İndirmeler `%LOCALAPPDATA%\KaraokeIO-derleme`'de önbelleğe alınır.
 
 Run in development / Geliştirirken çalıştırma: `cd app; npm start` (needs a Python environment with
@@ -182,6 +196,7 @@ Tests / Sınamalar:
 ```powershell
 python tools\test_uygulama.py                                        # local process, needs KIO_APP_PY
 python tools\test_uygulama.py --exe app\dist\win-unpacked\KaraokeIO.exe --arayuz --oda
+python tools\test_uygulama.py --exe app\dist\win-unpacked\KaraokeIO.exe --yalniz-ev   # two apps, one hosts the room
 ```
 
 Releases: push a tag `v<version>` matching `app/package.json`; `.github/workflows/derle.yml` builds, tests and
@@ -195,8 +210,8 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
   Python, FFmpeg and model gives vocal + music that add up to the original, the source file is not copied, LRCLIB matching
   rules, Latin letters for Russian and Japanese, the Electron window, and the room bridge (a browser receives the song
   over P2P with the SHA-256 verified, and the server holds no audio file).
-- **Tests in the repository:** 17 Python test scripts in `tools/` (rooms, P2P, signalling, queue, voting, legal pages,
-  retention and more) and 2 Electron tests in `app/test/`.
+- **Tests in the repository:** 20 Python test scripts in `tools/` (rooms, P2P, signalling, queue, voting, legal pages,
+  retention and more) and 3 Electron tests in `app/test/`.
 - **License check in the build:** `app/derle.py` refuses an FFmpeg built with `--enable-gpl` or `--enable-nonfree`.
 - **Project notes:** invariants, bug log and test notes (Turkish) in `05 Kalite/`.
 
@@ -205,31 +220,34 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
   (2026-12-07) 134 denetimin hepsini geçti, 0 kaldı: belirteçsiz istek reddedilir, paketteki Python, FFmpeg ve modelle
   ayrılan vokal + müzik toplamı özgünle aynı, kaynak dosya kopyalanmaz, LRCLIB eşleşme kuralları, Rusça ve Japonca için Latin
   harfleri, Electron penceresi ve oda köprüsü (tarayıcı şarkıyı P2P ile alır, SHA-256 doğrulanır, sunucuda ses dosyası yok).
-- **Depodaki sınamalar:** `tools/` altında 17 Python sınama betiği (oda, P2P, sinyal, sıra, oylama, hukuk sayfaları,
-  saklama ve öteki), `app/test/` altında 2 Electron sınaması.
+- **Depodaki sınamalar:** `tools/` altında 20 Python sınama betiği (oda, P2P, sinyal, sıra, oylama, hukuk sayfaları,
+  saklama ve öteki), `app/test/` altında 3 Electron sınaması.
 - **Derlemede lisans denetimi:** `app/derle.py`, `--enable-gpl` ya da `--enable-nonfree` ile derlenmiş FFmpeg'i kabul etmez.
 - **Proje notları:** değişmezler, hata günlüğü ve sınama notları `05 Kalite/` altında (Türkçe).
 
 ## Known limitations / Bilinen sınırlar
 
-- No release has been published yet. Version 0.2.0 is built by the workflow as an unsigned artifact.
+- Only unsigned test releases so far.
 - The installer is large: 436 MB, about 1.2 GB once installed (measured 2026-12-07), because it carries Python,
   PyTorch, FFmpeg and the model.
 - Without an NVIDIA GPU separation runs on the CPU: a 4-minute song took 275–354 s in the measurement, against ~10 s
   on an RTX 4060.
 - Files longer than 20 minutes are not separated; songs longer than 10 minutes cannot be added to a room.
 - The app's interface is in Turkish only for now.
-- Rooms with app songs (P2P) are new: the code and its automated tests are in, but real-device and real-network
-  tests are still open, and the TURN relay works only once the room server has its Cloudflare credentials.
+- Rooms with app songs (P2P) are new: the automated tests pass, also through a real Cloudflare tunnel with two copies
+  of the app on one computer, but two computers on different networks have not been tested yet. A room on your computer
+  has no relay (TURN): behind some strict networks (mobile data, company or school networks) the room opens but songs may
+  not get through.
 - Separation is not perfect: on dense mixes, backing vocals and reverb tails can stay audible in the music.
 
-- Henüz yayınlanmış sürüm yok. 0.2.0 iş akışında imzasız artifact olarak derleniyor.
+- Şimdilik yalnız imzasız deneme sürümleri var.
 - Kurulum dosyası büyük: 436 MB, kurulunca yaklaşık 1,2 GB (2026-12-07 ölçümü); içinde Python, PyTorch, FFmpeg ve model var.
 - NVIDIA ekran kartı yoksa ayırma işlemcide yapılır: ölçümde 4 dakikalık şarkı 275–354 sn sürdü, RTX 4060'ta ~10 sn.
 - 20 dakikadan uzun dosya ayrılmaz; 10 dakikadan uzun şarkı odaya eklenemez.
 - Uygulama arayüzü şimdilik yalnız Türkçe.
-- Uygulama şarkılı (P2P) odalar yeni: kod ve otomatik sınamaları hazır, gerçek cihaz ve gerçek ağ sınamaları açık;
-  TURN aktarımı oda sunucusuna Cloudflare kimlik bilgileri konunca çalışır.
+- Uygulama şarkılı (P2P) odalar yeni: otomatik sınamalar, aynı bilgisayarda iki uygulama ve gerçek Cloudflare tüneliyle
+  de geçiyor; ayrı ağlardaki iki bilgisayar henüz denenmedi. Kendi bilgisayarında açtığın odada aktarıcı (TURN) yok: bazı
+  katı ağlarda (mobil veri, şirket ya da okul ağı) oda açılır ama şarkı karşıya geçmeyebilir.
 - Ayırma kusursuz değil: yoğun miksli parçalarda arka vokal ve reverb kuyrukları müzikte duyulabilir.
 
 ## Repository layout / Depo düzeni
@@ -237,7 +255,7 @@ uploads the installer. / Sürüm: `app/package.json`'daki sürümle aynı `v<sü
 | Path | What |
 |---|---|
 | `app/` | Desktop app (Electron + local Python process `app/py/kio_app`), build script `derle.py` |
-| `kio/` | Shared code and the web room server (Dublaj mode, P2P signalling) |
+| `kio/` | Shared code and the room server (Dublaj mode, P2P signalling), used by the site and by "Oda kur" in the app |
 | `tools/` | Server entry point (`party.py`) and tests (`test_*.py`) |
 | `deploy/` | Server deployment (Docker Compose). Server address and keys are not in the repo: see `deploy/oyun/README.md` |
 | `docs/` | README images (`docs/assets/`) and the legacy command-line toolchain guide ([docs/legacy-toolchain.md](docs/legacy-toolchain.md)) |
