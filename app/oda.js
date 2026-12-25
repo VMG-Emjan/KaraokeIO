@@ -215,4 +215,4 @@ function kur({ sor, kutuphane, paketli, test, goster, gezindi }) {
   return { odaAc, katil, izinVer, izinAl };
 }
 
-module.exports = { kur, kokenler, davetCoz, kodOn, SITE };
+module.exports = { kur, kokenler, davetCoz, kodOn, SITE, OTURUM };

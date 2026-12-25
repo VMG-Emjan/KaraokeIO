@@ -6,7 +6,7 @@
 // - İçinde YouTube ya da başka bir yerden indirme yoktur; dosyayı kullanıcı seçer ya da sürükler.
 // - "Oda kur": Dublaj odası bu bilgisayarda açılır (ev.js), arkadaşlar bağlantıyla girer. "Odaya katıl": arkadaşın
 //   bağlantısı. Oda ayrı bir uygulama penceresinde, dar köprüyle (Aşama 2; oda.js).
-const { app, BrowserWindow, ipcMain, dialog, protocol, net, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, protocol, net, session, shell } = require('electron');
 const { spawn } = require('child_process');
 const crypto = require('crypto');
 const path = require('path');
@@ -19,7 +19,7 @@ const PAKETLI = app.isPackaged;
 const KAYNAK = PAKETLI ? process.resourcesPath : path.resolve(__dirname, '..');   // geliştirmede depo kökü
 const TEST = process.env.KIO_TEST === '1';
 const belirtec = crypto.randomBytes(24).toString('hex');
-let yan = null, yanPort = null, kutuphaneKok = null, pencere = null, odaKopru = null, evOda = null;
+let kapaniyor = false, yan = null, yanPort = null, kutuphaneKok = null, pencere = null, odaKopru = null, evOda = null;
 if (TEST && process.env.KIO_TEST_VERI) app.setPath('userData', process.env.KIO_TEST_VERI);   // sınama gerçek profili kirletmez
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'kio', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
@@ -143,8 +143,26 @@ function ipc() {
   }
 }
 
+// Uygulama zaten açıksa istek hemen reddedilir (açık olan pencere öne gelir). Az önce kapatılan kopya kilidi hâlâ
+// tutuyorsa Chromium saniyelerce bekleyip reddeder: o zaman vazgeçilmez, yeniden denenir.
+async function tekKopya() {
+  for (let i = 0; i < 5; i++) {
+    const t = Date.now();
+    if (app.requestSingleInstanceLock()) return true;
+    if (Date.now() - t < 2000) return false;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return false;
+}
+app.on('second-instance', () => {
+  const p = pencere && !pencere.isDestroyed() ? pencere : BrowserWindow.getAllWindows()[0];
+  if (!p || kapaniyor || (TEST && process.env.KIO_TEST_GOSTER !== '1')) return;
+  if (p.isMinimized()) p.restore();
+  p.show(); p.focus();
+});
+
 app.whenReady().then(async () => {
-  if (!app.requestSingleInstanceLock()) return app.quit();
+  if (!await tekKopya()) return app.quit();
   try {
     await yanBaslat();
     kutuphaneKok = (await sor('/durum')).kutuphane;
@@ -172,8 +190,30 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', () => app.quit());
-app.on('will-quit', () => {
-  if (evOda) evOda.birak();
-  if (yan && yanPort) { fetch(`http://127.0.0.1:${yanPort}/kapat`, { method: 'POST', headers: { 'X-KIO-Belirtec': belirtec } }).catch(() => {}); }
-  if (yan) setTimeout(() => { try { yan.kill(); } catch (e) {} }, 300);
+
+// Kapanış sırayla yapılır ve beklenir. 'will-quit' beklenmezse süreç 1 ms sonra çıkışa geçiyor: Python'a giden istek yarım
+// kalıyor, süreç de bazen çıkışta takılıp arkada açık kalıyordu; tek kopya kilidi yüzünden uygulama yeniden açılmıyordu.
+app.on('will-quit', (e) => {
+  e.preventDefault();
+  if (kapaniyor) return;
+  kapaniyor = true;
+  kapan().catch(() => {}).finally(() => process.kill(process.pid, 'SIGKILL'));   // app.exit() çıkışta takılabilen yolu yeniden açar
 });
+
+async function kapan() {
+  const enCok = (ms, is) => Promise.race([is, new Promise((r) => setTimeout(r, ms))]);
+  const oturumlar = app.isReady() ? [session.defaultSession, session.fromPartition(oda.OTURUM)] : [];
+  for (const s of oturumlar) s.flushStorageData();                               // sayfaların ayarları diske yazılsın
+  const isler = oturumlar.map((s) => s.cookies.flushStore());
+  if (evOda) isler.push(evOda.birak());
+  if (yan && yan.exitCode === null && yan.signalCode === null) {
+    const bitti = new Promise((r) => yan.once('exit', r));
+    isler.push((async () => {
+      if (yanPort) await enCok(1000, sor('/kapat', {}).catch(() => {}));
+      await enCok(yanPort ? 1500 : 0, bitti);
+      yan.kill();
+      await enCok(1000, bitti);
+    })());
+  }
+  await enCok(6000, Promise.allSettled([...isler, new Promise((r) => setTimeout(r, 300))]));
+}

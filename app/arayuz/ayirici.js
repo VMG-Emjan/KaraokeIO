@@ -130,7 +130,7 @@
     clearInterval(saatci); saatci = setInterval(ciz, 250);   // pencere arkadayken requestAnimationFrame durur; saat yine ilerlesin
     $('oynat').textContent = '⏸'; $('oynat').setAttribute('aria-label', 'Duraklat');
   }
-  $('oynat').onclick = () => (caliyor ? durdur() : cal());
+  $('oynat').onclick = () => { if (!caliyor) return cal(); durdur(); ciz(); };   // ciz: saat duraklanan anı hemen göstersin
   document.addEventListener('keydown', (e) => { if (e.code === 'Space' && seciliId && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('oynat').click(); } });
   $('konum').oninput = () => { const t = (+$('konum').value / 1000) * sure(); caliyor ? cal(t) : (ofs = t); ciz(); };
 

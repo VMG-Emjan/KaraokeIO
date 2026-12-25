@@ -64,10 +64,10 @@ function kur({ python, pyKod, ortam, cloudflared, odaKopru, bildir, test }) {
     const p = islem;
     islem = null;
     if (d.yerel) odaKopru.izinAl(d.yerel);
-    if (!p) return;
+    if (!p) return Promise.resolve();
     p.stdin.end();
     const z = setTimeout(() => { try { p.kill(); } catch { /* bitmiş */ } }, 5000);
-    p.on('exit', () => clearTimeout(z));
+    return new Promise((r) => p.on('exit', () => { clearTimeout(z); r(); }));
   }
 
   return {

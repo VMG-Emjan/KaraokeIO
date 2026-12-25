@@ -296,16 +296,17 @@ from kio_app.kutuphane import Kutuphane
 kok = Path(tempfile.mkdtemp(prefix="kio-yaris-")); kid = "0123456789abcdef"; (kok / kid).mkdir()
 K = Kutuphane(kok, lrclib=lambda *a: None, sesten=lambda *a: None)
 K._bilgi_yaz(kid, id=kid, durum="hazir", ekleme=0, eklendi=1)
-hata, son, sayi = [], time.time() + 3, [0, 0]
+hata, son, sayi = [], time.time() + 60, [0, 0]
+surer = lambda: time.time() < son and min(sayi) < 150 and len(hata) < 1000      # süreye değil sayıya bağlı: yoğun bilgisayarda da aynı sınama
 def yazan(alan):
     n = 0
-    while time.time() < son:
+    while surer():
         n += 1
         try: K._bilgi_yaz(kid, **{alan: n}); sayi[0] += 1
         except Exception as e: hata.append(f"yazma {type(e).__name__}")
     return n
 def okuyan():
-    while time.time() < son:
+    while surer():
         try:
             if len(K.liste()) != 1: hata.append("listeden kayboldu")
             sayi[1] += 1
@@ -320,7 +321,7 @@ def yaris_sinamasi() -> None:
     """Windows açık dosyanın üstüne yazdırmaz: ekran listeyi okurken bilgi.json yazılınca şarkı "Ayrılamadı" oluyordu (2026-12-25)."""
     p = subprocess.run([PY, "-I", "-c", YARIS_KODU, str(KOD)], capture_output=True, text=True, encoding="utf-8", env={**os.environ, "KIO_ORTAK": str(ORTAK), **EK_ORTAM})
     o = json.loads(p.stdout.strip().splitlines()[-1]) if p.returncode == 0 else {"hata": p.stderr[-300:]}
-    bak(o["hata"] == 0 and o["yazma"] > 50 and o["okuma"] > 50, f"şarkı bilgisi aynı anda yazılıp okunabiliyor {o}")
+    bak(o["hata"] == 0 and o["yazma"] >= 150 and o["okuma"] >= 150, f"şarkı bilgisi aynı anda yazılıp okunabiliyor {o}")
 
 
 KONUSMA = ("The sun is shining over the river. We are walking home together. Tomorrow we will sing another song.",
@@ -359,6 +360,11 @@ def sesten_sinamasi(d: Path) -> None:
         uc.kapat()
     r = subprocess.run(["node", "test/soz.test.js", str(kut)], cwd=APP, env={**os.environ, **exe_ortam()})
     bak(r.returncode == 0, "düğme sınaması (app/test/soz.test.js)")
+
+
+def kapanis_sinamasi() -> None:
+    r = subprocess.run(["node", "test/kapanis.test.js"], cwd=APP, env={**os.environ, **exe_ortam()})
+    bak(r.returncode == 0, "kapanış sınaması (app/test/kapanis.test.js)")
 
 
 def oda_kutuphanesi(kut: Path) -> tuple[str, str]:
@@ -431,6 +437,9 @@ def main() -> int:
     d = Path(tempfile.mkdtemp(prefix="kio-uygulama-"))
     try:
         o = ornekler(d)
+        if "--yalniz-kapanis" in sys.argv:
+            kapanis_sinamasi()
+            return son()
         if "--yalniz-yaris" in sys.argv:
             yaris_sinamasi()
             return son()
@@ -451,6 +460,7 @@ def main() -> int:
             print("Electron ekranı")
             r = subprocess.run(["node", "test/arayuz.test.js", str(o["mp3"]), str(o["lrc"])], cwd=APP, env={**os.environ, "KIO_WHISPER": "0", **exe_ortam()})
             bak(r.returncode == 0, "arayüz sınaması (app/test/arayuz.test.js)")
+            kapanis_sinamasi()
         if "--oda" in sys.argv:
             oda_sinamasi(d, o)
     finally:
